@@ -73,7 +73,7 @@
         "allowedChars": "^[\\x20-\\x7A\\x7E]*$"
       },
       "layout": {
-        "meterStyle": "led",
+        "meterStyle": "bar",
         "channel": [
           {
             "type": "meter",
@@ -588,7 +588,7 @@
         "allowedChars": "^[\\x20-\\x7A\\x7E]*$"
       },
       "layout": {
-        "meterStyle": "led",
+        "meterStyle": "bar",
         "channel": [
           {
             "type": "meter",
@@ -1102,7 +1102,7 @@
         "allowedChars": "^[\\x20-\\x7A\\x7E]*$"
       },
       "layout": {
-        "meterStyle": "led",
+        "meterStyle": "bar",
         "channel": [
           {
             "type": "meter",
@@ -1631,7 +1631,7 @@
         "allowedChars": "^[\\x20-\\x7A\\x7E]*$"
       },
       "layout": {
-        "meterStyle": "led",
+        "meterStyle": "bar",
         "channel": [
           {
             "type": "meter",
@@ -2160,7 +2160,7 @@
         "allowedChars": "^[\\x20-\\x7A\\x7E]*$"
       },
       "layout": {
-        "meterStyle": "led",
+        "meterStyle": "bar",
         "channel": [
           {
             "type": "meter",
@@ -2689,7 +2689,7 @@
         "allowedChars": "^[\\x20-\\x7A\\x7E]*$"
       },
       "layout": {
-        "meterStyle": "led",
+        "meterStyle": "bar",
         "channel": [
           {
             "type": "meter",
@@ -3218,7 +3218,7 @@
         "allowedChars": "^[\\x20-\\x7A\\x7E]*$"
       },
       "layout": {
-        "meterStyle": "led",
+        "meterStyle": "bar",
         "channel": [
           {
             "type": "meter",
@@ -3747,7 +3747,7 @@
         "allowedChars": "^[\\x20-\\x7A\\x7E]*$"
       },
       "layout": {
-        "meterStyle": "led",
+        "meterStyle": "bar",
         "channel": [
           {
             "type": "meter",
@@ -4276,7 +4276,7 @@
         "allowedChars": "^[\\x20-\\x7A\\x7E]*$"
       },
       "layout": {
-        "meterStyle": "led",
+        "meterStyle": "bar",
         "channel": [
           {
             "type": "meter",
@@ -4805,7 +4805,7 @@
         "allowedChars": "^[\\x20-\\x7A\\x7E]*$"
       },
       "layout": {
-        "meterStyle": "led",
+        "meterStyle": "bar",
         "channel": [
           {
             "type": "meter",
@@ -5334,7 +5334,7 @@
         "allowedChars": "^[\\x20-\\x7A\\x7E]*$"
       },
       "layout": {
-        "meterStyle": "led",
+        "meterStyle": "bar",
         "channel": [
           {
             "type": "meter",
@@ -5863,7 +5863,7 @@
         "allowedChars": "^[\\x20-\\x7A\\x7E]*$"
       },
       "layout": {
-        "meterStyle": "led",
+        "meterStyle": "bar",
         "channel": [
           {
             "type": "meter",
@@ -6392,7 +6392,7 @@
         "allowedChars": "^[\\x20-\\x7A\\x7E]*$"
       },
       "layout": {
-        "meterStyle": "led",
+        "meterStyle": "bar",
         "channel": [
           {
             "type": "meter",
@@ -6921,7 +6921,7 @@
         "allowedChars": "^[\\x20-\\x7A\\x7E]*$"
       },
       "layout": {
-        "meterStyle": "led",
+        "meterStyle": "bar",
         "channel": [
           {
             "type": "meter",
@@ -7450,7 +7450,7 @@
         "allowedChars": "^[\\x20-\\x7A\\x7E]*$"
       },
       "layout": {
-        "meterStyle": "led",
+        "meterStyle": "bar",
         "channel": [
           {
             "type": "meter",
@@ -7979,7 +7979,7 @@
         "allowedChars": "^[\\x20-\\x7A\\x7E]*$"
       },
       "layout": {
-        "meterStyle": "led",
+        "meterStyle": "bar",
         "channel": [
           {
             "type": "meter",
@@ -8508,7 +8508,7 @@
         "allowedChars": "^[\\x20-\\x7A\\x7E]*$"
       },
       "layout": {
-        "meterStyle": "led",
+        "meterStyle": "bar",
         "channel": [
           {
             "type": "meter",
@@ -9037,7 +9037,7 @@
         "allowedChars": "^[\\x20-\\x7A\\x7E]*$"
       },
       "layout": {
-        "meterStyle": "led",
+        "meterStyle": "bar",
         "channel": [
           {
             "type": "meter",
@@ -9566,7 +9566,7 @@
         "allowedChars": "^[\\x20-\\x7A\\x7E]*$"
       },
       "layout": {
-        "meterStyle": "led",
+        "meterStyle": "bar",
         "channel": [
           {
             "type": "meter",
@@ -10095,7 +10095,7 @@
         "allowedChars": "^[\\x20-\\x7A\\x7E]*$"
       },
       "layout": {
-        "meterStyle": "led",
+        "meterStyle": "bar",
         "channel": [
           {
             "type": "meter",
@@ -10624,7 +10624,7 @@
         "allowedChars": "^[\\x20-\\x7A\\x7E]*$"
       },
       "layout": {
-        "meterStyle": "led",
+        "meterStyle": "bar",
         "channel": [
           {
             "type": "meter",
@@ -11153,7 +11153,7 @@
         "allowedChars": "^[\\x20-\\x7A\\x7E]*$"
       },
       "layout": {
-        "meterStyle": "led",
+        "meterStyle": "bar",
         "channel": [
           {
             "type": "meter",
@@ -11682,7 +11682,7 @@
         "allowedChars": "^[\\x20-\\x7A\\x7E]*$"
       },
       "layout": {
-        "meterStyle": "led",
+        "meterStyle": "bar",
         "channel": [
           {
             "type": "meter",
@@ -12211,7 +12211,7 @@
         "allowedChars": "^[\\x20-\\x7A\\x7E]*$"
       },
       "layout": {
-        "meterStyle": "led",
+        "meterStyle": "bar",
         "channel": [
           {
             "type": "meter",
@@ -12740,7 +12740,7 @@
         "allowedChars": "^[\\x20-\\x7A\\x7E]*$"
       },
       "layout": {
-        "meterStyle": "led",
+        "meterStyle": "bar",
         "channel": [
           {
             "type": "meter",
@@ -13269,7 +13269,7 @@
         "allowedChars": "^[\\x20-\\x7A\\x7E]*$"
       },
       "layout": {
-        "meterStyle": "led",
+        "meterStyle": "bar",
         "channel": [
           {
             "type": "meter",
