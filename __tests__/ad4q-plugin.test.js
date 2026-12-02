@@ -147,7 +147,7 @@ test('the ANX4 is a product per licensed channel count, 1 to 24, on the AD4Q til
     assert.deepEqual(shared(p.layout.channel).slice(0, base.length), base, 'the AD4Q card');
     assert.deepEqual(shared(p.layout.channel).slice(base.length).map((n) => n.bind ?? n.propertyId), ['x.shure-ad4q.antenna', 'x.shure-ad4q.activeAntennas', 'antenna']);
     // the same four cells in the same order on every product: transmitter, interference, band, diversity mode
-    const cells = (nodes) => nodes.filter((n) => ['value', 'indicator'].includes(n.type) && !n.region).map((n) => n.bind).slice(0, 4);
+    const cells = (nodes) => nodes.filter((n) => ['value', 'indicator'].includes(n.type) && (!n.region || n.region === 'cells') && !['mute', 'frequency'].includes(n.bind)).map((n) => n.bind).slice(0, 4);
     assert.deepEqual(cells(p.layout.channel), ['x.shure-ad4q.transmitter.model', 'x.shure-ad4q.status.interference', 'x.shure-ad4q.band', 'x.shure-ad4q.fdCode']);
     assert.deepEqual(cells(byId[PRODUCT].layout.channel), cells(p.layout.channel));
     const talk = p.layout.channel.find((n) => n.type === 'group' && /Talk switch/.test(n.label));
