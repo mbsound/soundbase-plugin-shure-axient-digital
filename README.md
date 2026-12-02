@@ -235,7 +235,7 @@ the same device settings. The differences this plugin handles:
   power-fault notice. There is no Quadversity flag and no antenna-bias flag at
   the AD4Q's addresses.
 - **Antenna selection per channel.** Each channel listens on antennas A/B, C/D,
-  switches between the pairs automatically, or uses all four as Quadversity; it
+  switches between the pairs automatically, or uses all four (Quad); it
   is shown and set on the card (`x.shure-ad4q.antenna`), beside the antennas
   the channel is receiving on (`x.shure-ad4q.activeAntennas`). A mode the unit
   cannot offer on a channel is refused by it and the card keeps what it holds.

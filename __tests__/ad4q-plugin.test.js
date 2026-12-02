@@ -359,7 +359,7 @@ test('the simulated unit is discovered, then owned and opened by the host', asyn
   assert.deepEqual(latest(stream, 'gain'), { channels: { 1: 0, 2: 0, 3: 0, 4: 0 } });
   assert.deepEqual(latest(stream, KEYS.toneLevel).channels[1], 'Off');
   assert.deepEqual(latest(stream, KEYS.toneFreq).channels[1], 400);
-  assert.deepEqual(latest(stream, KEYS.diversity).channels[1], 'Selection');
+  assert.deepEqual(latest(stream, KEYS.diversity).channels[1], 'Off');
   assert.deepEqual(latest(stream, KEYS.rfPower).channels[1], 'No change', 'a fresh unit leaves the transmitter\'s power alone');
   assert.equal(latest(stream, KEYS.unit).model, 'AD4Q-A');
   assert.equal(latest(stream, KEYS.unit).band, 'G57');

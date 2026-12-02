@@ -54,7 +54,7 @@ test('every modelled property is read, for the device and all four channels', as
   assert.equal(one.muted, false);
   assert.equal(one.toneFreqHz, 400);
   assert.equal(one.toneLevelDb, -128);
-  assert.equal(one.diversity, 'Selection');
+  assert.equal(one.diversity, 'Off', 'a fresh unit is out of frequency diversity');
   assert.equal(one.interferenceAvoidance, 'Manual');
   assert.equal(one.unregisteredTx, 'Warn');
   assert.equal(one.syncRfPower, 'No change', 'the IR preset leaves the transmitter as it is until set');

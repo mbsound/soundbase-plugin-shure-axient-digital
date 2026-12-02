@@ -64,7 +64,7 @@ export const transmissionModeRaw = (label) => {
  * automatic switching between them, or all four as Quadversity. A mode the unit cannot offer on
  * a channel is refused by it.
  */
-export const ANTENNA_SELECTIONS = Object.freeze(['AB', 'CD', 'Auto', 'Quadversity']);
+export const ANTENNA_SELECTIONS = Object.freeze(['AB', 'CD', 'Auto', 'Quad']);
 /** Which antennas a channel is receiving on, by the byte `RF_ANTENNA:ACTIVE_ANTENNAS` holds. */
 export const ACTIVE_ANTENNAS = Object.freeze(['AB', 'CD', 'ABCD']);
 

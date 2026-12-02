@@ -1374,7 +1374,7 @@ class Ad4qMonitoringAdapter {
   #quadversity(channelIndex) {
     if (!this.anx4) return this.state.device.quadversity === true;
     const ch = this.state.channels[channelIndex] ?? {};
-    return ch.antenna === 'Quadversity' || ch.activeAntennas === 'ABCD';
+    return ch.antenna === 'Quad' || ch.activeAntennas === 'ABCD';
   }
 
   /**
@@ -1601,7 +1601,8 @@ class Ad4qMonitoringAdapter {
         break;
       }
       case 'antenna': {
-        const pair = oneOf(value, ANTENNA_SELECTIONS);
+        // the four-antenna mode by its full name too
+        const pair = oneOf(value, ANTENNA_SELECTIONS) ?? (/^quadversity$/i.test(String(value).trim()) ? 'Quad' : undefined);
         if (!pair) throw badValue(propertyId, `one of ${ANTENNA_SELECTIONS.join(', ')}`);
         target = ['antenna', 'antenna', pair];
         break;

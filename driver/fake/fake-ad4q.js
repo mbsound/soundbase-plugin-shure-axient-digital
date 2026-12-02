@@ -261,7 +261,7 @@ export class FakeAd4q {
       };
       put(at(CH.FREQ_KHZ), u32(470_000 + c * 25_000), inRange);
       put(at(CH.SECONDARY_FREQ_KHZ), u32(0), (v) => v.readUInt32BE(0) === 0 || inRange(v));
-      put(at(CH.DIVERSITY), u8(2), inSet(0, 2, 4));
+      put(at(CH.DIVERSITY), u8(0), inSet(0, 2, 4));
       put(at(CH.INTERFERENCE), u8(0));
       put(at(CH.INTERFERENCE_AVOIDANCE), u8(1), inSet(0, 1, 2));
       put(at(CH.INTERFERENCE_SENSITIVITY), u8(0), inSet(0, 1));
