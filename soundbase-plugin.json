@@ -117,9 +117,29 @@
           },
           {
             "type": "meter",
+            "bind": "meters.lqi",
+            "metric": "QUALITY",
+            "label": "Q",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
+          },
+          {
+            "type": "meter",
             "bind": "meters.af",
             "metric": "AUDIO_LEVEL",
             "label": "AF",
+            "region": "footer",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
+          },
+          {
+            "type": "meter",
+            "bind": "meters.lqi",
+            "metric": "QUALITY",
+            "label": "Q",
             "region": "footer",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
@@ -659,9 +679,29 @@
           },
           {
             "type": "meter",
+            "bind": "meters.lqi",
+            "metric": "QUALITY",
+            "label": "Q",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
+          },
+          {
+            "type": "meter",
             "bind": "meters.af",
             "metric": "AUDIO_LEVEL",
             "label": "AF",
+            "region": "footer",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
+          },
+          {
+            "type": "meter",
+            "bind": "meters.lqi",
+            "metric": "QUALITY",
+            "label": "Q",
             "region": "footer",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
@@ -1200,9 +1240,29 @@
           },
           {
             "type": "meter",
+            "bind": "meters.lqi",
+            "metric": "QUALITY",
+            "label": "Q",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
+          },
+          {
+            "type": "meter",
             "bind": "meters.af",
             "metric": "AUDIO_LEVEL",
             "label": "AF",
+            "region": "footer",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
+          },
+          {
+            "type": "meter",
+            "bind": "meters.lqi",
+            "metric": "QUALITY",
+            "label": "Q",
             "region": "footer",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
@@ -1752,9 +1812,29 @@
           },
           {
             "type": "meter",
+            "bind": "meters.lqi",
+            "metric": "QUALITY",
+            "label": "Q",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
+          },
+          {
+            "type": "meter",
             "bind": "meters.af",
             "metric": "AUDIO_LEVEL",
             "label": "AF",
+            "region": "footer",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
+          },
+          {
+            "type": "meter",
+            "bind": "meters.lqi",
+            "metric": "QUALITY",
+            "label": "Q",
             "region": "footer",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
@@ -2304,9 +2384,29 @@
           },
           {
             "type": "meter",
+            "bind": "meters.lqi",
+            "metric": "QUALITY",
+            "label": "Q",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
+          },
+          {
+            "type": "meter",
             "bind": "meters.af",
             "metric": "AUDIO_LEVEL",
             "label": "AF",
+            "region": "footer",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
+          },
+          {
+            "type": "meter",
+            "bind": "meters.lqi",
+            "metric": "QUALITY",
+            "label": "Q",
             "region": "footer",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
@@ -2856,9 +2956,29 @@
           },
           {
             "type": "meter",
+            "bind": "meters.lqi",
+            "metric": "QUALITY",
+            "label": "Q",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
+          },
+          {
+            "type": "meter",
             "bind": "meters.af",
             "metric": "AUDIO_LEVEL",
             "label": "AF",
+            "region": "footer",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
+          },
+          {
+            "type": "meter",
+            "bind": "meters.lqi",
+            "metric": "QUALITY",
+            "label": "Q",
             "region": "footer",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
@@ -3408,9 +3528,29 @@
           },
           {
             "type": "meter",
+            "bind": "meters.lqi",
+            "metric": "QUALITY",
+            "label": "Q",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
+          },
+          {
+            "type": "meter",
             "bind": "meters.af",
             "metric": "AUDIO_LEVEL",
             "label": "AF",
+            "region": "footer",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
+          },
+          {
+            "type": "meter",
+            "bind": "meters.lqi",
+            "metric": "QUALITY",
+            "label": "Q",
             "region": "footer",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
@@ -3960,9 +4100,29 @@
           },
           {
             "type": "meter",
+            "bind": "meters.lqi",
+            "metric": "QUALITY",
+            "label": "Q",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
+          },
+          {
+            "type": "meter",
             "bind": "meters.af",
             "metric": "AUDIO_LEVEL",
             "label": "AF",
+            "region": "footer",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
+          },
+          {
+            "type": "meter",
+            "bind": "meters.lqi",
+            "metric": "QUALITY",
+            "label": "Q",
             "region": "footer",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
@@ -4512,9 +4672,29 @@
           },
           {
             "type": "meter",
+            "bind": "meters.lqi",
+            "metric": "QUALITY",
+            "label": "Q",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
+          },
+          {
+            "type": "meter",
             "bind": "meters.af",
             "metric": "AUDIO_LEVEL",
             "label": "AF",
+            "region": "footer",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
+          },
+          {
+            "type": "meter",
+            "bind": "meters.lqi",
+            "metric": "QUALITY",
+            "label": "Q",
             "region": "footer",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
@@ -5064,9 +5244,29 @@
           },
           {
             "type": "meter",
+            "bind": "meters.lqi",
+            "metric": "QUALITY",
+            "label": "Q",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
+          },
+          {
+            "type": "meter",
             "bind": "meters.af",
             "metric": "AUDIO_LEVEL",
             "label": "AF",
+            "region": "footer",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
+          },
+          {
+            "type": "meter",
+            "bind": "meters.lqi",
+            "metric": "QUALITY",
+            "label": "Q",
             "region": "footer",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
@@ -5616,9 +5816,29 @@
           },
           {
             "type": "meter",
+            "bind": "meters.lqi",
+            "metric": "QUALITY",
+            "label": "Q",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
+          },
+          {
+            "type": "meter",
             "bind": "meters.af",
             "metric": "AUDIO_LEVEL",
             "label": "AF",
+            "region": "footer",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
+          },
+          {
+            "type": "meter",
+            "bind": "meters.lqi",
+            "metric": "QUALITY",
+            "label": "Q",
             "region": "footer",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
@@ -6168,9 +6388,29 @@
           },
           {
             "type": "meter",
+            "bind": "meters.lqi",
+            "metric": "QUALITY",
+            "label": "Q",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
+          },
+          {
+            "type": "meter",
             "bind": "meters.af",
             "metric": "AUDIO_LEVEL",
             "label": "AF",
+            "region": "footer",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
+          },
+          {
+            "type": "meter",
+            "bind": "meters.lqi",
+            "metric": "QUALITY",
+            "label": "Q",
             "region": "footer",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
@@ -6720,9 +6960,29 @@
           },
           {
             "type": "meter",
+            "bind": "meters.lqi",
+            "metric": "QUALITY",
+            "label": "Q",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
+          },
+          {
+            "type": "meter",
             "bind": "meters.af",
             "metric": "AUDIO_LEVEL",
             "label": "AF",
+            "region": "footer",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
+          },
+          {
+            "type": "meter",
+            "bind": "meters.lqi",
+            "metric": "QUALITY",
+            "label": "Q",
             "region": "footer",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
@@ -7272,9 +7532,29 @@
           },
           {
             "type": "meter",
+            "bind": "meters.lqi",
+            "metric": "QUALITY",
+            "label": "Q",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
+          },
+          {
+            "type": "meter",
             "bind": "meters.af",
             "metric": "AUDIO_LEVEL",
             "label": "AF",
+            "region": "footer",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
+          },
+          {
+            "type": "meter",
+            "bind": "meters.lqi",
+            "metric": "QUALITY",
+            "label": "Q",
             "region": "footer",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
@@ -7824,9 +8104,29 @@
           },
           {
             "type": "meter",
+            "bind": "meters.lqi",
+            "metric": "QUALITY",
+            "label": "Q",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
+          },
+          {
+            "type": "meter",
             "bind": "meters.af",
             "metric": "AUDIO_LEVEL",
             "label": "AF",
+            "region": "footer",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
+          },
+          {
+            "type": "meter",
+            "bind": "meters.lqi",
+            "metric": "QUALITY",
+            "label": "Q",
             "region": "footer",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
@@ -8376,9 +8676,29 @@
           },
           {
             "type": "meter",
+            "bind": "meters.lqi",
+            "metric": "QUALITY",
+            "label": "Q",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
+          },
+          {
+            "type": "meter",
             "bind": "meters.af",
             "metric": "AUDIO_LEVEL",
             "label": "AF",
+            "region": "footer",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
+          },
+          {
+            "type": "meter",
+            "bind": "meters.lqi",
+            "metric": "QUALITY",
+            "label": "Q",
             "region": "footer",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
@@ -8928,9 +9248,29 @@
           },
           {
             "type": "meter",
+            "bind": "meters.lqi",
+            "metric": "QUALITY",
+            "label": "Q",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
+          },
+          {
+            "type": "meter",
             "bind": "meters.af",
             "metric": "AUDIO_LEVEL",
             "label": "AF",
+            "region": "footer",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
+          },
+          {
+            "type": "meter",
+            "bind": "meters.lqi",
+            "metric": "QUALITY",
+            "label": "Q",
             "region": "footer",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
@@ -9480,9 +9820,29 @@
           },
           {
             "type": "meter",
+            "bind": "meters.lqi",
+            "metric": "QUALITY",
+            "label": "Q",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
+          },
+          {
+            "type": "meter",
             "bind": "meters.af",
             "metric": "AUDIO_LEVEL",
             "label": "AF",
+            "region": "footer",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
+          },
+          {
+            "type": "meter",
+            "bind": "meters.lqi",
+            "metric": "QUALITY",
+            "label": "Q",
             "region": "footer",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
@@ -10032,9 +10392,29 @@
           },
           {
             "type": "meter",
+            "bind": "meters.lqi",
+            "metric": "QUALITY",
+            "label": "Q",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
+          },
+          {
+            "type": "meter",
             "bind": "meters.af",
             "metric": "AUDIO_LEVEL",
             "label": "AF",
+            "region": "footer",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
+          },
+          {
+            "type": "meter",
+            "bind": "meters.lqi",
+            "metric": "QUALITY",
+            "label": "Q",
             "region": "footer",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
@@ -10584,9 +10964,29 @@
           },
           {
             "type": "meter",
+            "bind": "meters.lqi",
+            "metric": "QUALITY",
+            "label": "Q",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
+          },
+          {
+            "type": "meter",
             "bind": "meters.af",
             "metric": "AUDIO_LEVEL",
             "label": "AF",
+            "region": "footer",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
+          },
+          {
+            "type": "meter",
+            "bind": "meters.lqi",
+            "metric": "QUALITY",
+            "label": "Q",
             "region": "footer",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
@@ -11136,9 +11536,29 @@
           },
           {
             "type": "meter",
+            "bind": "meters.lqi",
+            "metric": "QUALITY",
+            "label": "Q",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
+          },
+          {
+            "type": "meter",
             "bind": "meters.af",
             "metric": "AUDIO_LEVEL",
             "label": "AF",
+            "region": "footer",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
+          },
+          {
+            "type": "meter",
+            "bind": "meters.lqi",
+            "metric": "QUALITY",
+            "label": "Q",
             "region": "footer",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
@@ -11688,9 +12108,29 @@
           },
           {
             "type": "meter",
+            "bind": "meters.lqi",
+            "metric": "QUALITY",
+            "label": "Q",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
+          },
+          {
+            "type": "meter",
             "bind": "meters.af",
             "metric": "AUDIO_LEVEL",
             "label": "AF",
+            "region": "footer",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
+          },
+          {
+            "type": "meter",
+            "bind": "meters.lqi",
+            "metric": "QUALITY",
+            "label": "Q",
             "region": "footer",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
@@ -12240,9 +12680,29 @@
           },
           {
             "type": "meter",
+            "bind": "meters.lqi",
+            "metric": "QUALITY",
+            "label": "Q",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
+          },
+          {
+            "type": "meter",
             "bind": "meters.af",
             "metric": "AUDIO_LEVEL",
             "label": "AF",
+            "region": "footer",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
+          },
+          {
+            "type": "meter",
+            "bind": "meters.lqi",
+            "metric": "QUALITY",
+            "label": "Q",
             "region": "footer",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
@@ -12792,9 +13252,29 @@
           },
           {
             "type": "meter",
+            "bind": "meters.lqi",
+            "metric": "QUALITY",
+            "label": "Q",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
+          },
+          {
+            "type": "meter",
             "bind": "meters.af",
             "metric": "AUDIO_LEVEL",
             "label": "AF",
+            "region": "footer",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
+          },
+          {
+            "type": "meter",
+            "bind": "meters.lqi",
+            "metric": "QUALITY",
+            "label": "Q",
             "region": "footer",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
@@ -13344,9 +13824,29 @@
           },
           {
             "type": "meter",
+            "bind": "meters.lqi",
+            "metric": "QUALITY",
+            "label": "Q",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
+          },
+          {
+            "type": "meter",
             "bind": "meters.af",
             "metric": "AUDIO_LEVEL",
             "label": "AF",
+            "region": "footer",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
+          },
+          {
+            "type": "meter",
+            "bind": "meters.lqi",
+            "metric": "QUALITY",
+            "label": "Q",
             "region": "footer",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
@@ -13896,9 +14396,29 @@
           },
           {
             "type": "meter",
+            "bind": "meters.lqi",
+            "metric": "QUALITY",
+            "label": "Q",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
+          },
+          {
+            "type": "meter",
             "bind": "meters.af",
             "metric": "AUDIO_LEVEL",
             "label": "AF",
+            "region": "footer",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
+          },
+          {
+            "type": "meter",
+            "bind": "meters.lqi",
+            "metric": "QUALITY",
+            "label": "Q",
             "region": "footer",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
