@@ -130,11 +130,7 @@
             "bind": "x.shure-ad4q.transmitter.model",
             "label": "Transmitter",
             "format": "text",
-            "region": "cells",
-            "visibleWhen": {
-              "bind": "x.shure-ad4q.quadversity",
-              "notEquals": true
-            }
+            "region": "cells"
           },
           {
             "type": "indicator",
@@ -148,7 +144,14 @@
             "type": "value",
             "bind": "x.shure-ad4q.fdCode",
             "label": "Frequency diversity",
-            "format": "text"
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.fdCode",
+              "in": [
+                "FD-S",
+                "FD-C"
+              ]
+            }
           },
           {
             "type": "indicator",
@@ -663,11 +666,7 @@
             "bind": "x.shure-ad4q.transmitter.model",
             "label": "Transmitter",
             "format": "text",
-            "region": "cells",
-            "visibleWhen": {
-              "bind": "x.shure-ad4q.quadversity",
-              "notEquals": true
-            }
+            "region": "cells"
           },
           {
             "type": "indicator",
@@ -681,7 +680,14 @@
             "type": "value",
             "bind": "x.shure-ad4q.fdCode",
             "label": "Frequency diversity",
-            "format": "text"
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.fdCode",
+              "in": [
+                "FD-S",
+                "FD-C"
+              ]
+            }
           },
           {
             "type": "indicator",
@@ -1195,11 +1201,7 @@
             "bind": "x.shure-ad4q.transmitter.model",
             "label": "Transmitter",
             "format": "text",
-            "region": "cells",
-            "visibleWhen": {
-              "bind": "x.shure-ad4q.quadversity",
-              "notEquals": true
-            }
+            "region": "cells"
           },
           {
             "type": "indicator",
@@ -1213,7 +1215,14 @@
             "type": "value",
             "bind": "x.shure-ad4q.fdCode",
             "label": "Frequency diversity",
-            "format": "text"
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.fdCode",
+              "in": [
+                "FD-S",
+                "FD-C"
+              ]
+            }
           },
           {
             "type": "indicator",
@@ -1478,7 +1487,11 @@
             "type": "value",
             "bind": "x.shure-ad4q.antenna",
             "label": "Antennas",
-            "format": "text"
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
           },
           {
             "type": "value",
@@ -1746,11 +1759,7 @@
             "bind": "x.shure-ad4q.transmitter.model",
             "label": "Transmitter",
             "format": "text",
-            "region": "cells",
-            "visibleWhen": {
-              "bind": "x.shure-ad4q.quadversity",
-              "notEquals": true
-            }
+            "region": "cells"
           },
           {
             "type": "indicator",
@@ -1764,7 +1773,14 @@
             "type": "value",
             "bind": "x.shure-ad4q.fdCode",
             "label": "Frequency diversity",
-            "format": "text"
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.fdCode",
+              "in": [
+                "FD-S",
+                "FD-C"
+              ]
+            }
           },
           {
             "type": "indicator",
@@ -2029,7 +2045,11 @@
             "type": "value",
             "bind": "x.shure-ad4q.antenna",
             "label": "Antennas",
-            "format": "text"
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
           },
           {
             "type": "value",
@@ -2297,11 +2317,7 @@
             "bind": "x.shure-ad4q.transmitter.model",
             "label": "Transmitter",
             "format": "text",
-            "region": "cells",
-            "visibleWhen": {
-              "bind": "x.shure-ad4q.quadversity",
-              "notEquals": true
-            }
+            "region": "cells"
           },
           {
             "type": "indicator",
@@ -2315,7 +2331,14 @@
             "type": "value",
             "bind": "x.shure-ad4q.fdCode",
             "label": "Frequency diversity",
-            "format": "text"
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.fdCode",
+              "in": [
+                "FD-S",
+                "FD-C"
+              ]
+            }
           },
           {
             "type": "indicator",
@@ -2580,7 +2603,11 @@
             "type": "value",
             "bind": "x.shure-ad4q.antenna",
             "label": "Antennas",
-            "format": "text"
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
           },
           {
             "type": "value",
@@ -2848,11 +2875,7 @@
             "bind": "x.shure-ad4q.transmitter.model",
             "label": "Transmitter",
             "format": "text",
-            "region": "cells",
-            "visibleWhen": {
-              "bind": "x.shure-ad4q.quadversity",
-              "notEquals": true
-            }
+            "region": "cells"
           },
           {
             "type": "indicator",
@@ -2866,7 +2889,14 @@
             "type": "value",
             "bind": "x.shure-ad4q.fdCode",
             "label": "Frequency diversity",
-            "format": "text"
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.fdCode",
+              "in": [
+                "FD-S",
+                "FD-C"
+              ]
+            }
           },
           {
             "type": "indicator",
@@ -3131,7 +3161,11 @@
             "type": "value",
             "bind": "x.shure-ad4q.antenna",
             "label": "Antennas",
-            "format": "text"
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
           },
           {
             "type": "value",
@@ -3399,11 +3433,7 @@
             "bind": "x.shure-ad4q.transmitter.model",
             "label": "Transmitter",
             "format": "text",
-            "region": "cells",
-            "visibleWhen": {
-              "bind": "x.shure-ad4q.quadversity",
-              "notEquals": true
-            }
+            "region": "cells"
           },
           {
             "type": "indicator",
@@ -3417,7 +3447,14 @@
             "type": "value",
             "bind": "x.shure-ad4q.fdCode",
             "label": "Frequency diversity",
-            "format": "text"
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.fdCode",
+              "in": [
+                "FD-S",
+                "FD-C"
+              ]
+            }
           },
           {
             "type": "indicator",
@@ -3682,7 +3719,11 @@
             "type": "value",
             "bind": "x.shure-ad4q.antenna",
             "label": "Antennas",
-            "format": "text"
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
           },
           {
             "type": "value",
@@ -3950,11 +3991,7 @@
             "bind": "x.shure-ad4q.transmitter.model",
             "label": "Transmitter",
             "format": "text",
-            "region": "cells",
-            "visibleWhen": {
-              "bind": "x.shure-ad4q.quadversity",
-              "notEquals": true
-            }
+            "region": "cells"
           },
           {
             "type": "indicator",
@@ -3968,7 +4005,14 @@
             "type": "value",
             "bind": "x.shure-ad4q.fdCode",
             "label": "Frequency diversity",
-            "format": "text"
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.fdCode",
+              "in": [
+                "FD-S",
+                "FD-C"
+              ]
+            }
           },
           {
             "type": "indicator",
@@ -4233,7 +4277,11 @@
             "type": "value",
             "bind": "x.shure-ad4q.antenna",
             "label": "Antennas",
-            "format": "text"
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
           },
           {
             "type": "value",
@@ -4501,11 +4549,7 @@
             "bind": "x.shure-ad4q.transmitter.model",
             "label": "Transmitter",
             "format": "text",
-            "region": "cells",
-            "visibleWhen": {
-              "bind": "x.shure-ad4q.quadversity",
-              "notEquals": true
-            }
+            "region": "cells"
           },
           {
             "type": "indicator",
@@ -4519,7 +4563,14 @@
             "type": "value",
             "bind": "x.shure-ad4q.fdCode",
             "label": "Frequency diversity",
-            "format": "text"
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.fdCode",
+              "in": [
+                "FD-S",
+                "FD-C"
+              ]
+            }
           },
           {
             "type": "indicator",
@@ -4784,7 +4835,11 @@
             "type": "value",
             "bind": "x.shure-ad4q.antenna",
             "label": "Antennas",
-            "format": "text"
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
           },
           {
             "type": "value",
@@ -5052,11 +5107,7 @@
             "bind": "x.shure-ad4q.transmitter.model",
             "label": "Transmitter",
             "format": "text",
-            "region": "cells",
-            "visibleWhen": {
-              "bind": "x.shure-ad4q.quadversity",
-              "notEquals": true
-            }
+            "region": "cells"
           },
           {
             "type": "indicator",
@@ -5070,7 +5121,14 @@
             "type": "value",
             "bind": "x.shure-ad4q.fdCode",
             "label": "Frequency diversity",
-            "format": "text"
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.fdCode",
+              "in": [
+                "FD-S",
+                "FD-C"
+              ]
+            }
           },
           {
             "type": "indicator",
@@ -5335,7 +5393,11 @@
             "type": "value",
             "bind": "x.shure-ad4q.antenna",
             "label": "Antennas",
-            "format": "text"
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
           },
           {
             "type": "value",
@@ -5603,11 +5665,7 @@
             "bind": "x.shure-ad4q.transmitter.model",
             "label": "Transmitter",
             "format": "text",
-            "region": "cells",
-            "visibleWhen": {
-              "bind": "x.shure-ad4q.quadversity",
-              "notEquals": true
-            }
+            "region": "cells"
           },
           {
             "type": "indicator",
@@ -5621,7 +5679,14 @@
             "type": "value",
             "bind": "x.shure-ad4q.fdCode",
             "label": "Frequency diversity",
-            "format": "text"
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.fdCode",
+              "in": [
+                "FD-S",
+                "FD-C"
+              ]
+            }
           },
           {
             "type": "indicator",
@@ -5886,7 +5951,11 @@
             "type": "value",
             "bind": "x.shure-ad4q.antenna",
             "label": "Antennas",
-            "format": "text"
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
           },
           {
             "type": "value",
@@ -6154,11 +6223,7 @@
             "bind": "x.shure-ad4q.transmitter.model",
             "label": "Transmitter",
             "format": "text",
-            "region": "cells",
-            "visibleWhen": {
-              "bind": "x.shure-ad4q.quadversity",
-              "notEquals": true
-            }
+            "region": "cells"
           },
           {
             "type": "indicator",
@@ -6172,7 +6237,14 @@
             "type": "value",
             "bind": "x.shure-ad4q.fdCode",
             "label": "Frequency diversity",
-            "format": "text"
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.fdCode",
+              "in": [
+                "FD-S",
+                "FD-C"
+              ]
+            }
           },
           {
             "type": "indicator",
@@ -6437,7 +6509,11 @@
             "type": "value",
             "bind": "x.shure-ad4q.antenna",
             "label": "Antennas",
-            "format": "text"
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
           },
           {
             "type": "value",
@@ -6705,11 +6781,7 @@
             "bind": "x.shure-ad4q.transmitter.model",
             "label": "Transmitter",
             "format": "text",
-            "region": "cells",
-            "visibleWhen": {
-              "bind": "x.shure-ad4q.quadversity",
-              "notEquals": true
-            }
+            "region": "cells"
           },
           {
             "type": "indicator",
@@ -6723,7 +6795,14 @@
             "type": "value",
             "bind": "x.shure-ad4q.fdCode",
             "label": "Frequency diversity",
-            "format": "text"
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.fdCode",
+              "in": [
+                "FD-S",
+                "FD-C"
+              ]
+            }
           },
           {
             "type": "indicator",
@@ -6988,7 +7067,11 @@
             "type": "value",
             "bind": "x.shure-ad4q.antenna",
             "label": "Antennas",
-            "format": "text"
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
           },
           {
             "type": "value",
@@ -7256,11 +7339,7 @@
             "bind": "x.shure-ad4q.transmitter.model",
             "label": "Transmitter",
             "format": "text",
-            "region": "cells",
-            "visibleWhen": {
-              "bind": "x.shure-ad4q.quadversity",
-              "notEquals": true
-            }
+            "region": "cells"
           },
           {
             "type": "indicator",
@@ -7274,7 +7353,14 @@
             "type": "value",
             "bind": "x.shure-ad4q.fdCode",
             "label": "Frequency diversity",
-            "format": "text"
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.fdCode",
+              "in": [
+                "FD-S",
+                "FD-C"
+              ]
+            }
           },
           {
             "type": "indicator",
@@ -7539,7 +7625,11 @@
             "type": "value",
             "bind": "x.shure-ad4q.antenna",
             "label": "Antennas",
-            "format": "text"
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
           },
           {
             "type": "value",
@@ -7807,11 +7897,7 @@
             "bind": "x.shure-ad4q.transmitter.model",
             "label": "Transmitter",
             "format": "text",
-            "region": "cells",
-            "visibleWhen": {
-              "bind": "x.shure-ad4q.quadversity",
-              "notEquals": true
-            }
+            "region": "cells"
           },
           {
             "type": "indicator",
@@ -7825,7 +7911,14 @@
             "type": "value",
             "bind": "x.shure-ad4q.fdCode",
             "label": "Frequency diversity",
-            "format": "text"
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.fdCode",
+              "in": [
+                "FD-S",
+                "FD-C"
+              ]
+            }
           },
           {
             "type": "indicator",
@@ -8090,7 +8183,11 @@
             "type": "value",
             "bind": "x.shure-ad4q.antenna",
             "label": "Antennas",
-            "format": "text"
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
           },
           {
             "type": "value",
@@ -8358,11 +8455,7 @@
             "bind": "x.shure-ad4q.transmitter.model",
             "label": "Transmitter",
             "format": "text",
-            "region": "cells",
-            "visibleWhen": {
-              "bind": "x.shure-ad4q.quadversity",
-              "notEquals": true
-            }
+            "region": "cells"
           },
           {
             "type": "indicator",
@@ -8376,7 +8469,14 @@
             "type": "value",
             "bind": "x.shure-ad4q.fdCode",
             "label": "Frequency diversity",
-            "format": "text"
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.fdCode",
+              "in": [
+                "FD-S",
+                "FD-C"
+              ]
+            }
           },
           {
             "type": "indicator",
@@ -8641,7 +8741,11 @@
             "type": "value",
             "bind": "x.shure-ad4q.antenna",
             "label": "Antennas",
-            "format": "text"
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
           },
           {
             "type": "value",
@@ -8909,11 +9013,7 @@
             "bind": "x.shure-ad4q.transmitter.model",
             "label": "Transmitter",
             "format": "text",
-            "region": "cells",
-            "visibleWhen": {
-              "bind": "x.shure-ad4q.quadversity",
-              "notEquals": true
-            }
+            "region": "cells"
           },
           {
             "type": "indicator",
@@ -8927,7 +9027,14 @@
             "type": "value",
             "bind": "x.shure-ad4q.fdCode",
             "label": "Frequency diversity",
-            "format": "text"
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.fdCode",
+              "in": [
+                "FD-S",
+                "FD-C"
+              ]
+            }
           },
           {
             "type": "indicator",
@@ -9192,7 +9299,11 @@
             "type": "value",
             "bind": "x.shure-ad4q.antenna",
             "label": "Antennas",
-            "format": "text"
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
           },
           {
             "type": "value",
@@ -9460,11 +9571,7 @@
             "bind": "x.shure-ad4q.transmitter.model",
             "label": "Transmitter",
             "format": "text",
-            "region": "cells",
-            "visibleWhen": {
-              "bind": "x.shure-ad4q.quadversity",
-              "notEquals": true
-            }
+            "region": "cells"
           },
           {
             "type": "indicator",
@@ -9478,7 +9585,14 @@
             "type": "value",
             "bind": "x.shure-ad4q.fdCode",
             "label": "Frequency diversity",
-            "format": "text"
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.fdCode",
+              "in": [
+                "FD-S",
+                "FD-C"
+              ]
+            }
           },
           {
             "type": "indicator",
@@ -9743,7 +9857,11 @@
             "type": "value",
             "bind": "x.shure-ad4q.antenna",
             "label": "Antennas",
-            "format": "text"
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
           },
           {
             "type": "value",
@@ -10011,11 +10129,7 @@
             "bind": "x.shure-ad4q.transmitter.model",
             "label": "Transmitter",
             "format": "text",
-            "region": "cells",
-            "visibleWhen": {
-              "bind": "x.shure-ad4q.quadversity",
-              "notEquals": true
-            }
+            "region": "cells"
           },
           {
             "type": "indicator",
@@ -10029,7 +10143,14 @@
             "type": "value",
             "bind": "x.shure-ad4q.fdCode",
             "label": "Frequency diversity",
-            "format": "text"
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.fdCode",
+              "in": [
+                "FD-S",
+                "FD-C"
+              ]
+            }
           },
           {
             "type": "indicator",
@@ -10294,7 +10415,11 @@
             "type": "value",
             "bind": "x.shure-ad4q.antenna",
             "label": "Antennas",
-            "format": "text"
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
           },
           {
             "type": "value",
@@ -10562,11 +10687,7 @@
             "bind": "x.shure-ad4q.transmitter.model",
             "label": "Transmitter",
             "format": "text",
-            "region": "cells",
-            "visibleWhen": {
-              "bind": "x.shure-ad4q.quadversity",
-              "notEquals": true
-            }
+            "region": "cells"
           },
           {
             "type": "indicator",
@@ -10580,7 +10701,14 @@
             "type": "value",
             "bind": "x.shure-ad4q.fdCode",
             "label": "Frequency diversity",
-            "format": "text"
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.fdCode",
+              "in": [
+                "FD-S",
+                "FD-C"
+              ]
+            }
           },
           {
             "type": "indicator",
@@ -10845,7 +10973,11 @@
             "type": "value",
             "bind": "x.shure-ad4q.antenna",
             "label": "Antennas",
-            "format": "text"
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
           },
           {
             "type": "value",
@@ -11113,11 +11245,7 @@
             "bind": "x.shure-ad4q.transmitter.model",
             "label": "Transmitter",
             "format": "text",
-            "region": "cells",
-            "visibleWhen": {
-              "bind": "x.shure-ad4q.quadversity",
-              "notEquals": true
-            }
+            "region": "cells"
           },
           {
             "type": "indicator",
@@ -11131,7 +11259,14 @@
             "type": "value",
             "bind": "x.shure-ad4q.fdCode",
             "label": "Frequency diversity",
-            "format": "text"
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.fdCode",
+              "in": [
+                "FD-S",
+                "FD-C"
+              ]
+            }
           },
           {
             "type": "indicator",
@@ -11396,7 +11531,11 @@
             "type": "value",
             "bind": "x.shure-ad4q.antenna",
             "label": "Antennas",
-            "format": "text"
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
           },
           {
             "type": "value",
@@ -11664,11 +11803,7 @@
             "bind": "x.shure-ad4q.transmitter.model",
             "label": "Transmitter",
             "format": "text",
-            "region": "cells",
-            "visibleWhen": {
-              "bind": "x.shure-ad4q.quadversity",
-              "notEquals": true
-            }
+            "region": "cells"
           },
           {
             "type": "indicator",
@@ -11682,7 +11817,14 @@
             "type": "value",
             "bind": "x.shure-ad4q.fdCode",
             "label": "Frequency diversity",
-            "format": "text"
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.fdCode",
+              "in": [
+                "FD-S",
+                "FD-C"
+              ]
+            }
           },
           {
             "type": "indicator",
@@ -11947,7 +12089,11 @@
             "type": "value",
             "bind": "x.shure-ad4q.antenna",
             "label": "Antennas",
-            "format": "text"
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
           },
           {
             "type": "value",
@@ -12215,11 +12361,7 @@
             "bind": "x.shure-ad4q.transmitter.model",
             "label": "Transmitter",
             "format": "text",
-            "region": "cells",
-            "visibleWhen": {
-              "bind": "x.shure-ad4q.quadversity",
-              "notEquals": true
-            }
+            "region": "cells"
           },
           {
             "type": "indicator",
@@ -12233,7 +12375,14 @@
             "type": "value",
             "bind": "x.shure-ad4q.fdCode",
             "label": "Frequency diversity",
-            "format": "text"
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.fdCode",
+              "in": [
+                "FD-S",
+                "FD-C"
+              ]
+            }
           },
           {
             "type": "indicator",
@@ -12498,7 +12647,11 @@
             "type": "value",
             "bind": "x.shure-ad4q.antenna",
             "label": "Antennas",
-            "format": "text"
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
           },
           {
             "type": "value",
@@ -12766,11 +12919,7 @@
             "bind": "x.shure-ad4q.transmitter.model",
             "label": "Transmitter",
             "format": "text",
-            "region": "cells",
-            "visibleWhen": {
-              "bind": "x.shure-ad4q.quadversity",
-              "notEquals": true
-            }
+            "region": "cells"
           },
           {
             "type": "indicator",
@@ -12784,7 +12933,14 @@
             "type": "value",
             "bind": "x.shure-ad4q.fdCode",
             "label": "Frequency diversity",
-            "format": "text"
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.fdCode",
+              "in": [
+                "FD-S",
+                "FD-C"
+              ]
+            }
           },
           {
             "type": "indicator",
@@ -13049,7 +13205,11 @@
             "type": "value",
             "bind": "x.shure-ad4q.antenna",
             "label": "Antennas",
-            "format": "text"
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
           },
           {
             "type": "value",
@@ -13317,11 +13477,7 @@
             "bind": "x.shure-ad4q.transmitter.model",
             "label": "Transmitter",
             "format": "text",
-            "region": "cells",
-            "visibleWhen": {
-              "bind": "x.shure-ad4q.quadversity",
-              "notEquals": true
-            }
+            "region": "cells"
           },
           {
             "type": "indicator",
@@ -13335,7 +13491,14 @@
             "type": "value",
             "bind": "x.shure-ad4q.fdCode",
             "label": "Frequency diversity",
-            "format": "text"
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.fdCode",
+              "in": [
+                "FD-S",
+                "FD-C"
+              ]
+            }
           },
           {
             "type": "indicator",
@@ -13600,7 +13763,11 @@
             "type": "value",
             "bind": "x.shure-ad4q.antenna",
             "label": "Antennas",
-            "format": "text"
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
           },
           {
             "type": "value",
@@ -13868,11 +14035,7 @@
             "bind": "x.shure-ad4q.transmitter.model",
             "label": "Transmitter",
             "format": "text",
-            "region": "cells",
-            "visibleWhen": {
-              "bind": "x.shure-ad4q.quadversity",
-              "notEquals": true
-            }
+            "region": "cells"
           },
           {
             "type": "indicator",
@@ -13886,7 +14049,14 @@
             "type": "value",
             "bind": "x.shure-ad4q.fdCode",
             "label": "Frequency diversity",
-            "format": "text"
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.fdCode",
+              "in": [
+                "FD-S",
+                "FD-C"
+              ]
+            }
           },
           {
             "type": "indicator",
@@ -14151,7 +14321,11 @@
             "type": "value",
             "bind": "x.shure-ad4q.antenna",
             "label": "Antennas",
-            "format": "text"
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
           },
           {
             "type": "value",
