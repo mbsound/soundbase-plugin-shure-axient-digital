@@ -133,12 +133,6 @@
             "format": "text"
           },
           {
-            "type": "text",
-            "text": "Selection: two AD transmitters, one per frequency. Combining: one ADX2FD dual-frequency transmitter. Switching to Combining unlinks every paired transmitter.",
-            "tone": "info",
-            "region": "detail"
-          },
-          {
             "type": "indicator",
             "bind": "mute",
             "label": "Mute",
@@ -659,12 +653,6 @@
             "format": "text"
           },
           {
-            "type": "text",
-            "text": "Selection: two AD transmitters, one per frequency. Combining: one ADX2FD dual-frequency transmitter. Switching to Combining unlinks every paired transmitter.",
-            "tone": "info",
-            "region": "detail"
-          },
-          {
             "type": "indicator",
             "bind": "mute",
             "label": "Mute",
@@ -1182,12 +1170,6 @@
             "bind": "x.shure-ad4q.frequencyDiversity",
             "label": "Frequency Diversity",
             "format": "text"
-          },
-          {
-            "type": "text",
-            "text": "Selection: two AD transmitters, one per frequency. Combining: one ADX2FD dual-frequency transmitter. Switching to Combining unlinks every paired transmitter.",
-            "tone": "info",
-            "region": "detail"
           },
           {
             "type": "indicator",
@@ -1724,12 +1706,6 @@
             "format": "text"
           },
           {
-            "type": "text",
-            "text": "Selection: two AD transmitters, one per frequency. Combining: one ADX2FD dual-frequency transmitter. Switching to Combining unlinks every paired transmitter.",
-            "tone": "info",
-            "region": "detail"
-          },
-          {
             "type": "indicator",
             "bind": "mute",
             "label": "Mute",
@@ -2262,12 +2238,6 @@
             "bind": "x.shure-ad4q.frequencyDiversity",
             "label": "Frequency Diversity",
             "format": "text"
-          },
-          {
-            "type": "text",
-            "text": "Selection: two AD transmitters, one per frequency. Combining: one ADX2FD dual-frequency transmitter. Switching to Combining unlinks every paired transmitter.",
-            "tone": "info",
-            "region": "detail"
           },
           {
             "type": "indicator",
@@ -2804,12 +2774,6 @@
             "format": "text"
           },
           {
-            "type": "text",
-            "text": "Selection: two AD transmitters, one per frequency. Combining: one ADX2FD dual-frequency transmitter. Switching to Combining unlinks every paired transmitter.",
-            "tone": "info",
-            "region": "detail"
-          },
-          {
             "type": "indicator",
             "bind": "mute",
             "label": "Mute",
@@ -3342,12 +3306,6 @@
             "bind": "x.shure-ad4q.frequencyDiversity",
             "label": "Frequency Diversity",
             "format": "text"
-          },
-          {
-            "type": "text",
-            "text": "Selection: two AD transmitters, one per frequency. Combining: one ADX2FD dual-frequency transmitter. Switching to Combining unlinks every paired transmitter.",
-            "tone": "info",
-            "region": "detail"
           },
           {
             "type": "indicator",
@@ -3884,12 +3842,6 @@
             "format": "text"
           },
           {
-            "type": "text",
-            "text": "Selection: two AD transmitters, one per frequency. Combining: one ADX2FD dual-frequency transmitter. Switching to Combining unlinks every paired transmitter.",
-            "tone": "info",
-            "region": "detail"
-          },
-          {
             "type": "indicator",
             "bind": "mute",
             "label": "Mute",
@@ -4422,12 +4374,6 @@
             "bind": "x.shure-ad4q.frequencyDiversity",
             "label": "Frequency Diversity",
             "format": "text"
-          },
-          {
-            "type": "text",
-            "text": "Selection: two AD transmitters, one per frequency. Combining: one ADX2FD dual-frequency transmitter. Switching to Combining unlinks every paired transmitter.",
-            "tone": "info",
-            "region": "detail"
           },
           {
             "type": "indicator",
@@ -4964,12 +4910,6 @@
             "format": "text"
           },
           {
-            "type": "text",
-            "text": "Selection: two AD transmitters, one per frequency. Combining: one ADX2FD dual-frequency transmitter. Switching to Combining unlinks every paired transmitter.",
-            "tone": "info",
-            "region": "detail"
-          },
-          {
             "type": "indicator",
             "bind": "mute",
             "label": "Mute",
@@ -5502,12 +5442,6 @@
             "bind": "x.shure-ad4q.frequencyDiversity",
             "label": "Frequency Diversity",
             "format": "text"
-          },
-          {
-            "type": "text",
-            "text": "Selection: two AD transmitters, one per frequency. Combining: one ADX2FD dual-frequency transmitter. Switching to Combining unlinks every paired transmitter.",
-            "tone": "info",
-            "region": "detail"
           },
           {
             "type": "indicator",
@@ -6044,12 +5978,6 @@
             "format": "text"
           },
           {
-            "type": "text",
-            "text": "Selection: two AD transmitters, one per frequency. Combining: one ADX2FD dual-frequency transmitter. Switching to Combining unlinks every paired transmitter.",
-            "tone": "info",
-            "region": "detail"
-          },
-          {
             "type": "indicator",
             "bind": "mute",
             "label": "Mute",
@@ -6582,12 +6510,6 @@
             "bind": "x.shure-ad4q.frequencyDiversity",
             "label": "Frequency Diversity",
             "format": "text"
-          },
-          {
-            "type": "text",
-            "text": "Selection: two AD transmitters, one per frequency. Combining: one ADX2FD dual-frequency transmitter. Switching to Combining unlinks every paired transmitter.",
-            "tone": "info",
-            "region": "detail"
           },
           {
             "type": "indicator",
@@ -7124,12 +7046,6 @@
             "format": "text"
           },
           {
-            "type": "text",
-            "text": "Selection: two AD transmitters, one per frequency. Combining: one ADX2FD dual-frequency transmitter. Switching to Combining unlinks every paired transmitter.",
-            "tone": "info",
-            "region": "detail"
-          },
-          {
             "type": "indicator",
             "bind": "mute",
             "label": "Mute",
@@ -7662,12 +7578,6 @@
             "bind": "x.shure-ad4q.frequencyDiversity",
             "label": "Frequency Diversity",
             "format": "text"
-          },
-          {
-            "type": "text",
-            "text": "Selection: two AD transmitters, one per frequency. Combining: one ADX2FD dual-frequency transmitter. Switching to Combining unlinks every paired transmitter.",
-            "tone": "info",
-            "region": "detail"
           },
           {
             "type": "indicator",
@@ -8204,12 +8114,6 @@
             "format": "text"
           },
           {
-            "type": "text",
-            "text": "Selection: two AD transmitters, one per frequency. Combining: one ADX2FD dual-frequency transmitter. Switching to Combining unlinks every paired transmitter.",
-            "tone": "info",
-            "region": "detail"
-          },
-          {
             "type": "indicator",
             "bind": "mute",
             "label": "Mute",
@@ -8742,12 +8646,6 @@
             "bind": "x.shure-ad4q.frequencyDiversity",
             "label": "Frequency Diversity",
             "format": "text"
-          },
-          {
-            "type": "text",
-            "text": "Selection: two AD transmitters, one per frequency. Combining: one ADX2FD dual-frequency transmitter. Switching to Combining unlinks every paired transmitter.",
-            "tone": "info",
-            "region": "detail"
           },
           {
             "type": "indicator",
@@ -9284,12 +9182,6 @@
             "format": "text"
           },
           {
-            "type": "text",
-            "text": "Selection: two AD transmitters, one per frequency. Combining: one ADX2FD dual-frequency transmitter. Switching to Combining unlinks every paired transmitter.",
-            "tone": "info",
-            "region": "detail"
-          },
-          {
             "type": "indicator",
             "bind": "mute",
             "label": "Mute",
@@ -9822,12 +9714,6 @@
             "bind": "x.shure-ad4q.frequencyDiversity",
             "label": "Frequency Diversity",
             "format": "text"
-          },
-          {
-            "type": "text",
-            "text": "Selection: two AD transmitters, one per frequency. Combining: one ADX2FD dual-frequency transmitter. Switching to Combining unlinks every paired transmitter.",
-            "tone": "info",
-            "region": "detail"
           },
           {
             "type": "indicator",
@@ -10364,12 +10250,6 @@
             "format": "text"
           },
           {
-            "type": "text",
-            "text": "Selection: two AD transmitters, one per frequency. Combining: one ADX2FD dual-frequency transmitter. Switching to Combining unlinks every paired transmitter.",
-            "tone": "info",
-            "region": "detail"
-          },
-          {
             "type": "indicator",
             "bind": "mute",
             "label": "Mute",
@@ -10902,12 +10782,6 @@
             "bind": "x.shure-ad4q.frequencyDiversity",
             "label": "Frequency Diversity",
             "format": "text"
-          },
-          {
-            "type": "text",
-            "text": "Selection: two AD transmitters, one per frequency. Combining: one ADX2FD dual-frequency transmitter. Switching to Combining unlinks every paired transmitter.",
-            "tone": "info",
-            "region": "detail"
           },
           {
             "type": "indicator",
@@ -11444,12 +11318,6 @@
             "format": "text"
           },
           {
-            "type": "text",
-            "text": "Selection: two AD transmitters, one per frequency. Combining: one ADX2FD dual-frequency transmitter. Switching to Combining unlinks every paired transmitter.",
-            "tone": "info",
-            "region": "detail"
-          },
-          {
             "type": "indicator",
             "bind": "mute",
             "label": "Mute",
@@ -11982,12 +11850,6 @@
             "bind": "x.shure-ad4q.frequencyDiversity",
             "label": "Frequency Diversity",
             "format": "text"
-          },
-          {
-            "type": "text",
-            "text": "Selection: two AD transmitters, one per frequency. Combining: one ADX2FD dual-frequency transmitter. Switching to Combining unlinks every paired transmitter.",
-            "tone": "info",
-            "region": "detail"
           },
           {
             "type": "indicator",
@@ -12524,12 +12386,6 @@
             "format": "text"
           },
           {
-            "type": "text",
-            "text": "Selection: two AD transmitters, one per frequency. Combining: one ADX2FD dual-frequency transmitter. Switching to Combining unlinks every paired transmitter.",
-            "tone": "info",
-            "region": "detail"
-          },
-          {
             "type": "indicator",
             "bind": "mute",
             "label": "Mute",
@@ -13064,12 +12920,6 @@
             "format": "text"
           },
           {
-            "type": "text",
-            "text": "Selection: two AD transmitters, one per frequency. Combining: one ADX2FD dual-frequency transmitter. Switching to Combining unlinks every paired transmitter.",
-            "tone": "info",
-            "region": "detail"
-          },
-          {
             "type": "indicator",
             "bind": "mute",
             "label": "Mute",
@@ -13602,12 +13452,6 @@
             "bind": "x.shure-ad4q.frequencyDiversity",
             "label": "Frequency Diversity",
             "format": "text"
-          },
-          {
-            "type": "text",
-            "text": "Selection: two AD transmitters, one per frequency. Combining: one ADX2FD dual-frequency transmitter. Switching to Combining unlinks every paired transmitter.",
-            "tone": "info",
-            "region": "detail"
           },
           {
             "type": "indicator",
