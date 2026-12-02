@@ -158,6 +158,8 @@ export const KEYS = Object.freeze({
   // the second frequency of a channel in frequency diversity
   secondaryFrequency: ns('secondaryFrequency'),
   diversity: ns('frequencyDiversity'),
+  // the diversity mode in the unit's short form (Off, FD-S, FD-C), for the card's cell
+  diversityCode: ns('fdCode'),
   overloadHold: ns('overloadHold'),
   interferenceAvoidance: ns('interferenceAvoidance'),
   interferenceSensitivity: ns('interferenceSensitivity'),
@@ -1253,6 +1255,7 @@ class Ad4qMonitoringAdapter {
     // a channel out of frequency diversity has no second frequency: published as null, not left out
     emit(KEYS.secondaryFrequency, this.#channelMap((c) => (c.secondaryFrequencyMhz === undefined ? undefined : c.secondaryFrequencyMhz)));
     emit(KEYS.diversity, this.#channelMap((c) => c.diversity));
+    emit(KEYS.diversityCode, this.#channelMap((c) => (c.diversity == null ? undefined : { Off: 'Off', Selection: 'FD-S', Combining: 'FD-C' }[c.diversity] ?? c.diversity)));
     emit(KEYS.overloadHold, this.#channelMap((c) => c.overloadHold));
     emit(KEYS.interferenceAvoidance, this.#channelMap((c) => c.interferenceAvoidance));
     emit(KEYS.interferenceSensitivity, this.#channelMap((c) => c.interferenceSensitivity));

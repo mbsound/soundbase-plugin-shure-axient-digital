@@ -130,20 +130,24 @@
             "bind": "x.shure-ad4q.transmitter.model",
             "label": "Transmitter",
             "format": "text",
-            "region": "cells"
+            "region": "cells",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
           },
           {
             "type": "indicator",
             "bind": "x.shure-ad4q.status.interference",
-            "label": "Interference",
+            "label": "Interf.",
             "tone": "warning",
             "on": "DETECTED",
             "region": "cells"
           },
           {
             "type": "value",
-            "bind": "x.shure-ad4q.frequencyDiversity",
-            "label": "Frequency Diversity",
+            "bind": "x.shure-ad4q.fdCode",
+            "label": "Frequency diversity",
             "format": "text"
           },
           {
@@ -659,20 +663,24 @@
             "bind": "x.shure-ad4q.transmitter.model",
             "label": "Transmitter",
             "format": "text",
-            "region": "cells"
+            "region": "cells",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
           },
           {
             "type": "indicator",
             "bind": "x.shure-ad4q.status.interference",
-            "label": "Interference",
+            "label": "Interf.",
             "tone": "warning",
             "on": "DETECTED",
             "region": "cells"
           },
           {
             "type": "value",
-            "bind": "x.shure-ad4q.frequencyDiversity",
-            "label": "Frequency Diversity",
+            "bind": "x.shure-ad4q.fdCode",
+            "label": "Frequency diversity",
             "format": "text"
           },
           {
@@ -1187,20 +1195,24 @@
             "bind": "x.shure-ad4q.transmitter.model",
             "label": "Transmitter",
             "format": "text",
-            "region": "cells"
+            "region": "cells",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
           },
           {
             "type": "indicator",
             "bind": "x.shure-ad4q.status.interference",
-            "label": "Interference",
+            "label": "Interf.",
             "tone": "warning",
             "on": "DETECTED",
             "region": "cells"
           },
           {
             "type": "value",
-            "bind": "x.shure-ad4q.frequencyDiversity",
-            "label": "Frequency Diversity",
+            "bind": "x.shure-ad4q.fdCode",
+            "label": "Frequency diversity",
             "format": "text"
           },
           {
@@ -1460,7 +1472,11 @@
             "type": "value",
             "bind": "x.shure-ad4q.band",
             "label": "Band",
-            "format": "text"
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
           },
           {
             "type": "value",
@@ -1730,20 +1746,24 @@
             "bind": "x.shure-ad4q.transmitter.model",
             "label": "Transmitter",
             "format": "text",
-            "region": "cells"
+            "region": "cells",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
           },
           {
             "type": "indicator",
             "bind": "x.shure-ad4q.status.interference",
-            "label": "Interference",
+            "label": "Interf.",
             "tone": "warning",
             "on": "DETECTED",
             "region": "cells"
           },
           {
             "type": "value",
-            "bind": "x.shure-ad4q.frequencyDiversity",
-            "label": "Frequency Diversity",
+            "bind": "x.shure-ad4q.fdCode",
+            "label": "Frequency diversity",
             "format": "text"
           },
           {
@@ -2003,7 +2023,11 @@
             "type": "value",
             "bind": "x.shure-ad4q.band",
             "label": "Band",
-            "format": "text"
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
           },
           {
             "type": "value",
@@ -2273,20 +2297,24 @@
             "bind": "x.shure-ad4q.transmitter.model",
             "label": "Transmitter",
             "format": "text",
-            "region": "cells"
+            "region": "cells",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
           },
           {
             "type": "indicator",
             "bind": "x.shure-ad4q.status.interference",
-            "label": "Interference",
+            "label": "Interf.",
             "tone": "warning",
             "on": "DETECTED",
             "region": "cells"
           },
           {
             "type": "value",
-            "bind": "x.shure-ad4q.frequencyDiversity",
-            "label": "Frequency Diversity",
+            "bind": "x.shure-ad4q.fdCode",
+            "label": "Frequency diversity",
             "format": "text"
           },
           {
@@ -2546,7 +2574,11 @@
             "type": "value",
             "bind": "x.shure-ad4q.band",
             "label": "Band",
-            "format": "text"
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
           },
           {
             "type": "value",
@@ -2816,20 +2848,24 @@
             "bind": "x.shure-ad4q.transmitter.model",
             "label": "Transmitter",
             "format": "text",
-            "region": "cells"
+            "region": "cells",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
           },
           {
             "type": "indicator",
             "bind": "x.shure-ad4q.status.interference",
-            "label": "Interference",
+            "label": "Interf.",
             "tone": "warning",
             "on": "DETECTED",
             "region": "cells"
           },
           {
             "type": "value",
-            "bind": "x.shure-ad4q.frequencyDiversity",
-            "label": "Frequency Diversity",
+            "bind": "x.shure-ad4q.fdCode",
+            "label": "Frequency diversity",
             "format": "text"
           },
           {
@@ -3089,7 +3125,11 @@
             "type": "value",
             "bind": "x.shure-ad4q.band",
             "label": "Band",
-            "format": "text"
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
           },
           {
             "type": "value",
@@ -3359,20 +3399,24 @@
             "bind": "x.shure-ad4q.transmitter.model",
             "label": "Transmitter",
             "format": "text",
-            "region": "cells"
+            "region": "cells",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
           },
           {
             "type": "indicator",
             "bind": "x.shure-ad4q.status.interference",
-            "label": "Interference",
+            "label": "Interf.",
             "tone": "warning",
             "on": "DETECTED",
             "region": "cells"
           },
           {
             "type": "value",
-            "bind": "x.shure-ad4q.frequencyDiversity",
-            "label": "Frequency Diversity",
+            "bind": "x.shure-ad4q.fdCode",
+            "label": "Frequency diversity",
             "format": "text"
           },
           {
@@ -3632,7 +3676,11 @@
             "type": "value",
             "bind": "x.shure-ad4q.band",
             "label": "Band",
-            "format": "text"
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
           },
           {
             "type": "value",
@@ -3902,20 +3950,24 @@
             "bind": "x.shure-ad4q.transmitter.model",
             "label": "Transmitter",
             "format": "text",
-            "region": "cells"
+            "region": "cells",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
           },
           {
             "type": "indicator",
             "bind": "x.shure-ad4q.status.interference",
-            "label": "Interference",
+            "label": "Interf.",
             "tone": "warning",
             "on": "DETECTED",
             "region": "cells"
           },
           {
             "type": "value",
-            "bind": "x.shure-ad4q.frequencyDiversity",
-            "label": "Frequency Diversity",
+            "bind": "x.shure-ad4q.fdCode",
+            "label": "Frequency diversity",
             "format": "text"
           },
           {
@@ -4175,7 +4227,11 @@
             "type": "value",
             "bind": "x.shure-ad4q.band",
             "label": "Band",
-            "format": "text"
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
           },
           {
             "type": "value",
@@ -4445,20 +4501,24 @@
             "bind": "x.shure-ad4q.transmitter.model",
             "label": "Transmitter",
             "format": "text",
-            "region": "cells"
+            "region": "cells",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
           },
           {
             "type": "indicator",
             "bind": "x.shure-ad4q.status.interference",
-            "label": "Interference",
+            "label": "Interf.",
             "tone": "warning",
             "on": "DETECTED",
             "region": "cells"
           },
           {
             "type": "value",
-            "bind": "x.shure-ad4q.frequencyDiversity",
-            "label": "Frequency Diversity",
+            "bind": "x.shure-ad4q.fdCode",
+            "label": "Frequency diversity",
             "format": "text"
           },
           {
@@ -4718,7 +4778,11 @@
             "type": "value",
             "bind": "x.shure-ad4q.band",
             "label": "Band",
-            "format": "text"
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
           },
           {
             "type": "value",
@@ -4988,20 +5052,24 @@
             "bind": "x.shure-ad4q.transmitter.model",
             "label": "Transmitter",
             "format": "text",
-            "region": "cells"
+            "region": "cells",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
           },
           {
             "type": "indicator",
             "bind": "x.shure-ad4q.status.interference",
-            "label": "Interference",
+            "label": "Interf.",
             "tone": "warning",
             "on": "DETECTED",
             "region": "cells"
           },
           {
             "type": "value",
-            "bind": "x.shure-ad4q.frequencyDiversity",
-            "label": "Frequency Diversity",
+            "bind": "x.shure-ad4q.fdCode",
+            "label": "Frequency diversity",
             "format": "text"
           },
           {
@@ -5261,7 +5329,11 @@
             "type": "value",
             "bind": "x.shure-ad4q.band",
             "label": "Band",
-            "format": "text"
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
           },
           {
             "type": "value",
@@ -5531,20 +5603,24 @@
             "bind": "x.shure-ad4q.transmitter.model",
             "label": "Transmitter",
             "format": "text",
-            "region": "cells"
+            "region": "cells",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
           },
           {
             "type": "indicator",
             "bind": "x.shure-ad4q.status.interference",
-            "label": "Interference",
+            "label": "Interf.",
             "tone": "warning",
             "on": "DETECTED",
             "region": "cells"
           },
           {
             "type": "value",
-            "bind": "x.shure-ad4q.frequencyDiversity",
-            "label": "Frequency Diversity",
+            "bind": "x.shure-ad4q.fdCode",
+            "label": "Frequency diversity",
             "format": "text"
           },
           {
@@ -5804,7 +5880,11 @@
             "type": "value",
             "bind": "x.shure-ad4q.band",
             "label": "Band",
-            "format": "text"
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
           },
           {
             "type": "value",
@@ -6074,20 +6154,24 @@
             "bind": "x.shure-ad4q.transmitter.model",
             "label": "Transmitter",
             "format": "text",
-            "region": "cells"
+            "region": "cells",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
           },
           {
             "type": "indicator",
             "bind": "x.shure-ad4q.status.interference",
-            "label": "Interference",
+            "label": "Interf.",
             "tone": "warning",
             "on": "DETECTED",
             "region": "cells"
           },
           {
             "type": "value",
-            "bind": "x.shure-ad4q.frequencyDiversity",
-            "label": "Frequency Diversity",
+            "bind": "x.shure-ad4q.fdCode",
+            "label": "Frequency diversity",
             "format": "text"
           },
           {
@@ -6347,7 +6431,11 @@
             "type": "value",
             "bind": "x.shure-ad4q.band",
             "label": "Band",
-            "format": "text"
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
           },
           {
             "type": "value",
@@ -6617,20 +6705,24 @@
             "bind": "x.shure-ad4q.transmitter.model",
             "label": "Transmitter",
             "format": "text",
-            "region": "cells"
+            "region": "cells",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
           },
           {
             "type": "indicator",
             "bind": "x.shure-ad4q.status.interference",
-            "label": "Interference",
+            "label": "Interf.",
             "tone": "warning",
             "on": "DETECTED",
             "region": "cells"
           },
           {
             "type": "value",
-            "bind": "x.shure-ad4q.frequencyDiversity",
-            "label": "Frequency Diversity",
+            "bind": "x.shure-ad4q.fdCode",
+            "label": "Frequency diversity",
             "format": "text"
           },
           {
@@ -6890,7 +6982,11 @@
             "type": "value",
             "bind": "x.shure-ad4q.band",
             "label": "Band",
-            "format": "text"
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
           },
           {
             "type": "value",
@@ -7160,20 +7256,24 @@
             "bind": "x.shure-ad4q.transmitter.model",
             "label": "Transmitter",
             "format": "text",
-            "region": "cells"
+            "region": "cells",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
           },
           {
             "type": "indicator",
             "bind": "x.shure-ad4q.status.interference",
-            "label": "Interference",
+            "label": "Interf.",
             "tone": "warning",
             "on": "DETECTED",
             "region": "cells"
           },
           {
             "type": "value",
-            "bind": "x.shure-ad4q.frequencyDiversity",
-            "label": "Frequency Diversity",
+            "bind": "x.shure-ad4q.fdCode",
+            "label": "Frequency diversity",
             "format": "text"
           },
           {
@@ -7433,7 +7533,11 @@
             "type": "value",
             "bind": "x.shure-ad4q.band",
             "label": "Band",
-            "format": "text"
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
           },
           {
             "type": "value",
@@ -7703,20 +7807,24 @@
             "bind": "x.shure-ad4q.transmitter.model",
             "label": "Transmitter",
             "format": "text",
-            "region": "cells"
+            "region": "cells",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
           },
           {
             "type": "indicator",
             "bind": "x.shure-ad4q.status.interference",
-            "label": "Interference",
+            "label": "Interf.",
             "tone": "warning",
             "on": "DETECTED",
             "region": "cells"
           },
           {
             "type": "value",
-            "bind": "x.shure-ad4q.frequencyDiversity",
-            "label": "Frequency Diversity",
+            "bind": "x.shure-ad4q.fdCode",
+            "label": "Frequency diversity",
             "format": "text"
           },
           {
@@ -7976,7 +8084,11 @@
             "type": "value",
             "bind": "x.shure-ad4q.band",
             "label": "Band",
-            "format": "text"
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
           },
           {
             "type": "value",
@@ -8246,20 +8358,24 @@
             "bind": "x.shure-ad4q.transmitter.model",
             "label": "Transmitter",
             "format": "text",
-            "region": "cells"
+            "region": "cells",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
           },
           {
             "type": "indicator",
             "bind": "x.shure-ad4q.status.interference",
-            "label": "Interference",
+            "label": "Interf.",
             "tone": "warning",
             "on": "DETECTED",
             "region": "cells"
           },
           {
             "type": "value",
-            "bind": "x.shure-ad4q.frequencyDiversity",
-            "label": "Frequency Diversity",
+            "bind": "x.shure-ad4q.fdCode",
+            "label": "Frequency diversity",
             "format": "text"
           },
           {
@@ -8519,7 +8635,11 @@
             "type": "value",
             "bind": "x.shure-ad4q.band",
             "label": "Band",
-            "format": "text"
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
           },
           {
             "type": "value",
@@ -8789,20 +8909,24 @@
             "bind": "x.shure-ad4q.transmitter.model",
             "label": "Transmitter",
             "format": "text",
-            "region": "cells"
+            "region": "cells",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
           },
           {
             "type": "indicator",
             "bind": "x.shure-ad4q.status.interference",
-            "label": "Interference",
+            "label": "Interf.",
             "tone": "warning",
             "on": "DETECTED",
             "region": "cells"
           },
           {
             "type": "value",
-            "bind": "x.shure-ad4q.frequencyDiversity",
-            "label": "Frequency Diversity",
+            "bind": "x.shure-ad4q.fdCode",
+            "label": "Frequency diversity",
             "format": "text"
           },
           {
@@ -9062,7 +9186,11 @@
             "type": "value",
             "bind": "x.shure-ad4q.band",
             "label": "Band",
-            "format": "text"
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
           },
           {
             "type": "value",
@@ -9332,20 +9460,24 @@
             "bind": "x.shure-ad4q.transmitter.model",
             "label": "Transmitter",
             "format": "text",
-            "region": "cells"
+            "region": "cells",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
           },
           {
             "type": "indicator",
             "bind": "x.shure-ad4q.status.interference",
-            "label": "Interference",
+            "label": "Interf.",
             "tone": "warning",
             "on": "DETECTED",
             "region": "cells"
           },
           {
             "type": "value",
-            "bind": "x.shure-ad4q.frequencyDiversity",
-            "label": "Frequency Diversity",
+            "bind": "x.shure-ad4q.fdCode",
+            "label": "Frequency diversity",
             "format": "text"
           },
           {
@@ -9605,7 +9737,11 @@
             "type": "value",
             "bind": "x.shure-ad4q.band",
             "label": "Band",
-            "format": "text"
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
           },
           {
             "type": "value",
@@ -9875,20 +10011,24 @@
             "bind": "x.shure-ad4q.transmitter.model",
             "label": "Transmitter",
             "format": "text",
-            "region": "cells"
+            "region": "cells",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
           },
           {
             "type": "indicator",
             "bind": "x.shure-ad4q.status.interference",
-            "label": "Interference",
+            "label": "Interf.",
             "tone": "warning",
             "on": "DETECTED",
             "region": "cells"
           },
           {
             "type": "value",
-            "bind": "x.shure-ad4q.frequencyDiversity",
-            "label": "Frequency Diversity",
+            "bind": "x.shure-ad4q.fdCode",
+            "label": "Frequency diversity",
             "format": "text"
           },
           {
@@ -10148,7 +10288,11 @@
             "type": "value",
             "bind": "x.shure-ad4q.band",
             "label": "Band",
-            "format": "text"
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
           },
           {
             "type": "value",
@@ -10418,20 +10562,24 @@
             "bind": "x.shure-ad4q.transmitter.model",
             "label": "Transmitter",
             "format": "text",
-            "region": "cells"
+            "region": "cells",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
           },
           {
             "type": "indicator",
             "bind": "x.shure-ad4q.status.interference",
-            "label": "Interference",
+            "label": "Interf.",
             "tone": "warning",
             "on": "DETECTED",
             "region": "cells"
           },
           {
             "type": "value",
-            "bind": "x.shure-ad4q.frequencyDiversity",
-            "label": "Frequency Diversity",
+            "bind": "x.shure-ad4q.fdCode",
+            "label": "Frequency diversity",
             "format": "text"
           },
           {
@@ -10691,7 +10839,11 @@
             "type": "value",
             "bind": "x.shure-ad4q.band",
             "label": "Band",
-            "format": "text"
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
           },
           {
             "type": "value",
@@ -10961,20 +11113,24 @@
             "bind": "x.shure-ad4q.transmitter.model",
             "label": "Transmitter",
             "format": "text",
-            "region": "cells"
+            "region": "cells",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
           },
           {
             "type": "indicator",
             "bind": "x.shure-ad4q.status.interference",
-            "label": "Interference",
+            "label": "Interf.",
             "tone": "warning",
             "on": "DETECTED",
             "region": "cells"
           },
           {
             "type": "value",
-            "bind": "x.shure-ad4q.frequencyDiversity",
-            "label": "Frequency Diversity",
+            "bind": "x.shure-ad4q.fdCode",
+            "label": "Frequency diversity",
             "format": "text"
           },
           {
@@ -11234,7 +11390,11 @@
             "type": "value",
             "bind": "x.shure-ad4q.band",
             "label": "Band",
-            "format": "text"
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
           },
           {
             "type": "value",
@@ -11504,20 +11664,24 @@
             "bind": "x.shure-ad4q.transmitter.model",
             "label": "Transmitter",
             "format": "text",
-            "region": "cells"
+            "region": "cells",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
           },
           {
             "type": "indicator",
             "bind": "x.shure-ad4q.status.interference",
-            "label": "Interference",
+            "label": "Interf.",
             "tone": "warning",
             "on": "DETECTED",
             "region": "cells"
           },
           {
             "type": "value",
-            "bind": "x.shure-ad4q.frequencyDiversity",
-            "label": "Frequency Diversity",
+            "bind": "x.shure-ad4q.fdCode",
+            "label": "Frequency diversity",
             "format": "text"
           },
           {
@@ -11777,7 +11941,11 @@
             "type": "value",
             "bind": "x.shure-ad4q.band",
             "label": "Band",
-            "format": "text"
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
           },
           {
             "type": "value",
@@ -12047,20 +12215,24 @@
             "bind": "x.shure-ad4q.transmitter.model",
             "label": "Transmitter",
             "format": "text",
-            "region": "cells"
+            "region": "cells",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
           },
           {
             "type": "indicator",
             "bind": "x.shure-ad4q.status.interference",
-            "label": "Interference",
+            "label": "Interf.",
             "tone": "warning",
             "on": "DETECTED",
             "region": "cells"
           },
           {
             "type": "value",
-            "bind": "x.shure-ad4q.frequencyDiversity",
-            "label": "Frequency Diversity",
+            "bind": "x.shure-ad4q.fdCode",
+            "label": "Frequency diversity",
             "format": "text"
           },
           {
@@ -12320,7 +12492,11 @@
             "type": "value",
             "bind": "x.shure-ad4q.band",
             "label": "Band",
-            "format": "text"
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
           },
           {
             "type": "value",
@@ -12590,20 +12766,24 @@
             "bind": "x.shure-ad4q.transmitter.model",
             "label": "Transmitter",
             "format": "text",
-            "region": "cells"
+            "region": "cells",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
           },
           {
             "type": "indicator",
             "bind": "x.shure-ad4q.status.interference",
-            "label": "Interference",
+            "label": "Interf.",
             "tone": "warning",
             "on": "DETECTED",
             "region": "cells"
           },
           {
             "type": "value",
-            "bind": "x.shure-ad4q.frequencyDiversity",
-            "label": "Frequency Diversity",
+            "bind": "x.shure-ad4q.fdCode",
+            "label": "Frequency diversity",
             "format": "text"
           },
           {
@@ -12863,7 +13043,11 @@
             "type": "value",
             "bind": "x.shure-ad4q.band",
             "label": "Band",
-            "format": "text"
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
           },
           {
             "type": "value",
@@ -13133,20 +13317,24 @@
             "bind": "x.shure-ad4q.transmitter.model",
             "label": "Transmitter",
             "format": "text",
-            "region": "cells"
+            "region": "cells",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
           },
           {
             "type": "indicator",
             "bind": "x.shure-ad4q.status.interference",
-            "label": "Interference",
+            "label": "Interf.",
             "tone": "warning",
             "on": "DETECTED",
             "region": "cells"
           },
           {
             "type": "value",
-            "bind": "x.shure-ad4q.frequencyDiversity",
-            "label": "Frequency Diversity",
+            "bind": "x.shure-ad4q.fdCode",
+            "label": "Frequency diversity",
             "format": "text"
           },
           {
@@ -13406,7 +13594,11 @@
             "type": "value",
             "bind": "x.shure-ad4q.band",
             "label": "Band",
-            "format": "text"
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
           },
           {
             "type": "value",
@@ -13676,20 +13868,24 @@
             "bind": "x.shure-ad4q.transmitter.model",
             "label": "Transmitter",
             "format": "text",
-            "region": "cells"
+            "region": "cells",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
           },
           {
             "type": "indicator",
             "bind": "x.shure-ad4q.status.interference",
-            "label": "Interference",
+            "label": "Interf.",
             "tone": "warning",
             "on": "DETECTED",
             "region": "cells"
           },
           {
             "type": "value",
-            "bind": "x.shure-ad4q.frequencyDiversity",
-            "label": "Frequency Diversity",
+            "bind": "x.shure-ad4q.fdCode",
+            "label": "Frequency diversity",
             "format": "text"
           },
           {
@@ -13949,7 +14145,11 @@
             "type": "value",
             "bind": "x.shure-ad4q.band",
             "label": "Band",
-            "format": "text"
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
           },
           {
             "type": "value",
@@ -14366,6 +14566,11 @@
     },
     {
       "key": "x.shure-ad4q.quadversity",
+      "scope": "channel",
+      "op": "merge"
+    },
+    {
+      "key": "x.shure-ad4q.fdCode",
       "scope": "channel",
       "op": "merge"
     }
