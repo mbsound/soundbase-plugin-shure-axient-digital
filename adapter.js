@@ -203,6 +203,8 @@ const METER_KEYS = Object.freeze({ rfADbm: 'rf1', rfBDbm: 'rf2', rfCDbm: 'rf3', 
 const QUAD_METER_FIELDS = Object.freeze(['rf3', 'rf4', 'div3', 'div4']);
 /** the host's word for frequency diversity combining on a channel, which merges it with the next */
 const FD_COMBINING = 'FD-C';
+/** the model the host draws its own Axient card for */
+const NATIVE_CARD_MODEL = 'AD4Q';
 
 // how long a dropped session after an HD mode change is taken for the unit restarting (it takes about 30 s)
 const RESTART_WINDOW_MS = 120_000;
@@ -1305,10 +1307,12 @@ class Ad4qMonitoringAdapter {
     const channelBands = [...new Set(Object.values(this.state.channels).map((c) => c.band).filter(Boolean))];
     const unitBand = dev.band ?? (channelBands.length ? channelBands.join(', ') : undefined);
     {
-      // `model` is what the host's views pick a card by; for a plugin device the host's own value is
-      // the product's catalog id, and a view that is not told it falls back to a generic card
+      // `model` is what the host's views pick a card by. While every channel receives on two antennas
+      // the unit is reported as an AD4Q, so the host draws its own Axient card (quality dots, the
+      // transmitter, encryption, gain); once a channel receives on four, the product's catalog id
+      // brings the plugin's own card, the only one with four RF meters
       emit('deviceProperties', {
-        model: this.device?.product ?? PRODUCT,
+        model: this.#anyQuadversity() ? (this.device?.product ?? PRODUCT) : NATIVE_CARD_MODEL,
         rfBand: unitBand ?? null,
         transmissionMode: dev.transmissionMode ? (/High Density/.test(dev.transmissionMode) ? 'HIGH_DENSITY' : 'STANDARD') : dev.hdMode == null ? null : dev.hdMode ? 'HIGH_DENSITY' : 'STANDARD',
         encryptionMode: this.state.channels[1]?.encryption == null ? null : this.state.channels[1].encryption === 'On' ? 'ON' : 'OFF',
@@ -1371,6 +1375,11 @@ class Ad4qMonitoringAdapter {
     }, LINK_SETTLE_MS);
     timer.unref?.();
     this.linkRefreshes.set(channel, timer);
+  }
+
+  /** Whether any channel receives on four antennas, which decides which card the host draws. */
+  #anyQuadversity() {
+    return Array.from({ length: this.channels }, (_, i) => i + 1).some((c) => this.#quadversity(c));
   }
 
   /**
