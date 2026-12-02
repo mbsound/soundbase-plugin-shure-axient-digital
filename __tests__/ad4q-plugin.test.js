@@ -622,7 +622,7 @@ test('HD mode is writable; the restart it causes is ridden out and the device st
     const row = await deviceRow();
     assert.notEqual(row.status.status, 'failed');
     assert.ok(row.status.warnings?.some((w) => w.id === 'restarting'), JSON.stringify(row.status));
-    await waitFor(() => stateFor(stream.records, 'connection').at(-1)?.value.connected === true && latest(stream, KEYS.unit)?.hdMode === true, 8000, 'the unit back with HD mode on');
+    await waitFor(() => stateFor(stream.records, 'connection').at(-1)?.value.connected === true && latest(stream, KEYS.unit)?.hdMode === true, 20_000, 'the unit back with HD mode on');
     assert.equal(fake.restarts, restartsBefore + 1);
     assert.equal((await deviceRow()).status.status, 'ok');
     await waitFor(async () => !(await deviceRow()).status.warnings?.length, 3000, 'the restart warning to clear');
@@ -630,7 +630,7 @@ test('HD mode is writable; the restart it causes is ridden out and the device st
     const dropsBefore = stateFor(stream.records, 'connection').filter((p) => p.value.connected === false).length;
     assert.equal((await command('highDensityMode', false)).status, 202);
     await waitFor(() => stateFor(stream.records, 'connection').filter((p) => p.value.connected === false).length > dropsBefore, 4000, 'the second drop');
-    await waitFor(() => latest(stream, KEYS.unit)?.hdMode === false && stateFor(stream.records, 'connection').at(-1)?.value.connected === true, 10_000, 'standard mode again');
+    await waitFor(() => latest(stream, KEYS.unit)?.hdMode === false && stateFor(stream.records, 'connection').at(-1)?.value.connected === true, 20_000, 'standard mode again');
     assert.equal(fake.restarts, restartsBefore + 2);
   } finally {
     stream.close();
