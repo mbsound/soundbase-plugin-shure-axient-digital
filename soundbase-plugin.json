@@ -70,7 +70,7 @@
         "maxLength": 8,
         "uppercase": false,
         "allowsSpaces": true,
-        "allowedChars": "^[\\x20-\\x7E]*$"
+        "allowedChars": "^[\\x20-\\x7A\\x7E]*$"
       },
       "layout": {
         "meterStyle": "led",
@@ -133,10 +133,18 @@
             "unit": "MHz"
           },
           {
+            "type": "value",
+            "bind": "x.shure-ad4q.secondaryFrequency",
+            "label": "Frequency 2",
+            "format": "frequency",
+            "unit": "MHz",
+            "region": "detail"
+          },
+          {
             "type": "indicator",
-            "bind": "x.shure-ad4q.toneActive",
-            "label": "Tone on",
-            "tone": "info",
+            "bind": "x.shure-ad4q.peakHold",
+            "label": "Overload caught",
+            "tone": "warning",
             "region": "detail"
           },
           {
@@ -158,6 +166,13 @@
             "type": "value",
             "bind": "x.shure-ad4q.interferenceAvoidance",
             "label": "Interference avoidance",
+            "format": "text",
+            "region": "detail"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.interferenceSensitivity",
+            "label": "Interference sensitivity",
             "format": "text",
             "region": "detail"
           },
@@ -272,7 +287,7 @@
           {
             "type": "control",
             "propertyId": "toneGenerator",
-            "label": "Tone generator \u221230 dB"
+            "label": "Tone generator −30 dB"
           },
           {
             "type": "group",
@@ -283,6 +298,11 @@
                 "type": "control",
                 "propertyId": "frequencyDiversity",
                 "label": "Frequency Diversity"
+              },
+              {
+                "type": "control",
+                "propertyId": "secondaryFrequency",
+                "label": "Frequency 2 (MHz)"
               },
               {
                 "type": "text",
@@ -297,15 +317,93 @@
           },
           {
             "type": "control",
+            "propertyId": "peakHold",
+            "label": "Overload caught (off clears)"
+          },
+          {
+            "type": "control",
             "propertyId": "interferenceAvoidance"
+          },
+          {
+            "type": "control",
+            "propertyId": "interferenceSensitivity",
+            "label": "Interference sensitivity"
           },
           {
             "type": "control",
             "propertyId": "unregisteredTransmitter"
           },
           {
-            "type": "control",
-            "propertyId": "transmitterPower"
+            "type": "group",
+            "label": "Sync presets",
+            "direction": "column",
+            "children": [
+              {
+                "type": "control",
+                "propertyId": "syncRfPower",
+                "label": "RF power level"
+              },
+              {
+                "type": "control",
+                "propertyId": "syncBodypackPad",
+                "label": "Bodypack pad"
+              },
+              {
+                "type": "control",
+                "propertyId": "syncBodypackOffset",
+                "label": "Bodypack offset"
+              },
+              {
+                "type": "control",
+                "propertyId": "syncHandheldOffset",
+                "label": "Handheld offset"
+              },
+              {
+                "type": "control",
+                "propertyId": "syncPlugOnPhantom",
+                "label": "Plug-on phantom power"
+              },
+              {
+                "type": "control",
+                "propertyId": "syncPlugOnPad",
+                "label": "Plug-on input pad / boost"
+              },
+              {
+                "type": "control",
+                "propertyId": "syncPlugOnOffset",
+                "label": "Plug-on offset"
+              },
+              {
+                "type": "control",
+                "propertyId": "syncPlugOnHpf",
+                "label": "Plug-on high pass filter"
+              },
+              {
+                "type": "control",
+                "propertyId": "syncPolarity",
+                "label": "Polarity"
+              },
+              {
+                "type": "control",
+                "propertyId": "syncMuteMode",
+                "label": "Mute mode"
+              },
+              {
+                "type": "control",
+                "propertyId": "syncLocks",
+                "label": "Locks"
+              },
+              {
+                "type": "control",
+                "propertyId": "syncBattery",
+                "label": "Battery type"
+              },
+              {
+                "type": "control",
+                "propertyId": "syncCustomGroups",
+                "label": "Sync custom groups"
+              }
+            ]
           },
           {
             "type": "group",
@@ -386,6 +484,19 @@
             "format": "text"
           },
           {
+            "type": "value",
+            "bind": "x.shure-ad4q.unit.firmware",
+            "label": "Firmware",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.unit.temperatureC",
+            "label": "Temperature",
+            "unit": "°C",
+            "format": "integer"
+          },
+          {
             "type": "indicator",
             "bind": "connection.connected",
             "label": "Link",
@@ -407,6 +518,11 @@
                 "tone": "warning"
               }
             ]
+          },
+          {
+            "type": "control",
+            "propertyId": "brightness",
+            "label": "Display brightness"
           }
         ]
       }
@@ -445,7 +561,7 @@
         "maxLength": 8,
         "uppercase": false,
         "allowsSpaces": true,
-        "allowedChars": "^[\\x20-\\x7E]*$"
+        "allowedChars": "^[\\x20-\\x7A\\x7E]*$"
       },
       "layout": {
         "meterStyle": "led",
@@ -508,10 +624,18 @@
             "unit": "MHz"
           },
           {
+            "type": "value",
+            "bind": "x.shure-ad4q.secondaryFrequency",
+            "label": "Frequency 2",
+            "format": "frequency",
+            "unit": "MHz",
+            "region": "detail"
+          },
+          {
             "type": "indicator",
-            "bind": "x.shure-ad4q.toneActive",
-            "label": "Tone on",
-            "tone": "info",
+            "bind": "x.shure-ad4q.peakHold",
+            "label": "Overload caught",
+            "tone": "warning",
             "region": "detail"
           },
           {
@@ -533,6 +657,13 @@
             "type": "value",
             "bind": "x.shure-ad4q.interferenceAvoidance",
             "label": "Interference avoidance",
+            "format": "text",
+            "region": "detail"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.interferenceSensitivity",
+            "label": "Interference sensitivity",
             "format": "text",
             "region": "detail"
           },
@@ -647,7 +778,7 @@
           {
             "type": "control",
             "propertyId": "toneGenerator",
-            "label": "Tone generator \u221230 dB"
+            "label": "Tone generator −30 dB"
           },
           {
             "type": "group",
@@ -658,6 +789,11 @@
                 "type": "control",
                 "propertyId": "frequencyDiversity",
                 "label": "Frequency Diversity"
+              },
+              {
+                "type": "control",
+                "propertyId": "secondaryFrequency",
+                "label": "Frequency 2 (MHz)"
               },
               {
                 "type": "text",
@@ -672,15 +808,93 @@
           },
           {
             "type": "control",
+            "propertyId": "peakHold",
+            "label": "Overload caught (off clears)"
+          },
+          {
+            "type": "control",
             "propertyId": "interferenceAvoidance"
+          },
+          {
+            "type": "control",
+            "propertyId": "interferenceSensitivity",
+            "label": "Interference sensitivity"
           },
           {
             "type": "control",
             "propertyId": "unregisteredTransmitter"
           },
           {
-            "type": "control",
-            "propertyId": "transmitterPower"
+            "type": "group",
+            "label": "Sync presets",
+            "direction": "column",
+            "children": [
+              {
+                "type": "control",
+                "propertyId": "syncRfPower",
+                "label": "RF power level"
+              },
+              {
+                "type": "control",
+                "propertyId": "syncBodypackPad",
+                "label": "Bodypack pad"
+              },
+              {
+                "type": "control",
+                "propertyId": "syncBodypackOffset",
+                "label": "Bodypack offset"
+              },
+              {
+                "type": "control",
+                "propertyId": "syncHandheldOffset",
+                "label": "Handheld offset"
+              },
+              {
+                "type": "control",
+                "propertyId": "syncPlugOnPhantom",
+                "label": "Plug-on phantom power"
+              },
+              {
+                "type": "control",
+                "propertyId": "syncPlugOnPad",
+                "label": "Plug-on input pad / boost"
+              },
+              {
+                "type": "control",
+                "propertyId": "syncPlugOnOffset",
+                "label": "Plug-on offset"
+              },
+              {
+                "type": "control",
+                "propertyId": "syncPlugOnHpf",
+                "label": "Plug-on high pass filter"
+              },
+              {
+                "type": "control",
+                "propertyId": "syncPolarity",
+                "label": "Polarity"
+              },
+              {
+                "type": "control",
+                "propertyId": "syncMuteMode",
+                "label": "Mute mode"
+              },
+              {
+                "type": "control",
+                "propertyId": "syncLocks",
+                "label": "Locks"
+              },
+              {
+                "type": "control",
+                "propertyId": "syncBattery",
+                "label": "Battery type"
+              },
+              {
+                "type": "control",
+                "propertyId": "syncCustomGroups",
+                "label": "Sync custom groups"
+              }
+            ]
           },
           {
             "type": "group",
@@ -761,6 +975,19 @@
             "format": "text"
           },
           {
+            "type": "value",
+            "bind": "x.shure-ad4q.unit.firmware",
+            "label": "Firmware",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.unit.temperatureC",
+            "label": "Temperature",
+            "unit": "°C",
+            "format": "integer"
+          },
+          {
             "type": "indicator",
             "bind": "connection.connected",
             "label": "Link",
@@ -782,6 +1009,11 @@
                 "tone": "warning"
               }
             ]
+          },
+          {
+            "type": "control",
+            "propertyId": "brightness",
+            "label": "Display brightness"
           }
         ]
       }
@@ -819,7 +1051,7 @@
         "maxLength": 8,
         "uppercase": false,
         "allowsSpaces": true,
-        "allowedChars": "^[\\x20-\\x7E]*$"
+        "allowedChars": "^[\\x20-\\x7A\\x7E]*$"
       },
       "layout": {
         "meterStyle": "led",
@@ -882,10 +1114,18 @@
             "unit": "MHz"
           },
           {
+            "type": "value",
+            "bind": "x.shure-ad4q.secondaryFrequency",
+            "label": "Frequency 2",
+            "format": "frequency",
+            "unit": "MHz",
+            "region": "detail"
+          },
+          {
             "type": "indicator",
-            "bind": "x.shure-ad4q.toneActive",
-            "label": "Tone on",
-            "tone": "info",
+            "bind": "x.shure-ad4q.peakHold",
+            "label": "Overload caught",
+            "tone": "warning",
             "region": "detail"
           },
           {
@@ -907,6 +1147,13 @@
             "type": "value",
             "bind": "x.shure-ad4q.interferenceAvoidance",
             "label": "Interference avoidance",
+            "format": "text",
+            "region": "detail"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.interferenceSensitivity",
+            "label": "Interference sensitivity",
             "format": "text",
             "region": "detail"
           },
@@ -1021,7 +1268,7 @@
           {
             "type": "control",
             "propertyId": "toneGenerator",
-            "label": "Tone generator \u221230 dB"
+            "label": "Tone generator −30 dB"
           },
           {
             "type": "group",
@@ -1032,6 +1279,11 @@
                 "type": "control",
                 "propertyId": "frequencyDiversity",
                 "label": "Frequency Diversity"
+              },
+              {
+                "type": "control",
+                "propertyId": "secondaryFrequency",
+                "label": "Frequency 2 (MHz)"
               },
               {
                 "type": "text",
@@ -1046,7 +1298,17 @@
           },
           {
             "type": "control",
+            "propertyId": "peakHold",
+            "label": "Overload caught (off clears)"
+          },
+          {
+            "type": "control",
             "propertyId": "interferenceAvoidance"
+          },
+          {
+            "type": "control",
+            "propertyId": "interferenceSensitivity",
+            "label": "Interference sensitivity"
           },
           {
             "type": "control",
@@ -1064,23 +1326,13 @@
                 "children": [
                   {
                     "type": "control",
-                    "propertyId": "talkNormalXlr",
-                    "label": "XLR"
-                  },
-                  {
-                    "type": "control",
-                    "propertyId": "talkNormalTrs",
-                    "label": "TRS"
-                  },
-                  {
-                    "type": "control",
-                    "propertyId": "talkNormalAes3",
-                    "label": "AES3"
-                  },
-                  {
-                    "type": "control",
                     "propertyId": "talkNormalDante",
                     "label": "Dante"
+                  },
+                  {
+                    "type": "control",
+                    "propertyId": "talkNormalDanteAlt",
+                    "label": "Dante alt"
                   }
                 ]
               },
@@ -1091,23 +1343,13 @@
                 "children": [
                   {
                     "type": "control",
-                    "propertyId": "talkPressedXlr",
-                    "label": "XLR"
-                  },
-                  {
-                    "type": "control",
-                    "propertyId": "talkPressedTrs",
-                    "label": "TRS"
-                  },
-                  {
-                    "type": "control",
-                    "propertyId": "talkPressedAes3",
-                    "label": "AES3"
-                  },
-                  {
-                    "type": "control",
                     "propertyId": "talkPressedDante",
                     "label": "Dante"
+                  },
+                  {
+                    "type": "control",
+                    "propertyId": "talkPressedDanteAlt",
+                    "label": "Dante alt"
                   }
                 ]
               }
@@ -1127,6 +1369,12 @@
             "type": "value",
             "bind": "x.shure-ad4q.antenna",
             "label": "Antennas",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.activeAntennas",
+            "label": "Antennas in use",
             "format": "text"
           },
           {
@@ -1232,10 +1480,45 @@
             "format": "text"
           },
           {
+            "type": "value",
+            "bind": "x.shure-ad4q.unit.firmware",
+            "label": "Firmware",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.unit.temperatureC",
+            "label": "Temperature",
+            "unit": "°C",
+            "format": "integer"
+          },
+          {
             "type": "indicator",
             "bind": "connection.connected",
             "label": "Link",
             "tone": "success"
+          },
+          {
+            "type": "control",
+            "propertyId": "brightness",
+            "label": "Display brightness"
+          },
+          {
+            "type": "group",
+            "label": "Transmission mode",
+            "direction": "column",
+            "children": [
+              {
+                "type": "control",
+                "propertyId": "transmissionMode",
+                "label": "Transmission mode"
+              },
+              {
+                "type": "text",
+                "text": "Changing the transmission mode restarts the frame (about 30 seconds off the air) and unpairs its transmitters, which must be IR-synced again. The channel count stays the licensed count.",
+                "tone": "warning"
+              }
+            ]
           }
         ]
       }
@@ -1273,7 +1556,7 @@
         "maxLength": 8,
         "uppercase": false,
         "allowsSpaces": true,
-        "allowedChars": "^[\\x20-\\x7E]*$"
+        "allowedChars": "^[\\x20-\\x7A\\x7E]*$"
       },
       "layout": {
         "meterStyle": "led",
@@ -1336,10 +1619,18 @@
             "unit": "MHz"
           },
           {
+            "type": "value",
+            "bind": "x.shure-ad4q.secondaryFrequency",
+            "label": "Frequency 2",
+            "format": "frequency",
+            "unit": "MHz",
+            "region": "detail"
+          },
+          {
             "type": "indicator",
-            "bind": "x.shure-ad4q.toneActive",
-            "label": "Tone on",
-            "tone": "info",
+            "bind": "x.shure-ad4q.peakHold",
+            "label": "Overload caught",
+            "tone": "warning",
             "region": "detail"
           },
           {
@@ -1361,6 +1652,13 @@
             "type": "value",
             "bind": "x.shure-ad4q.interferenceAvoidance",
             "label": "Interference avoidance",
+            "format": "text",
+            "region": "detail"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.interferenceSensitivity",
+            "label": "Interference sensitivity",
             "format": "text",
             "region": "detail"
           },
@@ -1475,7 +1773,7 @@
           {
             "type": "control",
             "propertyId": "toneGenerator",
-            "label": "Tone generator \u221230 dB"
+            "label": "Tone generator −30 dB"
           },
           {
             "type": "group",
@@ -1486,6 +1784,11 @@
                 "type": "control",
                 "propertyId": "frequencyDiversity",
                 "label": "Frequency Diversity"
+              },
+              {
+                "type": "control",
+                "propertyId": "secondaryFrequency",
+                "label": "Frequency 2 (MHz)"
               },
               {
                 "type": "text",
@@ -1500,7 +1803,17 @@
           },
           {
             "type": "control",
+            "propertyId": "peakHold",
+            "label": "Overload caught (off clears)"
+          },
+          {
+            "type": "control",
             "propertyId": "interferenceAvoidance"
+          },
+          {
+            "type": "control",
+            "propertyId": "interferenceSensitivity",
+            "label": "Interference sensitivity"
           },
           {
             "type": "control",
@@ -1518,23 +1831,13 @@
                 "children": [
                   {
                     "type": "control",
-                    "propertyId": "talkNormalXlr",
-                    "label": "XLR"
-                  },
-                  {
-                    "type": "control",
-                    "propertyId": "talkNormalTrs",
-                    "label": "TRS"
-                  },
-                  {
-                    "type": "control",
-                    "propertyId": "talkNormalAes3",
-                    "label": "AES3"
-                  },
-                  {
-                    "type": "control",
                     "propertyId": "talkNormalDante",
                     "label": "Dante"
+                  },
+                  {
+                    "type": "control",
+                    "propertyId": "talkNormalDanteAlt",
+                    "label": "Dante alt"
                   }
                 ]
               },
@@ -1545,23 +1848,13 @@
                 "children": [
                   {
                     "type": "control",
-                    "propertyId": "talkPressedXlr",
-                    "label": "XLR"
-                  },
-                  {
-                    "type": "control",
-                    "propertyId": "talkPressedTrs",
-                    "label": "TRS"
-                  },
-                  {
-                    "type": "control",
-                    "propertyId": "talkPressedAes3",
-                    "label": "AES3"
-                  },
-                  {
-                    "type": "control",
                     "propertyId": "talkPressedDante",
                     "label": "Dante"
+                  },
+                  {
+                    "type": "control",
+                    "propertyId": "talkPressedDanteAlt",
+                    "label": "Dante alt"
                   }
                 ]
               }
@@ -1581,6 +1874,12 @@
             "type": "value",
             "bind": "x.shure-ad4q.antenna",
             "label": "Antennas",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.activeAntennas",
+            "label": "Antennas in use",
             "format": "text"
           },
           {
@@ -1686,10 +1985,45 @@
             "format": "text"
           },
           {
+            "type": "value",
+            "bind": "x.shure-ad4q.unit.firmware",
+            "label": "Firmware",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.unit.temperatureC",
+            "label": "Temperature",
+            "unit": "°C",
+            "format": "integer"
+          },
+          {
             "type": "indicator",
             "bind": "connection.connected",
             "label": "Link",
             "tone": "success"
+          },
+          {
+            "type": "control",
+            "propertyId": "brightness",
+            "label": "Display brightness"
+          },
+          {
+            "type": "group",
+            "label": "Transmission mode",
+            "direction": "column",
+            "children": [
+              {
+                "type": "control",
+                "propertyId": "transmissionMode",
+                "label": "Transmission mode"
+              },
+              {
+                "type": "text",
+                "text": "Changing the transmission mode restarts the frame (about 30 seconds off the air) and unpairs its transmitters, which must be IR-synced again. The channel count stays the licensed count.",
+                "tone": "warning"
+              }
+            ]
           }
         ]
       }
@@ -1727,7 +2061,7 @@
         "maxLength": 8,
         "uppercase": false,
         "allowsSpaces": true,
-        "allowedChars": "^[\\x20-\\x7E]*$"
+        "allowedChars": "^[\\x20-\\x7A\\x7E]*$"
       },
       "layout": {
         "meterStyle": "led",
@@ -1790,10 +2124,18 @@
             "unit": "MHz"
           },
           {
+            "type": "value",
+            "bind": "x.shure-ad4q.secondaryFrequency",
+            "label": "Frequency 2",
+            "format": "frequency",
+            "unit": "MHz",
+            "region": "detail"
+          },
+          {
             "type": "indicator",
-            "bind": "x.shure-ad4q.toneActive",
-            "label": "Tone on",
-            "tone": "info",
+            "bind": "x.shure-ad4q.peakHold",
+            "label": "Overload caught",
+            "tone": "warning",
             "region": "detail"
           },
           {
@@ -1815,6 +2157,13 @@
             "type": "value",
             "bind": "x.shure-ad4q.interferenceAvoidance",
             "label": "Interference avoidance",
+            "format": "text",
+            "region": "detail"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.interferenceSensitivity",
+            "label": "Interference sensitivity",
             "format": "text",
             "region": "detail"
           },
@@ -1929,7 +2278,7 @@
           {
             "type": "control",
             "propertyId": "toneGenerator",
-            "label": "Tone generator \u221230 dB"
+            "label": "Tone generator −30 dB"
           },
           {
             "type": "group",
@@ -1940,6 +2289,11 @@
                 "type": "control",
                 "propertyId": "frequencyDiversity",
                 "label": "Frequency Diversity"
+              },
+              {
+                "type": "control",
+                "propertyId": "secondaryFrequency",
+                "label": "Frequency 2 (MHz)"
               },
               {
                 "type": "text",
@@ -1954,7 +2308,17 @@
           },
           {
             "type": "control",
+            "propertyId": "peakHold",
+            "label": "Overload caught (off clears)"
+          },
+          {
+            "type": "control",
             "propertyId": "interferenceAvoidance"
+          },
+          {
+            "type": "control",
+            "propertyId": "interferenceSensitivity",
+            "label": "Interference sensitivity"
           },
           {
             "type": "control",
@@ -1972,23 +2336,13 @@
                 "children": [
                   {
                     "type": "control",
-                    "propertyId": "talkNormalXlr",
-                    "label": "XLR"
-                  },
-                  {
-                    "type": "control",
-                    "propertyId": "talkNormalTrs",
-                    "label": "TRS"
-                  },
-                  {
-                    "type": "control",
-                    "propertyId": "talkNormalAes3",
-                    "label": "AES3"
-                  },
-                  {
-                    "type": "control",
                     "propertyId": "talkNormalDante",
                     "label": "Dante"
+                  },
+                  {
+                    "type": "control",
+                    "propertyId": "talkNormalDanteAlt",
+                    "label": "Dante alt"
                   }
                 ]
               },
@@ -1999,23 +2353,13 @@
                 "children": [
                   {
                     "type": "control",
-                    "propertyId": "talkPressedXlr",
-                    "label": "XLR"
-                  },
-                  {
-                    "type": "control",
-                    "propertyId": "talkPressedTrs",
-                    "label": "TRS"
-                  },
-                  {
-                    "type": "control",
-                    "propertyId": "talkPressedAes3",
-                    "label": "AES3"
-                  },
-                  {
-                    "type": "control",
                     "propertyId": "talkPressedDante",
                     "label": "Dante"
+                  },
+                  {
+                    "type": "control",
+                    "propertyId": "talkPressedDanteAlt",
+                    "label": "Dante alt"
                   }
                 ]
               }
@@ -2035,6 +2379,12 @@
             "type": "value",
             "bind": "x.shure-ad4q.antenna",
             "label": "Antennas",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.activeAntennas",
+            "label": "Antennas in use",
             "format": "text"
           },
           {
@@ -2140,10 +2490,45 @@
             "format": "text"
           },
           {
+            "type": "value",
+            "bind": "x.shure-ad4q.unit.firmware",
+            "label": "Firmware",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.unit.temperatureC",
+            "label": "Temperature",
+            "unit": "°C",
+            "format": "integer"
+          },
+          {
             "type": "indicator",
             "bind": "connection.connected",
             "label": "Link",
             "tone": "success"
+          },
+          {
+            "type": "control",
+            "propertyId": "brightness",
+            "label": "Display brightness"
+          },
+          {
+            "type": "group",
+            "label": "Transmission mode",
+            "direction": "column",
+            "children": [
+              {
+                "type": "control",
+                "propertyId": "transmissionMode",
+                "label": "Transmission mode"
+              },
+              {
+                "type": "text",
+                "text": "Changing the transmission mode restarts the frame (about 30 seconds off the air) and unpairs its transmitters, which must be IR-synced again. The channel count stays the licensed count.",
+                "tone": "warning"
+              }
+            ]
           }
         ]
       }
@@ -2181,7 +2566,7 @@
         "maxLength": 8,
         "uppercase": false,
         "allowsSpaces": true,
-        "allowedChars": "^[\\x20-\\x7E]*$"
+        "allowedChars": "^[\\x20-\\x7A\\x7E]*$"
       },
       "layout": {
         "meterStyle": "led",
@@ -2244,10 +2629,18 @@
             "unit": "MHz"
           },
           {
+            "type": "value",
+            "bind": "x.shure-ad4q.secondaryFrequency",
+            "label": "Frequency 2",
+            "format": "frequency",
+            "unit": "MHz",
+            "region": "detail"
+          },
+          {
             "type": "indicator",
-            "bind": "x.shure-ad4q.toneActive",
-            "label": "Tone on",
-            "tone": "info",
+            "bind": "x.shure-ad4q.peakHold",
+            "label": "Overload caught",
+            "tone": "warning",
             "region": "detail"
           },
           {
@@ -2269,6 +2662,13 @@
             "type": "value",
             "bind": "x.shure-ad4q.interferenceAvoidance",
             "label": "Interference avoidance",
+            "format": "text",
+            "region": "detail"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.interferenceSensitivity",
+            "label": "Interference sensitivity",
             "format": "text",
             "region": "detail"
           },
@@ -2383,7 +2783,7 @@
           {
             "type": "control",
             "propertyId": "toneGenerator",
-            "label": "Tone generator \u221230 dB"
+            "label": "Tone generator −30 dB"
           },
           {
             "type": "group",
@@ -2394,6 +2794,11 @@
                 "type": "control",
                 "propertyId": "frequencyDiversity",
                 "label": "Frequency Diversity"
+              },
+              {
+                "type": "control",
+                "propertyId": "secondaryFrequency",
+                "label": "Frequency 2 (MHz)"
               },
               {
                 "type": "text",
@@ -2408,7 +2813,17 @@
           },
           {
             "type": "control",
+            "propertyId": "peakHold",
+            "label": "Overload caught (off clears)"
+          },
+          {
+            "type": "control",
             "propertyId": "interferenceAvoidance"
+          },
+          {
+            "type": "control",
+            "propertyId": "interferenceSensitivity",
+            "label": "Interference sensitivity"
           },
           {
             "type": "control",
@@ -2426,23 +2841,13 @@
                 "children": [
                   {
                     "type": "control",
-                    "propertyId": "talkNormalXlr",
-                    "label": "XLR"
-                  },
-                  {
-                    "type": "control",
-                    "propertyId": "talkNormalTrs",
-                    "label": "TRS"
-                  },
-                  {
-                    "type": "control",
-                    "propertyId": "talkNormalAes3",
-                    "label": "AES3"
-                  },
-                  {
-                    "type": "control",
                     "propertyId": "talkNormalDante",
                     "label": "Dante"
+                  },
+                  {
+                    "type": "control",
+                    "propertyId": "talkNormalDanteAlt",
+                    "label": "Dante alt"
                   }
                 ]
               },
@@ -2453,23 +2858,13 @@
                 "children": [
                   {
                     "type": "control",
-                    "propertyId": "talkPressedXlr",
-                    "label": "XLR"
-                  },
-                  {
-                    "type": "control",
-                    "propertyId": "talkPressedTrs",
-                    "label": "TRS"
-                  },
-                  {
-                    "type": "control",
-                    "propertyId": "talkPressedAes3",
-                    "label": "AES3"
-                  },
-                  {
-                    "type": "control",
                     "propertyId": "talkPressedDante",
                     "label": "Dante"
+                  },
+                  {
+                    "type": "control",
+                    "propertyId": "talkPressedDanteAlt",
+                    "label": "Dante alt"
                   }
                 ]
               }
@@ -2489,6 +2884,12 @@
             "type": "value",
             "bind": "x.shure-ad4q.antenna",
             "label": "Antennas",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.activeAntennas",
+            "label": "Antennas in use",
             "format": "text"
           },
           {
@@ -2594,10 +2995,45 @@
             "format": "text"
           },
           {
+            "type": "value",
+            "bind": "x.shure-ad4q.unit.firmware",
+            "label": "Firmware",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.unit.temperatureC",
+            "label": "Temperature",
+            "unit": "°C",
+            "format": "integer"
+          },
+          {
             "type": "indicator",
             "bind": "connection.connected",
             "label": "Link",
             "tone": "success"
+          },
+          {
+            "type": "control",
+            "propertyId": "brightness",
+            "label": "Display brightness"
+          },
+          {
+            "type": "group",
+            "label": "Transmission mode",
+            "direction": "column",
+            "children": [
+              {
+                "type": "control",
+                "propertyId": "transmissionMode",
+                "label": "Transmission mode"
+              },
+              {
+                "type": "text",
+                "text": "Changing the transmission mode restarts the frame (about 30 seconds off the air) and unpairs its transmitters, which must be IR-synced again. The channel count stays the licensed count.",
+                "tone": "warning"
+              }
+            ]
           }
         ]
       }
@@ -2635,7 +3071,7 @@
         "maxLength": 8,
         "uppercase": false,
         "allowsSpaces": true,
-        "allowedChars": "^[\\x20-\\x7E]*$"
+        "allowedChars": "^[\\x20-\\x7A\\x7E]*$"
       },
       "layout": {
         "meterStyle": "led",
@@ -2698,10 +3134,18 @@
             "unit": "MHz"
           },
           {
+            "type": "value",
+            "bind": "x.shure-ad4q.secondaryFrequency",
+            "label": "Frequency 2",
+            "format": "frequency",
+            "unit": "MHz",
+            "region": "detail"
+          },
+          {
             "type": "indicator",
-            "bind": "x.shure-ad4q.toneActive",
-            "label": "Tone on",
-            "tone": "info",
+            "bind": "x.shure-ad4q.peakHold",
+            "label": "Overload caught",
+            "tone": "warning",
             "region": "detail"
           },
           {
@@ -2723,6 +3167,13 @@
             "type": "value",
             "bind": "x.shure-ad4q.interferenceAvoidance",
             "label": "Interference avoidance",
+            "format": "text",
+            "region": "detail"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.interferenceSensitivity",
+            "label": "Interference sensitivity",
             "format": "text",
             "region": "detail"
           },
@@ -2837,7 +3288,7 @@
           {
             "type": "control",
             "propertyId": "toneGenerator",
-            "label": "Tone generator \u221230 dB"
+            "label": "Tone generator −30 dB"
           },
           {
             "type": "group",
@@ -2848,6 +3299,11 @@
                 "type": "control",
                 "propertyId": "frequencyDiversity",
                 "label": "Frequency Diversity"
+              },
+              {
+                "type": "control",
+                "propertyId": "secondaryFrequency",
+                "label": "Frequency 2 (MHz)"
               },
               {
                 "type": "text",
@@ -2862,7 +3318,17 @@
           },
           {
             "type": "control",
+            "propertyId": "peakHold",
+            "label": "Overload caught (off clears)"
+          },
+          {
+            "type": "control",
             "propertyId": "interferenceAvoidance"
+          },
+          {
+            "type": "control",
+            "propertyId": "interferenceSensitivity",
+            "label": "Interference sensitivity"
           },
           {
             "type": "control",
@@ -2880,23 +3346,13 @@
                 "children": [
                   {
                     "type": "control",
-                    "propertyId": "talkNormalXlr",
-                    "label": "XLR"
-                  },
-                  {
-                    "type": "control",
-                    "propertyId": "talkNormalTrs",
-                    "label": "TRS"
-                  },
-                  {
-                    "type": "control",
-                    "propertyId": "talkNormalAes3",
-                    "label": "AES3"
-                  },
-                  {
-                    "type": "control",
                     "propertyId": "talkNormalDante",
                     "label": "Dante"
+                  },
+                  {
+                    "type": "control",
+                    "propertyId": "talkNormalDanteAlt",
+                    "label": "Dante alt"
                   }
                 ]
               },
@@ -2907,23 +3363,13 @@
                 "children": [
                   {
                     "type": "control",
-                    "propertyId": "talkPressedXlr",
-                    "label": "XLR"
-                  },
-                  {
-                    "type": "control",
-                    "propertyId": "talkPressedTrs",
-                    "label": "TRS"
-                  },
-                  {
-                    "type": "control",
-                    "propertyId": "talkPressedAes3",
-                    "label": "AES3"
-                  },
-                  {
-                    "type": "control",
                     "propertyId": "talkPressedDante",
                     "label": "Dante"
+                  },
+                  {
+                    "type": "control",
+                    "propertyId": "talkPressedDanteAlt",
+                    "label": "Dante alt"
                   }
                 ]
               }
@@ -2943,6 +3389,12 @@
             "type": "value",
             "bind": "x.shure-ad4q.antenna",
             "label": "Antennas",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.activeAntennas",
+            "label": "Antennas in use",
             "format": "text"
           },
           {
@@ -3048,10 +3500,45 @@
             "format": "text"
           },
           {
+            "type": "value",
+            "bind": "x.shure-ad4q.unit.firmware",
+            "label": "Firmware",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.unit.temperatureC",
+            "label": "Temperature",
+            "unit": "°C",
+            "format": "integer"
+          },
+          {
             "type": "indicator",
             "bind": "connection.connected",
             "label": "Link",
             "tone": "success"
+          },
+          {
+            "type": "control",
+            "propertyId": "brightness",
+            "label": "Display brightness"
+          },
+          {
+            "type": "group",
+            "label": "Transmission mode",
+            "direction": "column",
+            "children": [
+              {
+                "type": "control",
+                "propertyId": "transmissionMode",
+                "label": "Transmission mode"
+              },
+              {
+                "type": "text",
+                "text": "Changing the transmission mode restarts the frame (about 30 seconds off the air) and unpairs its transmitters, which must be IR-synced again. The channel count stays the licensed count.",
+                "tone": "warning"
+              }
+            ]
           }
         ]
       }
@@ -3089,7 +3576,7 @@
         "maxLength": 8,
         "uppercase": false,
         "allowsSpaces": true,
-        "allowedChars": "^[\\x20-\\x7E]*$"
+        "allowedChars": "^[\\x20-\\x7A\\x7E]*$"
       },
       "layout": {
         "meterStyle": "led",
@@ -3152,10 +3639,18 @@
             "unit": "MHz"
           },
           {
+            "type": "value",
+            "bind": "x.shure-ad4q.secondaryFrequency",
+            "label": "Frequency 2",
+            "format": "frequency",
+            "unit": "MHz",
+            "region": "detail"
+          },
+          {
             "type": "indicator",
-            "bind": "x.shure-ad4q.toneActive",
-            "label": "Tone on",
-            "tone": "info",
+            "bind": "x.shure-ad4q.peakHold",
+            "label": "Overload caught",
+            "tone": "warning",
             "region": "detail"
           },
           {
@@ -3177,6 +3672,13 @@
             "type": "value",
             "bind": "x.shure-ad4q.interferenceAvoidance",
             "label": "Interference avoidance",
+            "format": "text",
+            "region": "detail"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.interferenceSensitivity",
+            "label": "Interference sensitivity",
             "format": "text",
             "region": "detail"
           },
@@ -3291,7 +3793,7 @@
           {
             "type": "control",
             "propertyId": "toneGenerator",
-            "label": "Tone generator \u221230 dB"
+            "label": "Tone generator −30 dB"
           },
           {
             "type": "group",
@@ -3302,6 +3804,11 @@
                 "type": "control",
                 "propertyId": "frequencyDiversity",
                 "label": "Frequency Diversity"
+              },
+              {
+                "type": "control",
+                "propertyId": "secondaryFrequency",
+                "label": "Frequency 2 (MHz)"
               },
               {
                 "type": "text",
@@ -3316,7 +3823,17 @@
           },
           {
             "type": "control",
+            "propertyId": "peakHold",
+            "label": "Overload caught (off clears)"
+          },
+          {
+            "type": "control",
             "propertyId": "interferenceAvoidance"
+          },
+          {
+            "type": "control",
+            "propertyId": "interferenceSensitivity",
+            "label": "Interference sensitivity"
           },
           {
             "type": "control",
@@ -3334,23 +3851,13 @@
                 "children": [
                   {
                     "type": "control",
-                    "propertyId": "talkNormalXlr",
-                    "label": "XLR"
-                  },
-                  {
-                    "type": "control",
-                    "propertyId": "talkNormalTrs",
-                    "label": "TRS"
-                  },
-                  {
-                    "type": "control",
-                    "propertyId": "talkNormalAes3",
-                    "label": "AES3"
-                  },
-                  {
-                    "type": "control",
                     "propertyId": "talkNormalDante",
                     "label": "Dante"
+                  },
+                  {
+                    "type": "control",
+                    "propertyId": "talkNormalDanteAlt",
+                    "label": "Dante alt"
                   }
                 ]
               },
@@ -3361,23 +3868,13 @@
                 "children": [
                   {
                     "type": "control",
-                    "propertyId": "talkPressedXlr",
-                    "label": "XLR"
-                  },
-                  {
-                    "type": "control",
-                    "propertyId": "talkPressedTrs",
-                    "label": "TRS"
-                  },
-                  {
-                    "type": "control",
-                    "propertyId": "talkPressedAes3",
-                    "label": "AES3"
-                  },
-                  {
-                    "type": "control",
                     "propertyId": "talkPressedDante",
                     "label": "Dante"
+                  },
+                  {
+                    "type": "control",
+                    "propertyId": "talkPressedDanteAlt",
+                    "label": "Dante alt"
                   }
                 ]
               }
@@ -3397,6 +3894,12 @@
             "type": "value",
             "bind": "x.shure-ad4q.antenna",
             "label": "Antennas",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.activeAntennas",
+            "label": "Antennas in use",
             "format": "text"
           },
           {
@@ -3502,10 +4005,45 @@
             "format": "text"
           },
           {
+            "type": "value",
+            "bind": "x.shure-ad4q.unit.firmware",
+            "label": "Firmware",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.unit.temperatureC",
+            "label": "Temperature",
+            "unit": "°C",
+            "format": "integer"
+          },
+          {
             "type": "indicator",
             "bind": "connection.connected",
             "label": "Link",
             "tone": "success"
+          },
+          {
+            "type": "control",
+            "propertyId": "brightness",
+            "label": "Display brightness"
+          },
+          {
+            "type": "group",
+            "label": "Transmission mode",
+            "direction": "column",
+            "children": [
+              {
+                "type": "control",
+                "propertyId": "transmissionMode",
+                "label": "Transmission mode"
+              },
+              {
+                "type": "text",
+                "text": "Changing the transmission mode restarts the frame (about 30 seconds off the air) and unpairs its transmitters, which must be IR-synced again. The channel count stays the licensed count.",
+                "tone": "warning"
+              }
+            ]
           }
         ]
       }
@@ -3543,7 +4081,7 @@
         "maxLength": 8,
         "uppercase": false,
         "allowsSpaces": true,
-        "allowedChars": "^[\\x20-\\x7E]*$"
+        "allowedChars": "^[\\x20-\\x7A\\x7E]*$"
       },
       "layout": {
         "meterStyle": "led",
@@ -3606,10 +4144,18 @@
             "unit": "MHz"
           },
           {
+            "type": "value",
+            "bind": "x.shure-ad4q.secondaryFrequency",
+            "label": "Frequency 2",
+            "format": "frequency",
+            "unit": "MHz",
+            "region": "detail"
+          },
+          {
             "type": "indicator",
-            "bind": "x.shure-ad4q.toneActive",
-            "label": "Tone on",
-            "tone": "info",
+            "bind": "x.shure-ad4q.peakHold",
+            "label": "Overload caught",
+            "tone": "warning",
             "region": "detail"
           },
           {
@@ -3631,6 +4177,13 @@
             "type": "value",
             "bind": "x.shure-ad4q.interferenceAvoidance",
             "label": "Interference avoidance",
+            "format": "text",
+            "region": "detail"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.interferenceSensitivity",
+            "label": "Interference sensitivity",
             "format": "text",
             "region": "detail"
           },
@@ -3745,7 +4298,7 @@
           {
             "type": "control",
             "propertyId": "toneGenerator",
-            "label": "Tone generator \u221230 dB"
+            "label": "Tone generator −30 dB"
           },
           {
             "type": "group",
@@ -3756,6 +4309,11 @@
                 "type": "control",
                 "propertyId": "frequencyDiversity",
                 "label": "Frequency Diversity"
+              },
+              {
+                "type": "control",
+                "propertyId": "secondaryFrequency",
+                "label": "Frequency 2 (MHz)"
               },
               {
                 "type": "text",
@@ -3770,7 +4328,17 @@
           },
           {
             "type": "control",
+            "propertyId": "peakHold",
+            "label": "Overload caught (off clears)"
+          },
+          {
+            "type": "control",
             "propertyId": "interferenceAvoidance"
+          },
+          {
+            "type": "control",
+            "propertyId": "interferenceSensitivity",
+            "label": "Interference sensitivity"
           },
           {
             "type": "control",
@@ -3788,23 +4356,13 @@
                 "children": [
                   {
                     "type": "control",
-                    "propertyId": "talkNormalXlr",
-                    "label": "XLR"
-                  },
-                  {
-                    "type": "control",
-                    "propertyId": "talkNormalTrs",
-                    "label": "TRS"
-                  },
-                  {
-                    "type": "control",
-                    "propertyId": "talkNormalAes3",
-                    "label": "AES3"
-                  },
-                  {
-                    "type": "control",
                     "propertyId": "talkNormalDante",
                     "label": "Dante"
+                  },
+                  {
+                    "type": "control",
+                    "propertyId": "talkNormalDanteAlt",
+                    "label": "Dante alt"
                   }
                 ]
               },
@@ -3815,23 +4373,13 @@
                 "children": [
                   {
                     "type": "control",
-                    "propertyId": "talkPressedXlr",
-                    "label": "XLR"
-                  },
-                  {
-                    "type": "control",
-                    "propertyId": "talkPressedTrs",
-                    "label": "TRS"
-                  },
-                  {
-                    "type": "control",
-                    "propertyId": "talkPressedAes3",
-                    "label": "AES3"
-                  },
-                  {
-                    "type": "control",
                     "propertyId": "talkPressedDante",
                     "label": "Dante"
+                  },
+                  {
+                    "type": "control",
+                    "propertyId": "talkPressedDanteAlt",
+                    "label": "Dante alt"
                   }
                 ]
               }
@@ -3851,6 +4399,12 @@
             "type": "value",
             "bind": "x.shure-ad4q.antenna",
             "label": "Antennas",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.activeAntennas",
+            "label": "Antennas in use",
             "format": "text"
           },
           {
@@ -3956,10 +4510,45 @@
             "format": "text"
           },
           {
+            "type": "value",
+            "bind": "x.shure-ad4q.unit.firmware",
+            "label": "Firmware",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.unit.temperatureC",
+            "label": "Temperature",
+            "unit": "°C",
+            "format": "integer"
+          },
+          {
             "type": "indicator",
             "bind": "connection.connected",
             "label": "Link",
             "tone": "success"
+          },
+          {
+            "type": "control",
+            "propertyId": "brightness",
+            "label": "Display brightness"
+          },
+          {
+            "type": "group",
+            "label": "Transmission mode",
+            "direction": "column",
+            "children": [
+              {
+                "type": "control",
+                "propertyId": "transmissionMode",
+                "label": "Transmission mode"
+              },
+              {
+                "type": "text",
+                "text": "Changing the transmission mode restarts the frame (about 30 seconds off the air) and unpairs its transmitters, which must be IR-synced again. The channel count stays the licensed count.",
+                "tone": "warning"
+              }
+            ]
           }
         ]
       }
@@ -3997,7 +4586,7 @@
         "maxLength": 8,
         "uppercase": false,
         "allowsSpaces": true,
-        "allowedChars": "^[\\x20-\\x7E]*$"
+        "allowedChars": "^[\\x20-\\x7A\\x7E]*$"
       },
       "layout": {
         "meterStyle": "led",
@@ -4060,10 +4649,18 @@
             "unit": "MHz"
           },
           {
+            "type": "value",
+            "bind": "x.shure-ad4q.secondaryFrequency",
+            "label": "Frequency 2",
+            "format": "frequency",
+            "unit": "MHz",
+            "region": "detail"
+          },
+          {
             "type": "indicator",
-            "bind": "x.shure-ad4q.toneActive",
-            "label": "Tone on",
-            "tone": "info",
+            "bind": "x.shure-ad4q.peakHold",
+            "label": "Overload caught",
+            "tone": "warning",
             "region": "detail"
           },
           {
@@ -4085,6 +4682,13 @@
             "type": "value",
             "bind": "x.shure-ad4q.interferenceAvoidance",
             "label": "Interference avoidance",
+            "format": "text",
+            "region": "detail"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.interferenceSensitivity",
+            "label": "Interference sensitivity",
             "format": "text",
             "region": "detail"
           },
@@ -4199,7 +4803,7 @@
           {
             "type": "control",
             "propertyId": "toneGenerator",
-            "label": "Tone generator \u221230 dB"
+            "label": "Tone generator −30 dB"
           },
           {
             "type": "group",
@@ -4210,6 +4814,11 @@
                 "type": "control",
                 "propertyId": "frequencyDiversity",
                 "label": "Frequency Diversity"
+              },
+              {
+                "type": "control",
+                "propertyId": "secondaryFrequency",
+                "label": "Frequency 2 (MHz)"
               },
               {
                 "type": "text",
@@ -4224,7 +4833,17 @@
           },
           {
             "type": "control",
+            "propertyId": "peakHold",
+            "label": "Overload caught (off clears)"
+          },
+          {
+            "type": "control",
             "propertyId": "interferenceAvoidance"
+          },
+          {
+            "type": "control",
+            "propertyId": "interferenceSensitivity",
+            "label": "Interference sensitivity"
           },
           {
             "type": "control",
@@ -4242,23 +4861,13 @@
                 "children": [
                   {
                     "type": "control",
-                    "propertyId": "talkNormalXlr",
-                    "label": "XLR"
-                  },
-                  {
-                    "type": "control",
-                    "propertyId": "talkNormalTrs",
-                    "label": "TRS"
-                  },
-                  {
-                    "type": "control",
-                    "propertyId": "talkNormalAes3",
-                    "label": "AES3"
-                  },
-                  {
-                    "type": "control",
                     "propertyId": "talkNormalDante",
                     "label": "Dante"
+                  },
+                  {
+                    "type": "control",
+                    "propertyId": "talkNormalDanteAlt",
+                    "label": "Dante alt"
                   }
                 ]
               },
@@ -4269,23 +4878,13 @@
                 "children": [
                   {
                     "type": "control",
-                    "propertyId": "talkPressedXlr",
-                    "label": "XLR"
-                  },
-                  {
-                    "type": "control",
-                    "propertyId": "talkPressedTrs",
-                    "label": "TRS"
-                  },
-                  {
-                    "type": "control",
-                    "propertyId": "talkPressedAes3",
-                    "label": "AES3"
-                  },
-                  {
-                    "type": "control",
                     "propertyId": "talkPressedDante",
                     "label": "Dante"
+                  },
+                  {
+                    "type": "control",
+                    "propertyId": "talkPressedDanteAlt",
+                    "label": "Dante alt"
                   }
                 ]
               }
@@ -4305,6 +4904,12 @@
             "type": "value",
             "bind": "x.shure-ad4q.antenna",
             "label": "Antennas",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.activeAntennas",
+            "label": "Antennas in use",
             "format": "text"
           },
           {
@@ -4410,10 +5015,45 @@
             "format": "text"
           },
           {
+            "type": "value",
+            "bind": "x.shure-ad4q.unit.firmware",
+            "label": "Firmware",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.unit.temperatureC",
+            "label": "Temperature",
+            "unit": "°C",
+            "format": "integer"
+          },
+          {
             "type": "indicator",
             "bind": "connection.connected",
             "label": "Link",
             "tone": "success"
+          },
+          {
+            "type": "control",
+            "propertyId": "brightness",
+            "label": "Display brightness"
+          },
+          {
+            "type": "group",
+            "label": "Transmission mode",
+            "direction": "column",
+            "children": [
+              {
+                "type": "control",
+                "propertyId": "transmissionMode",
+                "label": "Transmission mode"
+              },
+              {
+                "type": "text",
+                "text": "Changing the transmission mode restarts the frame (about 30 seconds off the air) and unpairs its transmitters, which must be IR-synced again. The channel count stays the licensed count.",
+                "tone": "warning"
+              }
+            ]
           }
         ]
       }
@@ -4451,7 +5091,7 @@
         "maxLength": 8,
         "uppercase": false,
         "allowsSpaces": true,
-        "allowedChars": "^[\\x20-\\x7E]*$"
+        "allowedChars": "^[\\x20-\\x7A\\x7E]*$"
       },
       "layout": {
         "meterStyle": "led",
@@ -4514,10 +5154,18 @@
             "unit": "MHz"
           },
           {
+            "type": "value",
+            "bind": "x.shure-ad4q.secondaryFrequency",
+            "label": "Frequency 2",
+            "format": "frequency",
+            "unit": "MHz",
+            "region": "detail"
+          },
+          {
             "type": "indicator",
-            "bind": "x.shure-ad4q.toneActive",
-            "label": "Tone on",
-            "tone": "info",
+            "bind": "x.shure-ad4q.peakHold",
+            "label": "Overload caught",
+            "tone": "warning",
             "region": "detail"
           },
           {
@@ -4539,6 +5187,13 @@
             "type": "value",
             "bind": "x.shure-ad4q.interferenceAvoidance",
             "label": "Interference avoidance",
+            "format": "text",
+            "region": "detail"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.interferenceSensitivity",
+            "label": "Interference sensitivity",
             "format": "text",
             "region": "detail"
           },
@@ -4653,7 +5308,7 @@
           {
             "type": "control",
             "propertyId": "toneGenerator",
-            "label": "Tone generator \u221230 dB"
+            "label": "Tone generator −30 dB"
           },
           {
             "type": "group",
@@ -4664,6 +5319,11 @@
                 "type": "control",
                 "propertyId": "frequencyDiversity",
                 "label": "Frequency Diversity"
+              },
+              {
+                "type": "control",
+                "propertyId": "secondaryFrequency",
+                "label": "Frequency 2 (MHz)"
               },
               {
                 "type": "text",
@@ -4678,7 +5338,17 @@
           },
           {
             "type": "control",
+            "propertyId": "peakHold",
+            "label": "Overload caught (off clears)"
+          },
+          {
+            "type": "control",
             "propertyId": "interferenceAvoidance"
+          },
+          {
+            "type": "control",
+            "propertyId": "interferenceSensitivity",
+            "label": "Interference sensitivity"
           },
           {
             "type": "control",
@@ -4696,23 +5366,13 @@
                 "children": [
                   {
                     "type": "control",
-                    "propertyId": "talkNormalXlr",
-                    "label": "XLR"
-                  },
-                  {
-                    "type": "control",
-                    "propertyId": "talkNormalTrs",
-                    "label": "TRS"
-                  },
-                  {
-                    "type": "control",
-                    "propertyId": "talkNormalAes3",
-                    "label": "AES3"
-                  },
-                  {
-                    "type": "control",
                     "propertyId": "talkNormalDante",
                     "label": "Dante"
+                  },
+                  {
+                    "type": "control",
+                    "propertyId": "talkNormalDanteAlt",
+                    "label": "Dante alt"
                   }
                 ]
               },
@@ -4723,23 +5383,13 @@
                 "children": [
                   {
                     "type": "control",
-                    "propertyId": "talkPressedXlr",
-                    "label": "XLR"
-                  },
-                  {
-                    "type": "control",
-                    "propertyId": "talkPressedTrs",
-                    "label": "TRS"
-                  },
-                  {
-                    "type": "control",
-                    "propertyId": "talkPressedAes3",
-                    "label": "AES3"
-                  },
-                  {
-                    "type": "control",
                     "propertyId": "talkPressedDante",
                     "label": "Dante"
+                  },
+                  {
+                    "type": "control",
+                    "propertyId": "talkPressedDanteAlt",
+                    "label": "Dante alt"
                   }
                 ]
               }
@@ -4759,6 +5409,12 @@
             "type": "value",
             "bind": "x.shure-ad4q.antenna",
             "label": "Antennas",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.activeAntennas",
+            "label": "Antennas in use",
             "format": "text"
           },
           {
@@ -4864,10 +5520,45 @@
             "format": "text"
           },
           {
+            "type": "value",
+            "bind": "x.shure-ad4q.unit.firmware",
+            "label": "Firmware",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.unit.temperatureC",
+            "label": "Temperature",
+            "unit": "°C",
+            "format": "integer"
+          },
+          {
             "type": "indicator",
             "bind": "connection.connected",
             "label": "Link",
             "tone": "success"
+          },
+          {
+            "type": "control",
+            "propertyId": "brightness",
+            "label": "Display brightness"
+          },
+          {
+            "type": "group",
+            "label": "Transmission mode",
+            "direction": "column",
+            "children": [
+              {
+                "type": "control",
+                "propertyId": "transmissionMode",
+                "label": "Transmission mode"
+              },
+              {
+                "type": "text",
+                "text": "Changing the transmission mode restarts the frame (about 30 seconds off the air) and unpairs its transmitters, which must be IR-synced again. The channel count stays the licensed count.",
+                "tone": "warning"
+              }
+            ]
           }
         ]
       }
@@ -4905,7 +5596,7 @@
         "maxLength": 8,
         "uppercase": false,
         "allowsSpaces": true,
-        "allowedChars": "^[\\x20-\\x7E]*$"
+        "allowedChars": "^[\\x20-\\x7A\\x7E]*$"
       },
       "layout": {
         "meterStyle": "led",
@@ -4968,10 +5659,18 @@
             "unit": "MHz"
           },
           {
+            "type": "value",
+            "bind": "x.shure-ad4q.secondaryFrequency",
+            "label": "Frequency 2",
+            "format": "frequency",
+            "unit": "MHz",
+            "region": "detail"
+          },
+          {
             "type": "indicator",
-            "bind": "x.shure-ad4q.toneActive",
-            "label": "Tone on",
-            "tone": "info",
+            "bind": "x.shure-ad4q.peakHold",
+            "label": "Overload caught",
+            "tone": "warning",
             "region": "detail"
           },
           {
@@ -4993,6 +5692,13 @@
             "type": "value",
             "bind": "x.shure-ad4q.interferenceAvoidance",
             "label": "Interference avoidance",
+            "format": "text",
+            "region": "detail"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.interferenceSensitivity",
+            "label": "Interference sensitivity",
             "format": "text",
             "region": "detail"
           },
@@ -5107,7 +5813,7 @@
           {
             "type": "control",
             "propertyId": "toneGenerator",
-            "label": "Tone generator \u221230 dB"
+            "label": "Tone generator −30 dB"
           },
           {
             "type": "group",
@@ -5118,6 +5824,11 @@
                 "type": "control",
                 "propertyId": "frequencyDiversity",
                 "label": "Frequency Diversity"
+              },
+              {
+                "type": "control",
+                "propertyId": "secondaryFrequency",
+                "label": "Frequency 2 (MHz)"
               },
               {
                 "type": "text",
@@ -5132,7 +5843,17 @@
           },
           {
             "type": "control",
+            "propertyId": "peakHold",
+            "label": "Overload caught (off clears)"
+          },
+          {
+            "type": "control",
             "propertyId": "interferenceAvoidance"
+          },
+          {
+            "type": "control",
+            "propertyId": "interferenceSensitivity",
+            "label": "Interference sensitivity"
           },
           {
             "type": "control",
@@ -5150,23 +5871,13 @@
                 "children": [
                   {
                     "type": "control",
-                    "propertyId": "talkNormalXlr",
-                    "label": "XLR"
-                  },
-                  {
-                    "type": "control",
-                    "propertyId": "talkNormalTrs",
-                    "label": "TRS"
-                  },
-                  {
-                    "type": "control",
-                    "propertyId": "talkNormalAes3",
-                    "label": "AES3"
-                  },
-                  {
-                    "type": "control",
                     "propertyId": "talkNormalDante",
                     "label": "Dante"
+                  },
+                  {
+                    "type": "control",
+                    "propertyId": "talkNormalDanteAlt",
+                    "label": "Dante alt"
                   }
                 ]
               },
@@ -5177,23 +5888,13 @@
                 "children": [
                   {
                     "type": "control",
-                    "propertyId": "talkPressedXlr",
-                    "label": "XLR"
-                  },
-                  {
-                    "type": "control",
-                    "propertyId": "talkPressedTrs",
-                    "label": "TRS"
-                  },
-                  {
-                    "type": "control",
-                    "propertyId": "talkPressedAes3",
-                    "label": "AES3"
-                  },
-                  {
-                    "type": "control",
                     "propertyId": "talkPressedDante",
                     "label": "Dante"
+                  },
+                  {
+                    "type": "control",
+                    "propertyId": "talkPressedDanteAlt",
+                    "label": "Dante alt"
                   }
                 ]
               }
@@ -5213,6 +5914,12 @@
             "type": "value",
             "bind": "x.shure-ad4q.antenna",
             "label": "Antennas",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.activeAntennas",
+            "label": "Antennas in use",
             "format": "text"
           },
           {
@@ -5318,10 +6025,45 @@
             "format": "text"
           },
           {
+            "type": "value",
+            "bind": "x.shure-ad4q.unit.firmware",
+            "label": "Firmware",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.unit.temperatureC",
+            "label": "Temperature",
+            "unit": "°C",
+            "format": "integer"
+          },
+          {
             "type": "indicator",
             "bind": "connection.connected",
             "label": "Link",
             "tone": "success"
+          },
+          {
+            "type": "control",
+            "propertyId": "brightness",
+            "label": "Display brightness"
+          },
+          {
+            "type": "group",
+            "label": "Transmission mode",
+            "direction": "column",
+            "children": [
+              {
+                "type": "control",
+                "propertyId": "transmissionMode",
+                "label": "Transmission mode"
+              },
+              {
+                "type": "text",
+                "text": "Changing the transmission mode restarts the frame (about 30 seconds off the air) and unpairs its transmitters, which must be IR-synced again. The channel count stays the licensed count.",
+                "tone": "warning"
+              }
+            ]
           }
         ]
       }
@@ -5359,7 +6101,7 @@
         "maxLength": 8,
         "uppercase": false,
         "allowsSpaces": true,
-        "allowedChars": "^[\\x20-\\x7E]*$"
+        "allowedChars": "^[\\x20-\\x7A\\x7E]*$"
       },
       "layout": {
         "meterStyle": "led",
@@ -5422,10 +6164,18 @@
             "unit": "MHz"
           },
           {
+            "type": "value",
+            "bind": "x.shure-ad4q.secondaryFrequency",
+            "label": "Frequency 2",
+            "format": "frequency",
+            "unit": "MHz",
+            "region": "detail"
+          },
+          {
             "type": "indicator",
-            "bind": "x.shure-ad4q.toneActive",
-            "label": "Tone on",
-            "tone": "info",
+            "bind": "x.shure-ad4q.peakHold",
+            "label": "Overload caught",
+            "tone": "warning",
             "region": "detail"
           },
           {
@@ -5447,6 +6197,13 @@
             "type": "value",
             "bind": "x.shure-ad4q.interferenceAvoidance",
             "label": "Interference avoidance",
+            "format": "text",
+            "region": "detail"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.interferenceSensitivity",
+            "label": "Interference sensitivity",
             "format": "text",
             "region": "detail"
           },
@@ -5561,7 +6318,7 @@
           {
             "type": "control",
             "propertyId": "toneGenerator",
-            "label": "Tone generator \u221230 dB"
+            "label": "Tone generator −30 dB"
           },
           {
             "type": "group",
@@ -5572,6 +6329,11 @@
                 "type": "control",
                 "propertyId": "frequencyDiversity",
                 "label": "Frequency Diversity"
+              },
+              {
+                "type": "control",
+                "propertyId": "secondaryFrequency",
+                "label": "Frequency 2 (MHz)"
               },
               {
                 "type": "text",
@@ -5586,7 +6348,17 @@
           },
           {
             "type": "control",
+            "propertyId": "peakHold",
+            "label": "Overload caught (off clears)"
+          },
+          {
+            "type": "control",
             "propertyId": "interferenceAvoidance"
+          },
+          {
+            "type": "control",
+            "propertyId": "interferenceSensitivity",
+            "label": "Interference sensitivity"
           },
           {
             "type": "control",
@@ -5604,23 +6376,13 @@
                 "children": [
                   {
                     "type": "control",
-                    "propertyId": "talkNormalXlr",
-                    "label": "XLR"
-                  },
-                  {
-                    "type": "control",
-                    "propertyId": "talkNormalTrs",
-                    "label": "TRS"
-                  },
-                  {
-                    "type": "control",
-                    "propertyId": "talkNormalAes3",
-                    "label": "AES3"
-                  },
-                  {
-                    "type": "control",
                     "propertyId": "talkNormalDante",
                     "label": "Dante"
+                  },
+                  {
+                    "type": "control",
+                    "propertyId": "talkNormalDanteAlt",
+                    "label": "Dante alt"
                   }
                 ]
               },
@@ -5631,23 +6393,13 @@
                 "children": [
                   {
                     "type": "control",
-                    "propertyId": "talkPressedXlr",
-                    "label": "XLR"
-                  },
-                  {
-                    "type": "control",
-                    "propertyId": "talkPressedTrs",
-                    "label": "TRS"
-                  },
-                  {
-                    "type": "control",
-                    "propertyId": "talkPressedAes3",
-                    "label": "AES3"
-                  },
-                  {
-                    "type": "control",
                     "propertyId": "talkPressedDante",
                     "label": "Dante"
+                  },
+                  {
+                    "type": "control",
+                    "propertyId": "talkPressedDanteAlt",
+                    "label": "Dante alt"
                   }
                 ]
               }
@@ -5667,6 +6419,12 @@
             "type": "value",
             "bind": "x.shure-ad4q.antenna",
             "label": "Antennas",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.activeAntennas",
+            "label": "Antennas in use",
             "format": "text"
           },
           {
@@ -5772,10 +6530,45 @@
             "format": "text"
           },
           {
+            "type": "value",
+            "bind": "x.shure-ad4q.unit.firmware",
+            "label": "Firmware",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.unit.temperatureC",
+            "label": "Temperature",
+            "unit": "°C",
+            "format": "integer"
+          },
+          {
             "type": "indicator",
             "bind": "connection.connected",
             "label": "Link",
             "tone": "success"
+          },
+          {
+            "type": "control",
+            "propertyId": "brightness",
+            "label": "Display brightness"
+          },
+          {
+            "type": "group",
+            "label": "Transmission mode",
+            "direction": "column",
+            "children": [
+              {
+                "type": "control",
+                "propertyId": "transmissionMode",
+                "label": "Transmission mode"
+              },
+              {
+                "type": "text",
+                "text": "Changing the transmission mode restarts the frame (about 30 seconds off the air) and unpairs its transmitters, which must be IR-synced again. The channel count stays the licensed count.",
+                "tone": "warning"
+              }
+            ]
           }
         ]
       }
@@ -5813,7 +6606,7 @@
         "maxLength": 8,
         "uppercase": false,
         "allowsSpaces": true,
-        "allowedChars": "^[\\x20-\\x7E]*$"
+        "allowedChars": "^[\\x20-\\x7A\\x7E]*$"
       },
       "layout": {
         "meterStyle": "led",
@@ -5876,10 +6669,18 @@
             "unit": "MHz"
           },
           {
+            "type": "value",
+            "bind": "x.shure-ad4q.secondaryFrequency",
+            "label": "Frequency 2",
+            "format": "frequency",
+            "unit": "MHz",
+            "region": "detail"
+          },
+          {
             "type": "indicator",
-            "bind": "x.shure-ad4q.toneActive",
-            "label": "Tone on",
-            "tone": "info",
+            "bind": "x.shure-ad4q.peakHold",
+            "label": "Overload caught",
+            "tone": "warning",
             "region": "detail"
           },
           {
@@ -5901,6 +6702,13 @@
             "type": "value",
             "bind": "x.shure-ad4q.interferenceAvoidance",
             "label": "Interference avoidance",
+            "format": "text",
+            "region": "detail"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.interferenceSensitivity",
+            "label": "Interference sensitivity",
             "format": "text",
             "region": "detail"
           },
@@ -6015,7 +6823,7 @@
           {
             "type": "control",
             "propertyId": "toneGenerator",
-            "label": "Tone generator \u221230 dB"
+            "label": "Tone generator −30 dB"
           },
           {
             "type": "group",
@@ -6026,6 +6834,11 @@
                 "type": "control",
                 "propertyId": "frequencyDiversity",
                 "label": "Frequency Diversity"
+              },
+              {
+                "type": "control",
+                "propertyId": "secondaryFrequency",
+                "label": "Frequency 2 (MHz)"
               },
               {
                 "type": "text",
@@ -6040,7 +6853,17 @@
           },
           {
             "type": "control",
+            "propertyId": "peakHold",
+            "label": "Overload caught (off clears)"
+          },
+          {
+            "type": "control",
             "propertyId": "interferenceAvoidance"
+          },
+          {
+            "type": "control",
+            "propertyId": "interferenceSensitivity",
+            "label": "Interference sensitivity"
           },
           {
             "type": "control",
@@ -6058,23 +6881,13 @@
                 "children": [
                   {
                     "type": "control",
-                    "propertyId": "talkNormalXlr",
-                    "label": "XLR"
-                  },
-                  {
-                    "type": "control",
-                    "propertyId": "talkNormalTrs",
-                    "label": "TRS"
-                  },
-                  {
-                    "type": "control",
-                    "propertyId": "talkNormalAes3",
-                    "label": "AES3"
-                  },
-                  {
-                    "type": "control",
                     "propertyId": "talkNormalDante",
                     "label": "Dante"
+                  },
+                  {
+                    "type": "control",
+                    "propertyId": "talkNormalDanteAlt",
+                    "label": "Dante alt"
                   }
                 ]
               },
@@ -6085,23 +6898,13 @@
                 "children": [
                   {
                     "type": "control",
-                    "propertyId": "talkPressedXlr",
-                    "label": "XLR"
-                  },
-                  {
-                    "type": "control",
-                    "propertyId": "talkPressedTrs",
-                    "label": "TRS"
-                  },
-                  {
-                    "type": "control",
-                    "propertyId": "talkPressedAes3",
-                    "label": "AES3"
-                  },
-                  {
-                    "type": "control",
                     "propertyId": "talkPressedDante",
                     "label": "Dante"
+                  },
+                  {
+                    "type": "control",
+                    "propertyId": "talkPressedDanteAlt",
+                    "label": "Dante alt"
                   }
                 ]
               }
@@ -6121,6 +6924,12 @@
             "type": "value",
             "bind": "x.shure-ad4q.antenna",
             "label": "Antennas",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.activeAntennas",
+            "label": "Antennas in use",
             "format": "text"
           },
           {
@@ -6226,10 +7035,45 @@
             "format": "text"
           },
           {
+            "type": "value",
+            "bind": "x.shure-ad4q.unit.firmware",
+            "label": "Firmware",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.unit.temperatureC",
+            "label": "Temperature",
+            "unit": "°C",
+            "format": "integer"
+          },
+          {
             "type": "indicator",
             "bind": "connection.connected",
             "label": "Link",
             "tone": "success"
+          },
+          {
+            "type": "control",
+            "propertyId": "brightness",
+            "label": "Display brightness"
+          },
+          {
+            "type": "group",
+            "label": "Transmission mode",
+            "direction": "column",
+            "children": [
+              {
+                "type": "control",
+                "propertyId": "transmissionMode",
+                "label": "Transmission mode"
+              },
+              {
+                "type": "text",
+                "text": "Changing the transmission mode restarts the frame (about 30 seconds off the air) and unpairs its transmitters, which must be IR-synced again. The channel count stays the licensed count.",
+                "tone": "warning"
+              }
+            ]
           }
         ]
       }
@@ -6267,7 +7111,7 @@
         "maxLength": 8,
         "uppercase": false,
         "allowsSpaces": true,
-        "allowedChars": "^[\\x20-\\x7E]*$"
+        "allowedChars": "^[\\x20-\\x7A\\x7E]*$"
       },
       "layout": {
         "meterStyle": "led",
@@ -6330,10 +7174,18 @@
             "unit": "MHz"
           },
           {
+            "type": "value",
+            "bind": "x.shure-ad4q.secondaryFrequency",
+            "label": "Frequency 2",
+            "format": "frequency",
+            "unit": "MHz",
+            "region": "detail"
+          },
+          {
             "type": "indicator",
-            "bind": "x.shure-ad4q.toneActive",
-            "label": "Tone on",
-            "tone": "info",
+            "bind": "x.shure-ad4q.peakHold",
+            "label": "Overload caught",
+            "tone": "warning",
             "region": "detail"
           },
           {
@@ -6355,6 +7207,13 @@
             "type": "value",
             "bind": "x.shure-ad4q.interferenceAvoidance",
             "label": "Interference avoidance",
+            "format": "text",
+            "region": "detail"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.interferenceSensitivity",
+            "label": "Interference sensitivity",
             "format": "text",
             "region": "detail"
           },
@@ -6469,7 +7328,7 @@
           {
             "type": "control",
             "propertyId": "toneGenerator",
-            "label": "Tone generator \u221230 dB"
+            "label": "Tone generator −30 dB"
           },
           {
             "type": "group",
@@ -6480,6 +7339,11 @@
                 "type": "control",
                 "propertyId": "frequencyDiversity",
                 "label": "Frequency Diversity"
+              },
+              {
+                "type": "control",
+                "propertyId": "secondaryFrequency",
+                "label": "Frequency 2 (MHz)"
               },
               {
                 "type": "text",
@@ -6494,7 +7358,17 @@
           },
           {
             "type": "control",
+            "propertyId": "peakHold",
+            "label": "Overload caught (off clears)"
+          },
+          {
+            "type": "control",
             "propertyId": "interferenceAvoidance"
+          },
+          {
+            "type": "control",
+            "propertyId": "interferenceSensitivity",
+            "label": "Interference sensitivity"
           },
           {
             "type": "control",
@@ -6512,23 +7386,13 @@
                 "children": [
                   {
                     "type": "control",
-                    "propertyId": "talkNormalXlr",
-                    "label": "XLR"
-                  },
-                  {
-                    "type": "control",
-                    "propertyId": "talkNormalTrs",
-                    "label": "TRS"
-                  },
-                  {
-                    "type": "control",
-                    "propertyId": "talkNormalAes3",
-                    "label": "AES3"
-                  },
-                  {
-                    "type": "control",
                     "propertyId": "talkNormalDante",
                     "label": "Dante"
+                  },
+                  {
+                    "type": "control",
+                    "propertyId": "talkNormalDanteAlt",
+                    "label": "Dante alt"
                   }
                 ]
               },
@@ -6539,23 +7403,13 @@
                 "children": [
                   {
                     "type": "control",
-                    "propertyId": "talkPressedXlr",
-                    "label": "XLR"
-                  },
-                  {
-                    "type": "control",
-                    "propertyId": "talkPressedTrs",
-                    "label": "TRS"
-                  },
-                  {
-                    "type": "control",
-                    "propertyId": "talkPressedAes3",
-                    "label": "AES3"
-                  },
-                  {
-                    "type": "control",
                     "propertyId": "talkPressedDante",
                     "label": "Dante"
+                  },
+                  {
+                    "type": "control",
+                    "propertyId": "talkPressedDanteAlt",
+                    "label": "Dante alt"
                   }
                 ]
               }
@@ -6575,6 +7429,12 @@
             "type": "value",
             "bind": "x.shure-ad4q.antenna",
             "label": "Antennas",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.activeAntennas",
+            "label": "Antennas in use",
             "format": "text"
           },
           {
@@ -6680,10 +7540,45 @@
             "format": "text"
           },
           {
+            "type": "value",
+            "bind": "x.shure-ad4q.unit.firmware",
+            "label": "Firmware",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.unit.temperatureC",
+            "label": "Temperature",
+            "unit": "°C",
+            "format": "integer"
+          },
+          {
             "type": "indicator",
             "bind": "connection.connected",
             "label": "Link",
             "tone": "success"
+          },
+          {
+            "type": "control",
+            "propertyId": "brightness",
+            "label": "Display brightness"
+          },
+          {
+            "type": "group",
+            "label": "Transmission mode",
+            "direction": "column",
+            "children": [
+              {
+                "type": "control",
+                "propertyId": "transmissionMode",
+                "label": "Transmission mode"
+              },
+              {
+                "type": "text",
+                "text": "Changing the transmission mode restarts the frame (about 30 seconds off the air) and unpairs its transmitters, which must be IR-synced again. The channel count stays the licensed count.",
+                "tone": "warning"
+              }
+            ]
           }
         ]
       }
@@ -6721,7 +7616,7 @@
         "maxLength": 8,
         "uppercase": false,
         "allowsSpaces": true,
-        "allowedChars": "^[\\x20-\\x7E]*$"
+        "allowedChars": "^[\\x20-\\x7A\\x7E]*$"
       },
       "layout": {
         "meterStyle": "led",
@@ -6784,10 +7679,18 @@
             "unit": "MHz"
           },
           {
+            "type": "value",
+            "bind": "x.shure-ad4q.secondaryFrequency",
+            "label": "Frequency 2",
+            "format": "frequency",
+            "unit": "MHz",
+            "region": "detail"
+          },
+          {
             "type": "indicator",
-            "bind": "x.shure-ad4q.toneActive",
-            "label": "Tone on",
-            "tone": "info",
+            "bind": "x.shure-ad4q.peakHold",
+            "label": "Overload caught",
+            "tone": "warning",
             "region": "detail"
           },
           {
@@ -6809,6 +7712,13 @@
             "type": "value",
             "bind": "x.shure-ad4q.interferenceAvoidance",
             "label": "Interference avoidance",
+            "format": "text",
+            "region": "detail"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.interferenceSensitivity",
+            "label": "Interference sensitivity",
             "format": "text",
             "region": "detail"
           },
@@ -6923,7 +7833,7 @@
           {
             "type": "control",
             "propertyId": "toneGenerator",
-            "label": "Tone generator \u221230 dB"
+            "label": "Tone generator −30 dB"
           },
           {
             "type": "group",
@@ -6934,6 +7844,11 @@
                 "type": "control",
                 "propertyId": "frequencyDiversity",
                 "label": "Frequency Diversity"
+              },
+              {
+                "type": "control",
+                "propertyId": "secondaryFrequency",
+                "label": "Frequency 2 (MHz)"
               },
               {
                 "type": "text",
@@ -6948,7 +7863,17 @@
           },
           {
             "type": "control",
+            "propertyId": "peakHold",
+            "label": "Overload caught (off clears)"
+          },
+          {
+            "type": "control",
             "propertyId": "interferenceAvoidance"
+          },
+          {
+            "type": "control",
+            "propertyId": "interferenceSensitivity",
+            "label": "Interference sensitivity"
           },
           {
             "type": "control",
@@ -6966,23 +7891,13 @@
                 "children": [
                   {
                     "type": "control",
-                    "propertyId": "talkNormalXlr",
-                    "label": "XLR"
-                  },
-                  {
-                    "type": "control",
-                    "propertyId": "talkNormalTrs",
-                    "label": "TRS"
-                  },
-                  {
-                    "type": "control",
-                    "propertyId": "talkNormalAes3",
-                    "label": "AES3"
-                  },
-                  {
-                    "type": "control",
                     "propertyId": "talkNormalDante",
                     "label": "Dante"
+                  },
+                  {
+                    "type": "control",
+                    "propertyId": "talkNormalDanteAlt",
+                    "label": "Dante alt"
                   }
                 ]
               },
@@ -6993,23 +7908,13 @@
                 "children": [
                   {
                     "type": "control",
-                    "propertyId": "talkPressedXlr",
-                    "label": "XLR"
-                  },
-                  {
-                    "type": "control",
-                    "propertyId": "talkPressedTrs",
-                    "label": "TRS"
-                  },
-                  {
-                    "type": "control",
-                    "propertyId": "talkPressedAes3",
-                    "label": "AES3"
-                  },
-                  {
-                    "type": "control",
                     "propertyId": "talkPressedDante",
                     "label": "Dante"
+                  },
+                  {
+                    "type": "control",
+                    "propertyId": "talkPressedDanteAlt",
+                    "label": "Dante alt"
                   }
                 ]
               }
@@ -7029,6 +7934,12 @@
             "type": "value",
             "bind": "x.shure-ad4q.antenna",
             "label": "Antennas",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.activeAntennas",
+            "label": "Antennas in use",
             "format": "text"
           },
           {
@@ -7134,10 +8045,45 @@
             "format": "text"
           },
           {
+            "type": "value",
+            "bind": "x.shure-ad4q.unit.firmware",
+            "label": "Firmware",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.unit.temperatureC",
+            "label": "Temperature",
+            "unit": "°C",
+            "format": "integer"
+          },
+          {
             "type": "indicator",
             "bind": "connection.connected",
             "label": "Link",
             "tone": "success"
+          },
+          {
+            "type": "control",
+            "propertyId": "brightness",
+            "label": "Display brightness"
+          },
+          {
+            "type": "group",
+            "label": "Transmission mode",
+            "direction": "column",
+            "children": [
+              {
+                "type": "control",
+                "propertyId": "transmissionMode",
+                "label": "Transmission mode"
+              },
+              {
+                "type": "text",
+                "text": "Changing the transmission mode restarts the frame (about 30 seconds off the air) and unpairs its transmitters, which must be IR-synced again. The channel count stays the licensed count.",
+                "tone": "warning"
+              }
+            ]
           }
         ]
       }
@@ -7175,7 +8121,7 @@
         "maxLength": 8,
         "uppercase": false,
         "allowsSpaces": true,
-        "allowedChars": "^[\\x20-\\x7E]*$"
+        "allowedChars": "^[\\x20-\\x7A\\x7E]*$"
       },
       "layout": {
         "meterStyle": "led",
@@ -7238,10 +8184,18 @@
             "unit": "MHz"
           },
           {
+            "type": "value",
+            "bind": "x.shure-ad4q.secondaryFrequency",
+            "label": "Frequency 2",
+            "format": "frequency",
+            "unit": "MHz",
+            "region": "detail"
+          },
+          {
             "type": "indicator",
-            "bind": "x.shure-ad4q.toneActive",
-            "label": "Tone on",
-            "tone": "info",
+            "bind": "x.shure-ad4q.peakHold",
+            "label": "Overload caught",
+            "tone": "warning",
             "region": "detail"
           },
           {
@@ -7263,6 +8217,13 @@
             "type": "value",
             "bind": "x.shure-ad4q.interferenceAvoidance",
             "label": "Interference avoidance",
+            "format": "text",
+            "region": "detail"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.interferenceSensitivity",
+            "label": "Interference sensitivity",
             "format": "text",
             "region": "detail"
           },
@@ -7377,7 +8338,7 @@
           {
             "type": "control",
             "propertyId": "toneGenerator",
-            "label": "Tone generator \u221230 dB"
+            "label": "Tone generator −30 dB"
           },
           {
             "type": "group",
@@ -7388,6 +8349,11 @@
                 "type": "control",
                 "propertyId": "frequencyDiversity",
                 "label": "Frequency Diversity"
+              },
+              {
+                "type": "control",
+                "propertyId": "secondaryFrequency",
+                "label": "Frequency 2 (MHz)"
               },
               {
                 "type": "text",
@@ -7402,7 +8368,17 @@
           },
           {
             "type": "control",
+            "propertyId": "peakHold",
+            "label": "Overload caught (off clears)"
+          },
+          {
+            "type": "control",
             "propertyId": "interferenceAvoidance"
+          },
+          {
+            "type": "control",
+            "propertyId": "interferenceSensitivity",
+            "label": "Interference sensitivity"
           },
           {
             "type": "control",
@@ -7420,23 +8396,13 @@
                 "children": [
                   {
                     "type": "control",
-                    "propertyId": "talkNormalXlr",
-                    "label": "XLR"
-                  },
-                  {
-                    "type": "control",
-                    "propertyId": "talkNormalTrs",
-                    "label": "TRS"
-                  },
-                  {
-                    "type": "control",
-                    "propertyId": "talkNormalAes3",
-                    "label": "AES3"
-                  },
-                  {
-                    "type": "control",
                     "propertyId": "talkNormalDante",
                     "label": "Dante"
+                  },
+                  {
+                    "type": "control",
+                    "propertyId": "talkNormalDanteAlt",
+                    "label": "Dante alt"
                   }
                 ]
               },
@@ -7447,23 +8413,13 @@
                 "children": [
                   {
                     "type": "control",
-                    "propertyId": "talkPressedXlr",
-                    "label": "XLR"
-                  },
-                  {
-                    "type": "control",
-                    "propertyId": "talkPressedTrs",
-                    "label": "TRS"
-                  },
-                  {
-                    "type": "control",
-                    "propertyId": "talkPressedAes3",
-                    "label": "AES3"
-                  },
-                  {
-                    "type": "control",
                     "propertyId": "talkPressedDante",
                     "label": "Dante"
+                  },
+                  {
+                    "type": "control",
+                    "propertyId": "talkPressedDanteAlt",
+                    "label": "Dante alt"
                   }
                 ]
               }
@@ -7483,6 +8439,12 @@
             "type": "value",
             "bind": "x.shure-ad4q.antenna",
             "label": "Antennas",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.activeAntennas",
+            "label": "Antennas in use",
             "format": "text"
           },
           {
@@ -7588,10 +8550,45 @@
             "format": "text"
           },
           {
+            "type": "value",
+            "bind": "x.shure-ad4q.unit.firmware",
+            "label": "Firmware",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.unit.temperatureC",
+            "label": "Temperature",
+            "unit": "°C",
+            "format": "integer"
+          },
+          {
             "type": "indicator",
             "bind": "connection.connected",
             "label": "Link",
             "tone": "success"
+          },
+          {
+            "type": "control",
+            "propertyId": "brightness",
+            "label": "Display brightness"
+          },
+          {
+            "type": "group",
+            "label": "Transmission mode",
+            "direction": "column",
+            "children": [
+              {
+                "type": "control",
+                "propertyId": "transmissionMode",
+                "label": "Transmission mode"
+              },
+              {
+                "type": "text",
+                "text": "Changing the transmission mode restarts the frame (about 30 seconds off the air) and unpairs its transmitters, which must be IR-synced again. The channel count stays the licensed count.",
+                "tone": "warning"
+              }
+            ]
           }
         ]
       }
@@ -7629,7 +8626,7 @@
         "maxLength": 8,
         "uppercase": false,
         "allowsSpaces": true,
-        "allowedChars": "^[\\x20-\\x7E]*$"
+        "allowedChars": "^[\\x20-\\x7A\\x7E]*$"
       },
       "layout": {
         "meterStyle": "led",
@@ -7692,10 +8689,18 @@
             "unit": "MHz"
           },
           {
+            "type": "value",
+            "bind": "x.shure-ad4q.secondaryFrequency",
+            "label": "Frequency 2",
+            "format": "frequency",
+            "unit": "MHz",
+            "region": "detail"
+          },
+          {
             "type": "indicator",
-            "bind": "x.shure-ad4q.toneActive",
-            "label": "Tone on",
-            "tone": "info",
+            "bind": "x.shure-ad4q.peakHold",
+            "label": "Overload caught",
+            "tone": "warning",
             "region": "detail"
           },
           {
@@ -7717,6 +8722,13 @@
             "type": "value",
             "bind": "x.shure-ad4q.interferenceAvoidance",
             "label": "Interference avoidance",
+            "format": "text",
+            "region": "detail"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.interferenceSensitivity",
+            "label": "Interference sensitivity",
             "format": "text",
             "region": "detail"
           },
@@ -7831,7 +8843,7 @@
           {
             "type": "control",
             "propertyId": "toneGenerator",
-            "label": "Tone generator \u221230 dB"
+            "label": "Tone generator −30 dB"
           },
           {
             "type": "group",
@@ -7842,6 +8854,11 @@
                 "type": "control",
                 "propertyId": "frequencyDiversity",
                 "label": "Frequency Diversity"
+              },
+              {
+                "type": "control",
+                "propertyId": "secondaryFrequency",
+                "label": "Frequency 2 (MHz)"
               },
               {
                 "type": "text",
@@ -7856,7 +8873,17 @@
           },
           {
             "type": "control",
+            "propertyId": "peakHold",
+            "label": "Overload caught (off clears)"
+          },
+          {
+            "type": "control",
             "propertyId": "interferenceAvoidance"
+          },
+          {
+            "type": "control",
+            "propertyId": "interferenceSensitivity",
+            "label": "Interference sensitivity"
           },
           {
             "type": "control",
@@ -7874,23 +8901,13 @@
                 "children": [
                   {
                     "type": "control",
-                    "propertyId": "talkNormalXlr",
-                    "label": "XLR"
-                  },
-                  {
-                    "type": "control",
-                    "propertyId": "talkNormalTrs",
-                    "label": "TRS"
-                  },
-                  {
-                    "type": "control",
-                    "propertyId": "talkNormalAes3",
-                    "label": "AES3"
-                  },
-                  {
-                    "type": "control",
                     "propertyId": "talkNormalDante",
                     "label": "Dante"
+                  },
+                  {
+                    "type": "control",
+                    "propertyId": "talkNormalDanteAlt",
+                    "label": "Dante alt"
                   }
                 ]
               },
@@ -7901,23 +8918,13 @@
                 "children": [
                   {
                     "type": "control",
-                    "propertyId": "talkPressedXlr",
-                    "label": "XLR"
-                  },
-                  {
-                    "type": "control",
-                    "propertyId": "talkPressedTrs",
-                    "label": "TRS"
-                  },
-                  {
-                    "type": "control",
-                    "propertyId": "talkPressedAes3",
-                    "label": "AES3"
-                  },
-                  {
-                    "type": "control",
                     "propertyId": "talkPressedDante",
                     "label": "Dante"
+                  },
+                  {
+                    "type": "control",
+                    "propertyId": "talkPressedDanteAlt",
+                    "label": "Dante alt"
                   }
                 ]
               }
@@ -7937,6 +8944,12 @@
             "type": "value",
             "bind": "x.shure-ad4q.antenna",
             "label": "Antennas",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.activeAntennas",
+            "label": "Antennas in use",
             "format": "text"
           },
           {
@@ -8042,10 +9055,45 @@
             "format": "text"
           },
           {
+            "type": "value",
+            "bind": "x.shure-ad4q.unit.firmware",
+            "label": "Firmware",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.unit.temperatureC",
+            "label": "Temperature",
+            "unit": "°C",
+            "format": "integer"
+          },
+          {
             "type": "indicator",
             "bind": "connection.connected",
             "label": "Link",
             "tone": "success"
+          },
+          {
+            "type": "control",
+            "propertyId": "brightness",
+            "label": "Display brightness"
+          },
+          {
+            "type": "group",
+            "label": "Transmission mode",
+            "direction": "column",
+            "children": [
+              {
+                "type": "control",
+                "propertyId": "transmissionMode",
+                "label": "Transmission mode"
+              },
+              {
+                "type": "text",
+                "text": "Changing the transmission mode restarts the frame (about 30 seconds off the air) and unpairs its transmitters, which must be IR-synced again. The channel count stays the licensed count.",
+                "tone": "warning"
+              }
+            ]
           }
         ]
       }
@@ -8083,7 +9131,7 @@
         "maxLength": 8,
         "uppercase": false,
         "allowsSpaces": true,
-        "allowedChars": "^[\\x20-\\x7E]*$"
+        "allowedChars": "^[\\x20-\\x7A\\x7E]*$"
       },
       "layout": {
         "meterStyle": "led",
@@ -8146,10 +9194,18 @@
             "unit": "MHz"
           },
           {
+            "type": "value",
+            "bind": "x.shure-ad4q.secondaryFrequency",
+            "label": "Frequency 2",
+            "format": "frequency",
+            "unit": "MHz",
+            "region": "detail"
+          },
+          {
             "type": "indicator",
-            "bind": "x.shure-ad4q.toneActive",
-            "label": "Tone on",
-            "tone": "info",
+            "bind": "x.shure-ad4q.peakHold",
+            "label": "Overload caught",
+            "tone": "warning",
             "region": "detail"
           },
           {
@@ -8171,6 +9227,13 @@
             "type": "value",
             "bind": "x.shure-ad4q.interferenceAvoidance",
             "label": "Interference avoidance",
+            "format": "text",
+            "region": "detail"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.interferenceSensitivity",
+            "label": "Interference sensitivity",
             "format": "text",
             "region": "detail"
           },
@@ -8285,7 +9348,7 @@
           {
             "type": "control",
             "propertyId": "toneGenerator",
-            "label": "Tone generator \u221230 dB"
+            "label": "Tone generator −30 dB"
           },
           {
             "type": "group",
@@ -8296,6 +9359,11 @@
                 "type": "control",
                 "propertyId": "frequencyDiversity",
                 "label": "Frequency Diversity"
+              },
+              {
+                "type": "control",
+                "propertyId": "secondaryFrequency",
+                "label": "Frequency 2 (MHz)"
               },
               {
                 "type": "text",
@@ -8310,7 +9378,17 @@
           },
           {
             "type": "control",
+            "propertyId": "peakHold",
+            "label": "Overload caught (off clears)"
+          },
+          {
+            "type": "control",
             "propertyId": "interferenceAvoidance"
+          },
+          {
+            "type": "control",
+            "propertyId": "interferenceSensitivity",
+            "label": "Interference sensitivity"
           },
           {
             "type": "control",
@@ -8328,23 +9406,13 @@
                 "children": [
                   {
                     "type": "control",
-                    "propertyId": "talkNormalXlr",
-                    "label": "XLR"
-                  },
-                  {
-                    "type": "control",
-                    "propertyId": "talkNormalTrs",
-                    "label": "TRS"
-                  },
-                  {
-                    "type": "control",
-                    "propertyId": "talkNormalAes3",
-                    "label": "AES3"
-                  },
-                  {
-                    "type": "control",
                     "propertyId": "talkNormalDante",
                     "label": "Dante"
+                  },
+                  {
+                    "type": "control",
+                    "propertyId": "talkNormalDanteAlt",
+                    "label": "Dante alt"
                   }
                 ]
               },
@@ -8355,23 +9423,13 @@
                 "children": [
                   {
                     "type": "control",
-                    "propertyId": "talkPressedXlr",
-                    "label": "XLR"
-                  },
-                  {
-                    "type": "control",
-                    "propertyId": "talkPressedTrs",
-                    "label": "TRS"
-                  },
-                  {
-                    "type": "control",
-                    "propertyId": "talkPressedAes3",
-                    "label": "AES3"
-                  },
-                  {
-                    "type": "control",
                     "propertyId": "talkPressedDante",
                     "label": "Dante"
+                  },
+                  {
+                    "type": "control",
+                    "propertyId": "talkPressedDanteAlt",
+                    "label": "Dante alt"
                   }
                 ]
               }
@@ -8391,6 +9449,12 @@
             "type": "value",
             "bind": "x.shure-ad4q.antenna",
             "label": "Antennas",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.activeAntennas",
+            "label": "Antennas in use",
             "format": "text"
           },
           {
@@ -8496,10 +9560,45 @@
             "format": "text"
           },
           {
+            "type": "value",
+            "bind": "x.shure-ad4q.unit.firmware",
+            "label": "Firmware",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.unit.temperatureC",
+            "label": "Temperature",
+            "unit": "°C",
+            "format": "integer"
+          },
+          {
             "type": "indicator",
             "bind": "connection.connected",
             "label": "Link",
             "tone": "success"
+          },
+          {
+            "type": "control",
+            "propertyId": "brightness",
+            "label": "Display brightness"
+          },
+          {
+            "type": "group",
+            "label": "Transmission mode",
+            "direction": "column",
+            "children": [
+              {
+                "type": "control",
+                "propertyId": "transmissionMode",
+                "label": "Transmission mode"
+              },
+              {
+                "type": "text",
+                "text": "Changing the transmission mode restarts the frame (about 30 seconds off the air) and unpairs its transmitters, which must be IR-synced again. The channel count stays the licensed count.",
+                "tone": "warning"
+              }
+            ]
           }
         ]
       }
@@ -8537,7 +9636,7 @@
         "maxLength": 8,
         "uppercase": false,
         "allowsSpaces": true,
-        "allowedChars": "^[\\x20-\\x7E]*$"
+        "allowedChars": "^[\\x20-\\x7A\\x7E]*$"
       },
       "layout": {
         "meterStyle": "led",
@@ -8600,10 +9699,18 @@
             "unit": "MHz"
           },
           {
+            "type": "value",
+            "bind": "x.shure-ad4q.secondaryFrequency",
+            "label": "Frequency 2",
+            "format": "frequency",
+            "unit": "MHz",
+            "region": "detail"
+          },
+          {
             "type": "indicator",
-            "bind": "x.shure-ad4q.toneActive",
-            "label": "Tone on",
-            "tone": "info",
+            "bind": "x.shure-ad4q.peakHold",
+            "label": "Overload caught",
+            "tone": "warning",
             "region": "detail"
           },
           {
@@ -8625,6 +9732,13 @@
             "type": "value",
             "bind": "x.shure-ad4q.interferenceAvoidance",
             "label": "Interference avoidance",
+            "format": "text",
+            "region": "detail"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.interferenceSensitivity",
+            "label": "Interference sensitivity",
             "format": "text",
             "region": "detail"
           },
@@ -8739,7 +9853,7 @@
           {
             "type": "control",
             "propertyId": "toneGenerator",
-            "label": "Tone generator \u221230 dB"
+            "label": "Tone generator −30 dB"
           },
           {
             "type": "group",
@@ -8750,6 +9864,11 @@
                 "type": "control",
                 "propertyId": "frequencyDiversity",
                 "label": "Frequency Diversity"
+              },
+              {
+                "type": "control",
+                "propertyId": "secondaryFrequency",
+                "label": "Frequency 2 (MHz)"
               },
               {
                 "type": "text",
@@ -8764,7 +9883,17 @@
           },
           {
             "type": "control",
+            "propertyId": "peakHold",
+            "label": "Overload caught (off clears)"
+          },
+          {
+            "type": "control",
             "propertyId": "interferenceAvoidance"
+          },
+          {
+            "type": "control",
+            "propertyId": "interferenceSensitivity",
+            "label": "Interference sensitivity"
           },
           {
             "type": "control",
@@ -8782,23 +9911,13 @@
                 "children": [
                   {
                     "type": "control",
-                    "propertyId": "talkNormalXlr",
-                    "label": "XLR"
-                  },
-                  {
-                    "type": "control",
-                    "propertyId": "talkNormalTrs",
-                    "label": "TRS"
-                  },
-                  {
-                    "type": "control",
-                    "propertyId": "talkNormalAes3",
-                    "label": "AES3"
-                  },
-                  {
-                    "type": "control",
                     "propertyId": "talkNormalDante",
                     "label": "Dante"
+                  },
+                  {
+                    "type": "control",
+                    "propertyId": "talkNormalDanteAlt",
+                    "label": "Dante alt"
                   }
                 ]
               },
@@ -8809,23 +9928,13 @@
                 "children": [
                   {
                     "type": "control",
-                    "propertyId": "talkPressedXlr",
-                    "label": "XLR"
-                  },
-                  {
-                    "type": "control",
-                    "propertyId": "talkPressedTrs",
-                    "label": "TRS"
-                  },
-                  {
-                    "type": "control",
-                    "propertyId": "talkPressedAes3",
-                    "label": "AES3"
-                  },
-                  {
-                    "type": "control",
                     "propertyId": "talkPressedDante",
                     "label": "Dante"
+                  },
+                  {
+                    "type": "control",
+                    "propertyId": "talkPressedDanteAlt",
+                    "label": "Dante alt"
                   }
                 ]
               }
@@ -8845,6 +9954,12 @@
             "type": "value",
             "bind": "x.shure-ad4q.antenna",
             "label": "Antennas",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.activeAntennas",
+            "label": "Antennas in use",
             "format": "text"
           },
           {
@@ -8950,10 +10065,45 @@
             "format": "text"
           },
           {
+            "type": "value",
+            "bind": "x.shure-ad4q.unit.firmware",
+            "label": "Firmware",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.unit.temperatureC",
+            "label": "Temperature",
+            "unit": "°C",
+            "format": "integer"
+          },
+          {
             "type": "indicator",
             "bind": "connection.connected",
             "label": "Link",
             "tone": "success"
+          },
+          {
+            "type": "control",
+            "propertyId": "brightness",
+            "label": "Display brightness"
+          },
+          {
+            "type": "group",
+            "label": "Transmission mode",
+            "direction": "column",
+            "children": [
+              {
+                "type": "control",
+                "propertyId": "transmissionMode",
+                "label": "Transmission mode"
+              },
+              {
+                "type": "text",
+                "text": "Changing the transmission mode restarts the frame (about 30 seconds off the air) and unpairs its transmitters, which must be IR-synced again. The channel count stays the licensed count.",
+                "tone": "warning"
+              }
+            ]
           }
         ]
       }
@@ -8991,7 +10141,7 @@
         "maxLength": 8,
         "uppercase": false,
         "allowsSpaces": true,
-        "allowedChars": "^[\\x20-\\x7E]*$"
+        "allowedChars": "^[\\x20-\\x7A\\x7E]*$"
       },
       "layout": {
         "meterStyle": "led",
@@ -9054,10 +10204,18 @@
             "unit": "MHz"
           },
           {
+            "type": "value",
+            "bind": "x.shure-ad4q.secondaryFrequency",
+            "label": "Frequency 2",
+            "format": "frequency",
+            "unit": "MHz",
+            "region": "detail"
+          },
+          {
             "type": "indicator",
-            "bind": "x.shure-ad4q.toneActive",
-            "label": "Tone on",
-            "tone": "info",
+            "bind": "x.shure-ad4q.peakHold",
+            "label": "Overload caught",
+            "tone": "warning",
             "region": "detail"
           },
           {
@@ -9079,6 +10237,13 @@
             "type": "value",
             "bind": "x.shure-ad4q.interferenceAvoidance",
             "label": "Interference avoidance",
+            "format": "text",
+            "region": "detail"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.interferenceSensitivity",
+            "label": "Interference sensitivity",
             "format": "text",
             "region": "detail"
           },
@@ -9193,7 +10358,7 @@
           {
             "type": "control",
             "propertyId": "toneGenerator",
-            "label": "Tone generator \u221230 dB"
+            "label": "Tone generator −30 dB"
           },
           {
             "type": "group",
@@ -9204,6 +10369,11 @@
                 "type": "control",
                 "propertyId": "frequencyDiversity",
                 "label": "Frequency Diversity"
+              },
+              {
+                "type": "control",
+                "propertyId": "secondaryFrequency",
+                "label": "Frequency 2 (MHz)"
               },
               {
                 "type": "text",
@@ -9218,7 +10388,17 @@
           },
           {
             "type": "control",
+            "propertyId": "peakHold",
+            "label": "Overload caught (off clears)"
+          },
+          {
+            "type": "control",
             "propertyId": "interferenceAvoidance"
+          },
+          {
+            "type": "control",
+            "propertyId": "interferenceSensitivity",
+            "label": "Interference sensitivity"
           },
           {
             "type": "control",
@@ -9236,23 +10416,13 @@
                 "children": [
                   {
                     "type": "control",
-                    "propertyId": "talkNormalXlr",
-                    "label": "XLR"
-                  },
-                  {
-                    "type": "control",
-                    "propertyId": "talkNormalTrs",
-                    "label": "TRS"
-                  },
-                  {
-                    "type": "control",
-                    "propertyId": "talkNormalAes3",
-                    "label": "AES3"
-                  },
-                  {
-                    "type": "control",
                     "propertyId": "talkNormalDante",
                     "label": "Dante"
+                  },
+                  {
+                    "type": "control",
+                    "propertyId": "talkNormalDanteAlt",
+                    "label": "Dante alt"
                   }
                 ]
               },
@@ -9263,23 +10433,13 @@
                 "children": [
                   {
                     "type": "control",
-                    "propertyId": "talkPressedXlr",
-                    "label": "XLR"
-                  },
-                  {
-                    "type": "control",
-                    "propertyId": "talkPressedTrs",
-                    "label": "TRS"
-                  },
-                  {
-                    "type": "control",
-                    "propertyId": "talkPressedAes3",
-                    "label": "AES3"
-                  },
-                  {
-                    "type": "control",
                     "propertyId": "talkPressedDante",
                     "label": "Dante"
+                  },
+                  {
+                    "type": "control",
+                    "propertyId": "talkPressedDanteAlt",
+                    "label": "Dante alt"
                   }
                 ]
               }
@@ -9299,6 +10459,12 @@
             "type": "value",
             "bind": "x.shure-ad4q.antenna",
             "label": "Antennas",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.activeAntennas",
+            "label": "Antennas in use",
             "format": "text"
           },
           {
@@ -9404,10 +10570,45 @@
             "format": "text"
           },
           {
+            "type": "value",
+            "bind": "x.shure-ad4q.unit.firmware",
+            "label": "Firmware",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.unit.temperatureC",
+            "label": "Temperature",
+            "unit": "°C",
+            "format": "integer"
+          },
+          {
             "type": "indicator",
             "bind": "connection.connected",
             "label": "Link",
             "tone": "success"
+          },
+          {
+            "type": "control",
+            "propertyId": "brightness",
+            "label": "Display brightness"
+          },
+          {
+            "type": "group",
+            "label": "Transmission mode",
+            "direction": "column",
+            "children": [
+              {
+                "type": "control",
+                "propertyId": "transmissionMode",
+                "label": "Transmission mode"
+              },
+              {
+                "type": "text",
+                "text": "Changing the transmission mode restarts the frame (about 30 seconds off the air) and unpairs its transmitters, which must be IR-synced again. The channel count stays the licensed count.",
+                "tone": "warning"
+              }
+            ]
           }
         ]
       }
@@ -9445,7 +10646,7 @@
         "maxLength": 8,
         "uppercase": false,
         "allowsSpaces": true,
-        "allowedChars": "^[\\x20-\\x7E]*$"
+        "allowedChars": "^[\\x20-\\x7A\\x7E]*$"
       },
       "layout": {
         "meterStyle": "led",
@@ -9508,10 +10709,18 @@
             "unit": "MHz"
           },
           {
+            "type": "value",
+            "bind": "x.shure-ad4q.secondaryFrequency",
+            "label": "Frequency 2",
+            "format": "frequency",
+            "unit": "MHz",
+            "region": "detail"
+          },
+          {
             "type": "indicator",
-            "bind": "x.shure-ad4q.toneActive",
-            "label": "Tone on",
-            "tone": "info",
+            "bind": "x.shure-ad4q.peakHold",
+            "label": "Overload caught",
+            "tone": "warning",
             "region": "detail"
           },
           {
@@ -9533,6 +10742,13 @@
             "type": "value",
             "bind": "x.shure-ad4q.interferenceAvoidance",
             "label": "Interference avoidance",
+            "format": "text",
+            "region": "detail"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.interferenceSensitivity",
+            "label": "Interference sensitivity",
             "format": "text",
             "region": "detail"
           },
@@ -9647,7 +10863,7 @@
           {
             "type": "control",
             "propertyId": "toneGenerator",
-            "label": "Tone generator \u221230 dB"
+            "label": "Tone generator −30 dB"
           },
           {
             "type": "group",
@@ -9658,6 +10874,11 @@
                 "type": "control",
                 "propertyId": "frequencyDiversity",
                 "label": "Frequency Diversity"
+              },
+              {
+                "type": "control",
+                "propertyId": "secondaryFrequency",
+                "label": "Frequency 2 (MHz)"
               },
               {
                 "type": "text",
@@ -9672,7 +10893,17 @@
           },
           {
             "type": "control",
+            "propertyId": "peakHold",
+            "label": "Overload caught (off clears)"
+          },
+          {
+            "type": "control",
             "propertyId": "interferenceAvoidance"
+          },
+          {
+            "type": "control",
+            "propertyId": "interferenceSensitivity",
+            "label": "Interference sensitivity"
           },
           {
             "type": "control",
@@ -9690,23 +10921,13 @@
                 "children": [
                   {
                     "type": "control",
-                    "propertyId": "talkNormalXlr",
-                    "label": "XLR"
-                  },
-                  {
-                    "type": "control",
-                    "propertyId": "talkNormalTrs",
-                    "label": "TRS"
-                  },
-                  {
-                    "type": "control",
-                    "propertyId": "talkNormalAes3",
-                    "label": "AES3"
-                  },
-                  {
-                    "type": "control",
                     "propertyId": "talkNormalDante",
                     "label": "Dante"
+                  },
+                  {
+                    "type": "control",
+                    "propertyId": "talkNormalDanteAlt",
+                    "label": "Dante alt"
                   }
                 ]
               },
@@ -9717,23 +10938,13 @@
                 "children": [
                   {
                     "type": "control",
-                    "propertyId": "talkPressedXlr",
-                    "label": "XLR"
-                  },
-                  {
-                    "type": "control",
-                    "propertyId": "talkPressedTrs",
-                    "label": "TRS"
-                  },
-                  {
-                    "type": "control",
-                    "propertyId": "talkPressedAes3",
-                    "label": "AES3"
-                  },
-                  {
-                    "type": "control",
                     "propertyId": "talkPressedDante",
                     "label": "Dante"
+                  },
+                  {
+                    "type": "control",
+                    "propertyId": "talkPressedDanteAlt",
+                    "label": "Dante alt"
                   }
                 ]
               }
@@ -9753,6 +10964,12 @@
             "type": "value",
             "bind": "x.shure-ad4q.antenna",
             "label": "Antennas",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.activeAntennas",
+            "label": "Antennas in use",
             "format": "text"
           },
           {
@@ -9858,10 +11075,45 @@
             "format": "text"
           },
           {
+            "type": "value",
+            "bind": "x.shure-ad4q.unit.firmware",
+            "label": "Firmware",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.unit.temperatureC",
+            "label": "Temperature",
+            "unit": "°C",
+            "format": "integer"
+          },
+          {
             "type": "indicator",
             "bind": "connection.connected",
             "label": "Link",
             "tone": "success"
+          },
+          {
+            "type": "control",
+            "propertyId": "brightness",
+            "label": "Display brightness"
+          },
+          {
+            "type": "group",
+            "label": "Transmission mode",
+            "direction": "column",
+            "children": [
+              {
+                "type": "control",
+                "propertyId": "transmissionMode",
+                "label": "Transmission mode"
+              },
+              {
+                "type": "text",
+                "text": "Changing the transmission mode restarts the frame (about 30 seconds off the air) and unpairs its transmitters, which must be IR-synced again. The channel count stays the licensed count.",
+                "tone": "warning"
+              }
+            ]
           }
         ]
       }
@@ -9899,7 +11151,7 @@
         "maxLength": 8,
         "uppercase": false,
         "allowsSpaces": true,
-        "allowedChars": "^[\\x20-\\x7E]*$"
+        "allowedChars": "^[\\x20-\\x7A\\x7E]*$"
       },
       "layout": {
         "meterStyle": "led",
@@ -9962,10 +11214,18 @@
             "unit": "MHz"
           },
           {
+            "type": "value",
+            "bind": "x.shure-ad4q.secondaryFrequency",
+            "label": "Frequency 2",
+            "format": "frequency",
+            "unit": "MHz",
+            "region": "detail"
+          },
+          {
             "type": "indicator",
-            "bind": "x.shure-ad4q.toneActive",
-            "label": "Tone on",
-            "tone": "info",
+            "bind": "x.shure-ad4q.peakHold",
+            "label": "Overload caught",
+            "tone": "warning",
             "region": "detail"
           },
           {
@@ -9987,6 +11247,13 @@
             "type": "value",
             "bind": "x.shure-ad4q.interferenceAvoidance",
             "label": "Interference avoidance",
+            "format": "text",
+            "region": "detail"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.interferenceSensitivity",
+            "label": "Interference sensitivity",
             "format": "text",
             "region": "detail"
           },
@@ -10101,7 +11368,7 @@
           {
             "type": "control",
             "propertyId": "toneGenerator",
-            "label": "Tone generator \u221230 dB"
+            "label": "Tone generator −30 dB"
           },
           {
             "type": "group",
@@ -10112,6 +11379,11 @@
                 "type": "control",
                 "propertyId": "frequencyDiversity",
                 "label": "Frequency Diversity"
+              },
+              {
+                "type": "control",
+                "propertyId": "secondaryFrequency",
+                "label": "Frequency 2 (MHz)"
               },
               {
                 "type": "text",
@@ -10126,7 +11398,17 @@
           },
           {
             "type": "control",
+            "propertyId": "peakHold",
+            "label": "Overload caught (off clears)"
+          },
+          {
+            "type": "control",
             "propertyId": "interferenceAvoidance"
+          },
+          {
+            "type": "control",
+            "propertyId": "interferenceSensitivity",
+            "label": "Interference sensitivity"
           },
           {
             "type": "control",
@@ -10144,23 +11426,13 @@
                 "children": [
                   {
                     "type": "control",
-                    "propertyId": "talkNormalXlr",
-                    "label": "XLR"
-                  },
-                  {
-                    "type": "control",
-                    "propertyId": "talkNormalTrs",
-                    "label": "TRS"
-                  },
-                  {
-                    "type": "control",
-                    "propertyId": "talkNormalAes3",
-                    "label": "AES3"
-                  },
-                  {
-                    "type": "control",
                     "propertyId": "talkNormalDante",
                     "label": "Dante"
+                  },
+                  {
+                    "type": "control",
+                    "propertyId": "talkNormalDanteAlt",
+                    "label": "Dante alt"
                   }
                 ]
               },
@@ -10171,23 +11443,13 @@
                 "children": [
                   {
                     "type": "control",
-                    "propertyId": "talkPressedXlr",
-                    "label": "XLR"
-                  },
-                  {
-                    "type": "control",
-                    "propertyId": "talkPressedTrs",
-                    "label": "TRS"
-                  },
-                  {
-                    "type": "control",
-                    "propertyId": "talkPressedAes3",
-                    "label": "AES3"
-                  },
-                  {
-                    "type": "control",
                     "propertyId": "talkPressedDante",
                     "label": "Dante"
+                  },
+                  {
+                    "type": "control",
+                    "propertyId": "talkPressedDanteAlt",
+                    "label": "Dante alt"
                   }
                 ]
               }
@@ -10207,6 +11469,12 @@
             "type": "value",
             "bind": "x.shure-ad4q.antenna",
             "label": "Antennas",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.activeAntennas",
+            "label": "Antennas in use",
             "format": "text"
           },
           {
@@ -10312,10 +11580,45 @@
             "format": "text"
           },
           {
+            "type": "value",
+            "bind": "x.shure-ad4q.unit.firmware",
+            "label": "Firmware",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.unit.temperatureC",
+            "label": "Temperature",
+            "unit": "°C",
+            "format": "integer"
+          },
+          {
             "type": "indicator",
             "bind": "connection.connected",
             "label": "Link",
             "tone": "success"
+          },
+          {
+            "type": "control",
+            "propertyId": "brightness",
+            "label": "Display brightness"
+          },
+          {
+            "type": "group",
+            "label": "Transmission mode",
+            "direction": "column",
+            "children": [
+              {
+                "type": "control",
+                "propertyId": "transmissionMode",
+                "label": "Transmission mode"
+              },
+              {
+                "type": "text",
+                "text": "Changing the transmission mode restarts the frame (about 30 seconds off the air) and unpairs its transmitters, which must be IR-synced again. The channel count stays the licensed count.",
+                "tone": "warning"
+              }
+            ]
           }
         ]
       }
@@ -10353,7 +11656,7 @@
         "maxLength": 8,
         "uppercase": false,
         "allowsSpaces": true,
-        "allowedChars": "^[\\x20-\\x7E]*$"
+        "allowedChars": "^[\\x20-\\x7A\\x7E]*$"
       },
       "layout": {
         "meterStyle": "led",
@@ -10416,10 +11719,18 @@
             "unit": "MHz"
           },
           {
+            "type": "value",
+            "bind": "x.shure-ad4q.secondaryFrequency",
+            "label": "Frequency 2",
+            "format": "frequency",
+            "unit": "MHz",
+            "region": "detail"
+          },
+          {
             "type": "indicator",
-            "bind": "x.shure-ad4q.toneActive",
-            "label": "Tone on",
-            "tone": "info",
+            "bind": "x.shure-ad4q.peakHold",
+            "label": "Overload caught",
+            "tone": "warning",
             "region": "detail"
           },
           {
@@ -10441,6 +11752,13 @@
             "type": "value",
             "bind": "x.shure-ad4q.interferenceAvoidance",
             "label": "Interference avoidance",
+            "format": "text",
+            "region": "detail"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.interferenceSensitivity",
+            "label": "Interference sensitivity",
             "format": "text",
             "region": "detail"
           },
@@ -10555,7 +11873,7 @@
           {
             "type": "control",
             "propertyId": "toneGenerator",
-            "label": "Tone generator \u221230 dB"
+            "label": "Tone generator −30 dB"
           },
           {
             "type": "group",
@@ -10566,6 +11884,11 @@
                 "type": "control",
                 "propertyId": "frequencyDiversity",
                 "label": "Frequency Diversity"
+              },
+              {
+                "type": "control",
+                "propertyId": "secondaryFrequency",
+                "label": "Frequency 2 (MHz)"
               },
               {
                 "type": "text",
@@ -10580,7 +11903,17 @@
           },
           {
             "type": "control",
+            "propertyId": "peakHold",
+            "label": "Overload caught (off clears)"
+          },
+          {
+            "type": "control",
             "propertyId": "interferenceAvoidance"
+          },
+          {
+            "type": "control",
+            "propertyId": "interferenceSensitivity",
+            "label": "Interference sensitivity"
           },
           {
             "type": "control",
@@ -10598,23 +11931,13 @@
                 "children": [
                   {
                     "type": "control",
-                    "propertyId": "talkNormalXlr",
-                    "label": "XLR"
-                  },
-                  {
-                    "type": "control",
-                    "propertyId": "talkNormalTrs",
-                    "label": "TRS"
-                  },
-                  {
-                    "type": "control",
-                    "propertyId": "talkNormalAes3",
-                    "label": "AES3"
-                  },
-                  {
-                    "type": "control",
                     "propertyId": "talkNormalDante",
                     "label": "Dante"
+                  },
+                  {
+                    "type": "control",
+                    "propertyId": "talkNormalDanteAlt",
+                    "label": "Dante alt"
                   }
                 ]
               },
@@ -10625,23 +11948,13 @@
                 "children": [
                   {
                     "type": "control",
-                    "propertyId": "talkPressedXlr",
-                    "label": "XLR"
-                  },
-                  {
-                    "type": "control",
-                    "propertyId": "talkPressedTrs",
-                    "label": "TRS"
-                  },
-                  {
-                    "type": "control",
-                    "propertyId": "talkPressedAes3",
-                    "label": "AES3"
-                  },
-                  {
-                    "type": "control",
                     "propertyId": "talkPressedDante",
                     "label": "Dante"
+                  },
+                  {
+                    "type": "control",
+                    "propertyId": "talkPressedDanteAlt",
+                    "label": "Dante alt"
                   }
                 ]
               }
@@ -10661,6 +11974,12 @@
             "type": "value",
             "bind": "x.shure-ad4q.antenna",
             "label": "Antennas",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.activeAntennas",
+            "label": "Antennas in use",
             "format": "text"
           },
           {
@@ -10766,10 +12085,45 @@
             "format": "text"
           },
           {
+            "type": "value",
+            "bind": "x.shure-ad4q.unit.firmware",
+            "label": "Firmware",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.unit.temperatureC",
+            "label": "Temperature",
+            "unit": "°C",
+            "format": "integer"
+          },
+          {
             "type": "indicator",
             "bind": "connection.connected",
             "label": "Link",
             "tone": "success"
+          },
+          {
+            "type": "control",
+            "propertyId": "brightness",
+            "label": "Display brightness"
+          },
+          {
+            "type": "group",
+            "label": "Transmission mode",
+            "direction": "column",
+            "children": [
+              {
+                "type": "control",
+                "propertyId": "transmissionMode",
+                "label": "Transmission mode"
+              },
+              {
+                "type": "text",
+                "text": "Changing the transmission mode restarts the frame (about 30 seconds off the air) and unpairs its transmitters, which must be IR-synced again. The channel count stays the licensed count.",
+                "tone": "warning"
+              }
+            ]
           }
         ]
       }
@@ -10807,7 +12161,7 @@
         "maxLength": 8,
         "uppercase": false,
         "allowsSpaces": true,
-        "allowedChars": "^[\\x20-\\x7E]*$"
+        "allowedChars": "^[\\x20-\\x7A\\x7E]*$"
       },
       "layout": {
         "meterStyle": "led",
@@ -10870,10 +12224,18 @@
             "unit": "MHz"
           },
           {
+            "type": "value",
+            "bind": "x.shure-ad4q.secondaryFrequency",
+            "label": "Frequency 2",
+            "format": "frequency",
+            "unit": "MHz",
+            "region": "detail"
+          },
+          {
             "type": "indicator",
-            "bind": "x.shure-ad4q.toneActive",
-            "label": "Tone on",
-            "tone": "info",
+            "bind": "x.shure-ad4q.peakHold",
+            "label": "Overload caught",
+            "tone": "warning",
             "region": "detail"
           },
           {
@@ -10895,6 +12257,13 @@
             "type": "value",
             "bind": "x.shure-ad4q.interferenceAvoidance",
             "label": "Interference avoidance",
+            "format": "text",
+            "region": "detail"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.interferenceSensitivity",
+            "label": "Interference sensitivity",
             "format": "text",
             "region": "detail"
           },
@@ -11009,7 +12378,7 @@
           {
             "type": "control",
             "propertyId": "toneGenerator",
-            "label": "Tone generator \u221230 dB"
+            "label": "Tone generator −30 dB"
           },
           {
             "type": "group",
@@ -11020,6 +12389,11 @@
                 "type": "control",
                 "propertyId": "frequencyDiversity",
                 "label": "Frequency Diversity"
+              },
+              {
+                "type": "control",
+                "propertyId": "secondaryFrequency",
+                "label": "Frequency 2 (MHz)"
               },
               {
                 "type": "text",
@@ -11034,7 +12408,17 @@
           },
           {
             "type": "control",
+            "propertyId": "peakHold",
+            "label": "Overload caught (off clears)"
+          },
+          {
+            "type": "control",
             "propertyId": "interferenceAvoidance"
+          },
+          {
+            "type": "control",
+            "propertyId": "interferenceSensitivity",
+            "label": "Interference sensitivity"
           },
           {
             "type": "control",
@@ -11052,23 +12436,13 @@
                 "children": [
                   {
                     "type": "control",
-                    "propertyId": "talkNormalXlr",
-                    "label": "XLR"
-                  },
-                  {
-                    "type": "control",
-                    "propertyId": "talkNormalTrs",
-                    "label": "TRS"
-                  },
-                  {
-                    "type": "control",
-                    "propertyId": "talkNormalAes3",
-                    "label": "AES3"
-                  },
-                  {
-                    "type": "control",
                     "propertyId": "talkNormalDante",
                     "label": "Dante"
+                  },
+                  {
+                    "type": "control",
+                    "propertyId": "talkNormalDanteAlt",
+                    "label": "Dante alt"
                   }
                 ]
               },
@@ -11079,23 +12453,13 @@
                 "children": [
                   {
                     "type": "control",
-                    "propertyId": "talkPressedXlr",
-                    "label": "XLR"
-                  },
-                  {
-                    "type": "control",
-                    "propertyId": "talkPressedTrs",
-                    "label": "TRS"
-                  },
-                  {
-                    "type": "control",
-                    "propertyId": "talkPressedAes3",
-                    "label": "AES3"
-                  },
-                  {
-                    "type": "control",
                     "propertyId": "talkPressedDante",
                     "label": "Dante"
+                  },
+                  {
+                    "type": "control",
+                    "propertyId": "talkPressedDanteAlt",
+                    "label": "Dante alt"
                   }
                 ]
               }
@@ -11115,6 +12479,12 @@
             "type": "value",
             "bind": "x.shure-ad4q.antenna",
             "label": "Antennas",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.activeAntennas",
+            "label": "Antennas in use",
             "format": "text"
           },
           {
@@ -11220,10 +12590,45 @@
             "format": "text"
           },
           {
+            "type": "value",
+            "bind": "x.shure-ad4q.unit.firmware",
+            "label": "Firmware",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.unit.temperatureC",
+            "label": "Temperature",
+            "unit": "°C",
+            "format": "integer"
+          },
+          {
             "type": "indicator",
             "bind": "connection.connected",
             "label": "Link",
             "tone": "success"
+          },
+          {
+            "type": "control",
+            "propertyId": "brightness",
+            "label": "Display brightness"
+          },
+          {
+            "type": "group",
+            "label": "Transmission mode",
+            "direction": "column",
+            "children": [
+              {
+                "type": "control",
+                "propertyId": "transmissionMode",
+                "label": "Transmission mode"
+              },
+              {
+                "type": "text",
+                "text": "Changing the transmission mode restarts the frame (about 30 seconds off the air) and unpairs its transmitters, which must be IR-synced again. The channel count stays the licensed count.",
+                "tone": "warning"
+              }
+            ]
           }
         ]
       }
@@ -11261,7 +12666,7 @@
         "maxLength": 8,
         "uppercase": false,
         "allowsSpaces": true,
-        "allowedChars": "^[\\x20-\\x7E]*$"
+        "allowedChars": "^[\\x20-\\x7A\\x7E]*$"
       },
       "layout": {
         "meterStyle": "led",
@@ -11324,10 +12729,18 @@
             "unit": "MHz"
           },
           {
+            "type": "value",
+            "bind": "x.shure-ad4q.secondaryFrequency",
+            "label": "Frequency 2",
+            "format": "frequency",
+            "unit": "MHz",
+            "region": "detail"
+          },
+          {
             "type": "indicator",
-            "bind": "x.shure-ad4q.toneActive",
-            "label": "Tone on",
-            "tone": "info",
+            "bind": "x.shure-ad4q.peakHold",
+            "label": "Overload caught",
+            "tone": "warning",
             "region": "detail"
           },
           {
@@ -11349,6 +12762,13 @@
             "type": "value",
             "bind": "x.shure-ad4q.interferenceAvoidance",
             "label": "Interference avoidance",
+            "format": "text",
+            "region": "detail"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.interferenceSensitivity",
+            "label": "Interference sensitivity",
             "format": "text",
             "region": "detail"
           },
@@ -11463,7 +12883,7 @@
           {
             "type": "control",
             "propertyId": "toneGenerator",
-            "label": "Tone generator \u221230 dB"
+            "label": "Tone generator −30 dB"
           },
           {
             "type": "group",
@@ -11474,6 +12894,11 @@
                 "type": "control",
                 "propertyId": "frequencyDiversity",
                 "label": "Frequency Diversity"
+              },
+              {
+                "type": "control",
+                "propertyId": "secondaryFrequency",
+                "label": "Frequency 2 (MHz)"
               },
               {
                 "type": "text",
@@ -11488,7 +12913,17 @@
           },
           {
             "type": "control",
+            "propertyId": "peakHold",
+            "label": "Overload caught (off clears)"
+          },
+          {
+            "type": "control",
             "propertyId": "interferenceAvoidance"
+          },
+          {
+            "type": "control",
+            "propertyId": "interferenceSensitivity",
+            "label": "Interference sensitivity"
           },
           {
             "type": "control",
@@ -11506,23 +12941,13 @@
                 "children": [
                   {
                     "type": "control",
-                    "propertyId": "talkNormalXlr",
-                    "label": "XLR"
-                  },
-                  {
-                    "type": "control",
-                    "propertyId": "talkNormalTrs",
-                    "label": "TRS"
-                  },
-                  {
-                    "type": "control",
-                    "propertyId": "talkNormalAes3",
-                    "label": "AES3"
-                  },
-                  {
-                    "type": "control",
                     "propertyId": "talkNormalDante",
                     "label": "Dante"
+                  },
+                  {
+                    "type": "control",
+                    "propertyId": "talkNormalDanteAlt",
+                    "label": "Dante alt"
                   }
                 ]
               },
@@ -11533,23 +12958,13 @@
                 "children": [
                   {
                     "type": "control",
-                    "propertyId": "talkPressedXlr",
-                    "label": "XLR"
-                  },
-                  {
-                    "type": "control",
-                    "propertyId": "talkPressedTrs",
-                    "label": "TRS"
-                  },
-                  {
-                    "type": "control",
-                    "propertyId": "talkPressedAes3",
-                    "label": "AES3"
-                  },
-                  {
-                    "type": "control",
                     "propertyId": "talkPressedDante",
                     "label": "Dante"
+                  },
+                  {
+                    "type": "control",
+                    "propertyId": "talkPressedDanteAlt",
+                    "label": "Dante alt"
                   }
                 ]
               }
@@ -11569,6 +12984,12 @@
             "type": "value",
             "bind": "x.shure-ad4q.antenna",
             "label": "Antennas",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.activeAntennas",
+            "label": "Antennas in use",
             "format": "text"
           },
           {
@@ -11674,10 +13095,45 @@
             "format": "text"
           },
           {
+            "type": "value",
+            "bind": "x.shure-ad4q.unit.firmware",
+            "label": "Firmware",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.unit.temperatureC",
+            "label": "Temperature",
+            "unit": "°C",
+            "format": "integer"
+          },
+          {
             "type": "indicator",
             "bind": "connection.connected",
             "label": "Link",
             "tone": "success"
+          },
+          {
+            "type": "control",
+            "propertyId": "brightness",
+            "label": "Display brightness"
+          },
+          {
+            "type": "group",
+            "label": "Transmission mode",
+            "direction": "column",
+            "children": [
+              {
+                "type": "control",
+                "propertyId": "transmissionMode",
+                "label": "Transmission mode"
+              },
+              {
+                "type": "text",
+                "text": "Changing the transmission mode restarts the frame (about 30 seconds off the air) and unpairs its transmitters, which must be IR-synced again. The channel count stays the licensed count.",
+                "tone": "warning"
+              }
+            ]
           }
         ]
       }
@@ -11690,11 +13146,11 @@
       "label": "AD4Q units on this computer's network are found automatically. For units on another subnet, list their addresses below or add them by IP address."
     },
     {
-     "id": "networkInterface",
-     "type": "textinput",
-     "label": "Network adapter",
-     "default": "",
-     "help": "The adapter the Shure units are on, by name (en0) or by its IPv4 address. Discovery multicasts on this adapter only, and a unit on another subnet is reached through it. Blank: every adapter of this computer."
+      "id": "networkInterface",
+      "type": "textinput",
+      "label": "Network adapter",
+      "default": "",
+      "help": "The adapter the Shure units are on, by name (en0) or by its IPv4 address. Discovery multicasts on this adapter only, and a unit on another subnet is reached through it. Blank: every adapter of this computer."
     },
     {
       "id": "addresses",
@@ -11749,7 +13205,7 @@
       "op": "merge"
     },
     {
-      "key": "x.shure-ad4q.toneActive",
+      "key": "x.shure-ad4q.peakHold",
       "scope": "channel",
       "op": "merge"
     },
@@ -11835,6 +13291,21 @@
     },
     {
       "key": "x.shure-ad4q.antenna",
+      "scope": "channel",
+      "op": "merge"
+    },
+    {
+      "key": "x.shure-ad4q.secondaryFrequency",
+      "scope": "channel",
+      "op": "merge"
+    },
+    {
+      "key": "x.shure-ad4q.interferenceSensitivity",
+      "scope": "channel",
+      "op": "merge"
+    },
+    {
+      "key": "x.shure-ad4q.activeAntennas",
       "scope": "channel",
       "op": "merge"
     }

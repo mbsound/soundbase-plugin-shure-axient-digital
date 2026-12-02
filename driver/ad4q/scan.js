@@ -62,7 +62,7 @@ const u32 = (n) => {
   return b;
 };
 
-/** The configuration written to the unit before a scan, in the order Wireless Workbench writes it. */
+/** The configuration written to the unit before a scan, in the order the unit expects it. */
 export function configEntries(ch, { startKhz, stopKhz, stepKhz = SCAN_STEP_KHZ, antenna }) {
   const keys = configKeys(ch);
   return [

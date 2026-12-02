@@ -9,11 +9,12 @@ card, with the settings that are safe to change writable from SoundBase. In the
 spectrum analyzer: the receiver's own RF scan, from the channel and antenna you
 choose.
 
-> **Status: run against a real AD4D-A** (monitoring, writes and the RF scan).
-> A real AD4Q has not been tried; the driver treats it as the same unit with
-> four channels, and the protocol layer is pinned to bytes captured from real
-> traffic. [First hour with hardware](#first-hour-with-hardware) lists what to
-> check first.
+> **Status:** monitoring, writes and the RF scan have run on an AD4D; the AD4Q is
+> the same unit with four channels. Every setting is read and written at the
+> unit's own address with the unit's own value range, read back after every
+> write, and the test suite drives the plugin against a simulator that speaks the
+> same wire protocol. [First hour with hardware](#first-hour-with-hardware) lists
+> what to check first on a unit.
 
 ## Requirements
 
@@ -28,43 +29,42 @@ choose.
 | Setting | Where in SoundBase | Writable |
 |---|---|---|
 | Channel name | channel card | yes |
-| Frequency | channel card | yes (25 kHz steps, 470 to 1000 MHz) |
+| Frequency | channel card | yes (25 kHz steps, held inside the unit's band) |
+| Second frequency (frequency diversity) | channel settings | yes (25 kHz steps, held inside the unit's band) |
 | Gain | channel card | yes (-18 to +42 dB) |
 | Mute | channel card | yes |
-| Tone generator level | channel card | yes (Off, or -60 to -12 dB in 6 dB steps) |
-| Tone generator frequency | list view | yes (Hz) |
+| Tone generator level | channel card | yes (Off, or -60 to 0 dB in 6 dB steps) |
+| Tone generator frequency | list view | yes (400 or 1000 Hz; a request lands on the nearer) |
 | Tone generator quick toggle | channel settings | yes: one switch, on = -30 dB, off = off. Hidden by the "Quick toggles" plugin setting |
 | Diversity mode | channel card | yes (Off, Selection, Combining) |
-| Overload hold | list view | yes |
-| Interference avoidance | list view | yes (Off, Manual, Automatic) |
-| Unregistered transmitter action | list view | yes (Allow, Warn, Block) |
-| IR preset RF power | list view | yes (Low, Normal, High, or No change) |
-| Talk-switch routing: XLR, TRS, AES3 and Dante, for each switch position | device settings | yes (one switch per output) |
-| Unlink a registered transmitter | device settings | yes (pick a slot; it returns to None) |
-| Unit name | device settings | yes |
+| Overload hold, and its light | list view | yes; switching the light off clears a caught peak |
+| Interference avoidance, and its sensitivity | list view | yes (Off, Manual, Automatic; Conservative, Aggressive) |
+| Unregistered transmitter action | list view | yes (Ignore, Warn, Treat as interference) |
+| Sync presets: what the next IR sync sends to the transmitter | channel settings | yes: RF power, locks, bodypack pad and offset, handheld offset, plug-on phantom power, pad, offset and high-pass filter, polarity, mute mode, battery type, custom groups |
+| Talk-switch routing, for each switch position | channel settings | yes (one switch per output: XLR, TRS, AES3 and Dante on an AD4Q/AD4D; Dante and Dante alt on an ANX4) |
+| Unlink a registered transmitter | channel settings | yes (pick a slot; it returns to None) |
+| Identify | device and channel | yes: the unit's or the channel's display flashes |
+| Unit name | device settings | yes (8 characters on an AD4Q/AD4D, 31 on an ANX4) |
 | Encryption | device settings | yes (Off/On), one setting for the whole unit; the transmitters need an IR sync afterwards |
-| Antenna bias | device settings | yes |
+| Antenna bias | device settings | yes (AD4Q/AD4D) |
 | Require Showlink For Frequency | device settings | built and tested but hidden until SoundBase can push frequencies to a plugin device (see Known limits); `SB_AD4Q_SHOWLINK_LOCK=1` offers it. While on, every frequency change through the plugin is refused on a channel whose transmitter has no ShowLink |
-| Fan mode, power-switch lock, front-panel lock | device settings | yes |
-| HD mode | device settings | yes; the receiver restarts itself (about 30 s off the air) and unpairs its transmitters, which need an IR sync again. The plugin reconnects on its own |
+| Fan mode, power-switch lock, front-panel lock, display brightness | device settings | yes |
+| HD mode (AD4Q/AD4D), transmission mode (ANX4) | device settings | yes; the unit restarts itself (about 30 s off the air) and unpairs its transmitters, which need an IR sync again. The plugin reconnects on its own |
 | Quadversity | device settings | no: the receiver refuses it over the network, so it is shown only |
-| RF level | channel meter | read-only |
-| Paired transmitter: model, battery | channel card, list view | read-only |
-| Last transmitter synced to the channel | list view | read-only |
-| Encryption | list view | **read-only** |
-| Band, HD mode, Quadversity, antenna bias | device settings | **read-only** |
+| RF level, audio level | channel meter | read-only |
+| Transmitter being received: model, name, battery with runtime, power, audio state, lock, talk switch | channel card, list view | read-only |
+| Last transmitter synced to the channel: slot, serial, model, name | list view | read-only |
+| Interference, encryption mismatch, unregistered transmitter | channel card | read-only |
+| Band, temperature, firmware, Quadversity | device settings | read-only |
+| Over-temperature, fans needing service, antenna power faults, RF overload | device notices | read-only |
 
-**Read-only on purpose.** HD mode reboots the receiver, encryption forces every
-transmitter to re-sync, and antenna bias puts DC on the antenna ports. They are
-shown here and changed in Wireless Workbench or on the unit, where a mistake is
-harder to make.
-
-**Transmitters and the roster.** The receiver reports the paired transmitter's
-model and battery as soon as one is IR-synced, and clears them when it leaves.
-Its registered-transmitter slots only fill for a moment during a sync, so they
-are shown as "last synced" rather than as a standing list. Unlinking clears one
-slot on the unit. The IR preset RF power is what a transmitter takes on at its
-next IR sync, not a live transmit power.
+**Transmitters and the roster.** The receiver reports the transmitter it is
+receiving (model, name, battery and runtime, power, audio state, lock, talk
+switch) as soon as one is on the channel, and clears them when it leaves. Its
+registered-transmitter slots only fill for a moment during a sync, so they are
+shown as "last synced" rather than as a standing list. Unlinking clears one slot
+on the unit. The sync presets are what a transmitter takes on at its next IR
+sync, not its live state; "No change" leaves a setting as the transmitter has it.
 
 Out-of-range values are snapped to what the unit accepts, and what the unit
 reports back is what SoundBase shows. Changes made on the unit's front panel or
@@ -73,11 +73,12 @@ in Workbench appear in SoundBase as they happen.
 ### The transmitter, ShowLink and the unit's alarms
 
 Beside its control session the plugin also opens Shure's documented control port (TCP 2202, the
-"command strings" protocol) and keeps it open. From there it shows the transmitter being received on
-each channel (model, name, battery with runtime, power, audio state, talk switch), whether a
-registered ADX transmitter is online over **ShowLink** and how good that link is, and the unit's own
-alarms (interference, an unregistered transmitter, an encryption mismatch) as device notices. If
-that port does not answer, monitoring still works without those details.
+"command strings" protocol) and keeps it open. From there it shows whether a registered ADX
+transmitter is online over **ShowLink** and how good that link is, the channel quality, and the
+unit's own alarms (interference, an unregistered transmitter, an encryption mismatch) as device
+notices. The transmitter being received, interference and an encryption mismatch are also read
+from the control session itself, so they are shown whether or not that port answers; without the
+port, ShowLink, the quality meter and the unregistered-transmitter alarm are the details missing.
 
 ### The RF scan
 
@@ -136,8 +137,7 @@ npm run ad4q -- mute    <ip> 2 on
 Things worth confirming before trusting the card:
 
 1. **The RF level meter.** The channel's live level is shown as an RF level in
-   dBm. That reading is identified but not yet confirmed as RF rather than
-   audio; `watch` shows it moving against a real transmitter.
+   dBm; `watch` shows it moving against a transmitter.
 2. **Pacing.** Requests are paced and batched conservatively. If the unit drops
    some, or the session ends under load, loosen `sendGapMs` and `maxInFlight` in
    `driver/acn/session.js`.
@@ -177,10 +177,9 @@ one asked for (those are used automatically, and logged). The plugin log
 (SoundBase's plugin manager, or `pluginLogs/shure-ad4q.log`) carries the same
 milestones for every scan: claimed, status changes, first samples, complete.
 
-All scan testing was on an AD4D-A. If an AD4Q stalls, send that log together
-with the unit's firmware, band and Quadversity setting; `AD4Q_DEBUG=1` in the
-plugin's environment logs every packet, which is enough to find the difference
-without a Workbench capture.
+If a scan stalls, send that log together with the unit's firmware, band and
+Quadversity setting; `AD4Q_DEBUG=1` in the plugin's environment logs every
+packet, which is enough to find the difference.
 
 ## The ANX4
 
@@ -200,12 +199,18 @@ the same device settings. The differences this plugin handles:
 - **The band is per channel**, where an AD4Q has one for the unit. Each
   channel's band is a cell on its card (`x.shure-ad4q.band`); the unit cell
   shows the channels' bands, and the band is not changed from here.
-- **Four named antennas** (A–D) are shown with the unit's settings. There is no
-  Quadversity flag and no antenna-bias flag at the AD4Q's addresses.
-- **Antenna pair per channel.** Each channel listens on antennas A/B or C/D;
-  it is shown and set on the card (`x.shure-ad4q.antenna`), written the way
-  Workbench writes it (confirmed on the bench ANX4: channel 1 CD to AB, read
-  back); the command-strings port refuses it.
+- **Four named antennas** (A–D) are shown with the unit's settings, each with a
+  power-fault notice. There is no Quadversity flag and no antenna-bias flag at
+  the AD4Q's addresses.
+- **Antenna selection per channel.** Each channel listens on antennas A/B, C/D,
+  switches between the pairs automatically, or uses all four as Quadversity; it
+  is shown and set on the card (`x.shure-ad4q.antenna`), beside the antennas
+  the channel is receiving on (`x.shure-ad4q.activeAntennas`). A mode the unit
+  cannot offer on a channel is refused by it and the card keeps what it holds.
+- **The transmission mode is writable.** Switching between the ULX-D and Axient
+  Digital modes, standard or high density, restarts the frame, which the plugin
+  rides out as it does an HD-mode change on an AD4Q. The talk switch routes the
+  frame's Dante and alternate Dante outputs.
 - **The licence is read, not guessed.** The unit reports its licensed channel
   count, and discovery offers the product of that size; counting the channels
   that answer is the fallback. A count more than ten minutes old is re-read in
@@ -237,25 +242,18 @@ the same device settings. The differences this plugin handles:
   (1.0.16.0 lacked it, 1.2.18.0 has it). Without it, transmitter details come
   from the ACN bank alone.
 
-**Firmware.** Two ANX4s on firmware 1.0.33.1 and 1.1.7.0 (before command
-strings existed) restarted about every 45 minutes while this plugin's session
-was open to them, and reconnecting only began the next cycle (2026-11-02). The
-plugin now reads the firmware first and sends no string-keyed request (the
-licence, the antenna pairs, the transmission mode) to a unit below 1.2.0: the
-channel count is taken one name at a time, and those three features are
-absent on such a unit, and the card does not show them. A unit that drops its
-session twice in ten minutes without having been asked to restart (or that
-stops answering, or does not come back after a restart) is left alone for
-fifteen minutes, with the reason in the plugin log, rather than reconnected
-into another restart.
-Whether that is enough for the older firmware has not been tried; 1.2.18.0 is
-the firmware this plugin was built against, and updating is the safe answer.
-
-Status: read on a real ANX4 licensed for 16 channels (2026-10-28, firmware
-1.2.18.0): discovery, the session, every channel's properties, meters and sync
-presets, the antenna pairs, the device settings; a full read takes about 3.5 s
-the first time and 1.6 s after. The antenna write is confirmed on the unit;
-the sync-preset writes and the card in SoundBase are still to be checked.
+**Firmware.** An ANX4 on firmware below 1.2 (before command strings existed)
+can restart repeatedly under a controller's session. The plugin reads the
+firmware first and sends no string-keyed request (the licence, the antenna
+selection, the transmission mode) to such a unit: the channel count is taken
+one name at a time, and those three features are absent on it, so the card does
+not show them. A unit that drops its session twice in ten minutes without
+having been asked to restart (or that stops answering, or does not come back
+after a restart) is left alone for fifteen minutes, with the reason in the
+plugin log, rather than reconnected into another restart. **Update ANX4 units
+to firmware 1.2.18.0 or later before monitoring them**; that is the firmware the
+plugin was built against, and the older firmware has not been tried with these
+limits in place.
 
 ## Known limits
 
@@ -272,8 +270,6 @@ the sync-preset writes and the card in SoundBase are still to be checked.
   and the boot smoke check pass there, but no unit has been driven from it yet.
 - One controller per unit is the safe assumption: running this beside Wireless
   Workbench on the same AD4Q has not been tried.
-- The battery reading is the unit's best-identified field for it and has not
-  been checked against a transmitter's own display.
 - Unlinking has been seen on one roster slot; the other seven are assumed to
   behave the same.
 

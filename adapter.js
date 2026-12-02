@@ -11,8 +11,9 @@
 //                            a composite with each antenna's curve beside it.
 //
 // Everything about the wire lives in driver/; this file maps the unit onto the
-// contract. Settings that are disruptive to change (HD mode, encryption, the
-// IR preset, antenna bias) are reported and deliberately not writable here.
+// contract. Every setting the unit takes over the network is writable; the ones
+// that restart it (HD mode, the ANX4's transmission mode) say so, and the restart
+// is ridden out.
 
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
@@ -20,7 +21,6 @@ import { HttpError } from '@soundbase/plugin-shell';
 import { Ad4qDevice, ScanAborted, WriteRefused } from './driver/ad4q/device.js';
 import {
   CHANNEL_NAME_MAX,
-  DEVICE_NAME_MAX,
   DIVERSITY_MODES,
   FREQ_MAX_KHZ,
   FREQ_MIN_KHZ,
@@ -28,16 +28,22 @@ import {
   GAIN_MAX_DB,
   GAIN_MIN_DB,
   IA_MODES,
+  INTERFERENCE_SENSITIVITIES,
+  BRIGHTNESS_MODES,
   RF_POWER_MODES,
   DEV,
   channelsFor,
   decodeString,
+  deviceNameMax,
+  NAME_DISALLOWED,
   isReceiverAdvert,
   modelOf,
   ROSTER_SLOTS,
   TALK_OUTPUTS,
-  TONE_FREQ_MAX_HZ,
-  TONE_FREQ_MIN_HZ,
+  ANX4_TALK_OUTPUTS,
+  talkOutputsFor,
+  TONE_FREQS_HZ,
+  nearestToneFreq,
   TONE_LEVELS_DB,
   UNREGISTERED_ACTIONS,
   clampKhz,
@@ -137,10 +143,14 @@ const ns = (name) => `x.shure-ad4q.${name}`;
 export const KEYS = Object.freeze({
   toneLevel: ns('toneLevel'),
   toneFreq: ns('toneFreq'),
-  toneActive: ns('toneActive'),
+  // the overload hold's light: a peak was caught since it was last cleared
+  peakHold: ns('peakHold'),
+  // the second frequency of a channel in frequency diversity
+  secondaryFrequency: ns('secondaryFrequency'),
   diversity: ns('frequencyDiversity'),
   overloadHold: ns('overloadHold'),
   interferenceAvoidance: ns('interferenceAvoidance'),
+  interferenceSensitivity: ns('interferenceSensitivity'),
   unregisteredTx: ns('unregisteredTx'),
   rfPower: ns('rfPower'),
   encryption: ns('encryption'),
@@ -156,21 +166,22 @@ export const KEYS = Object.freeze({
   band: ns('band'),
   // ANX4: the sync presets, one object per channel with a label per row
   sync: ns('sync'),
-  // ANX4: the antenna pair each channel listens on
+  // ANX4: the antenna selection each channel is set to, and the antennas it is receiving on
   antenna: ns('antenna'),
+  activeAntennas: ns('activeAntennas'),
 });
 const SYNC_IDS = Object.keys(SYNC_PRESETS);
-/** Properties only an ANX4 has, and the AD4Q/AD4D ones an ANX4 lacks (its HD flag and antenna bias live elsewhere, it has no Quadversity, and its IR RF power is a sync preset). */
-const ANX4_ONLY = new Set(['antenna', 'transmissionMode', ...SYNC_IDS]);
-const ANX4_LACKS = new Set(['highDensityMode', 'quadversity', 'antennaBias', 'transmitterPower']);
+/** Properties only an ANX4 has, and the AD4Q/AD4D ones an ANX4 lacks (its HD mode is one of four transmission modes, it has no Quadversity, and its antenna power lives elsewhere). */
+const ANX4_ONLY = new Set(['antenna', 'transmissionMode']);
+const ANX4_LACKS = new Set(['highDensityMode', 'quadversity', 'antennaBias']);
 
 const SLOT_OPTIONS = ['None', ...Array.from({ length: ROSTER_SLOTS }, (_, i) => `Slot ${i + 1}`)];
-// `xlrNormal` -> `talkNormalXlr`: position first, then output, as the Workbench grid reads
+// `xlrNormal` -> `talkNormalXlr`: switch position first, then the output
 const talkPropertyId = (outputId) => {
-  const [, output, position] = /^([a-z0-9]+)(Normal|Pressed)$/.exec(outputId);
+  const [, output, position] = /^([a-zA-Z0-9]+)(Normal|Pressed)$/.exec(outputId);
   return `talk${position}${output[0].toUpperCase()}${output.slice(1)}`;
 };
-const TALK_BY_PROPERTY = new Map(TALK_OUTPUTS.map((o) => [talkPropertyId(o.id), o.id]));
+const TALK_BY_PROPERTY = new Map([...TALK_OUTPUTS, ...ANX4_TALK_OUTPUTS].map((o) => [talkPropertyId(o.id), o.id]));
 
 // what the unit pushes, by the driver's key, onto the contract's meter fields
 const METER_KEYS = Object.freeze({ rfADbm: 'rf1', rfBDbm: 'rf2', audioDb: 'af' });
@@ -181,8 +192,8 @@ const COMMAND_RETRY_MS = 10_000;
 /** the command-port retry backs off this far while the port keeps refusing (an ANX4 before command strings) */
 const COMMAND_RETRY_MAX_MS = 60_000;
 // A unit that drops the session twice in LOSS_WINDOW_MS without being asked to restart is left
-// alone for STAND_DOWN_MS: two ANX4s on pre-1.2 firmware restarted about every 45 minutes under
-// this plugin's session, and every reconnect only started the next cycle (2026-11-02).
+// alone for STAND_DOWN_MS: an ANX4 on firmware below 1.2 can restart under a controller's session,
+// and a reconnect straight away only starts the next cycle.
 const LOSS_WINDOW_MS = 10 * 60_000;
 const STAND_DOWN_MS = 15 * 60_000;
 /** losses this close together are one event: the unit's two sessions (monitoring and scan) drop at the same moment */
@@ -494,24 +505,35 @@ export const propertyDescriptors = ({ model, anx4 = isAnx4(model), quickToggles 
     channel('toneLevel', { type: 'enum', options: TONE_OPTIONS, unit: 'dB' }, KEYS.toneLevel),
     // the one-step tone switch: on is the tone at -30 dB, off is the tone off
     ...(quickToggles ? [channel('toneGenerator', { type: 'boolean' }, KEYS.toneGen)] : []),
+    // the tone generator offers two frequencies; a request lands on the nearer
     channel(
       'toneFrequency',
-      { type: 'number', min: TONE_FREQ_MIN_HZ, max: TONE_FREQ_MAX_HZ, step: 1, unit: 'Hz' },
+      { type: 'number', min: TONE_FREQS_HZ[0], max: TONE_FREQS_HZ.at(-1), step: TONE_FREQS_HZ[1] - TONE_FREQS_HZ[0], unit: 'Hz' },
       KEYS.toneFreq
     ),
+    // the second frequency of a channel in frequency diversity
+    channel('secondaryFrequency', {
+      type: 'number',
+      min: FREQ_MIN_KHZ / 1000,
+      max: FREQ_MAX_KHZ / 1000,
+      step: FREQ_RASTER_KHZ / 1000,
+      unit: 'MHz',
+    }, KEYS.secondaryFrequency),
     channel('frequencyDiversity', { type: 'enum', options: [...DIVERSITY_MODES] }, KEYS.diversity),
     channel('overloadHold', { type: 'boolean' }, KEYS.overloadHold),
+    // the overload hold's light; switching it off clears a caught peak
+    channel('peakHold', { type: 'boolean' }, KEYS.peakHold),
     channel('interferenceAvoidance', { type: 'enum', options: [...IA_MODES] }, KEYS.interferenceAvoidance),
+    channel('interferenceSensitivity', { type: 'enum', options: [...INTERFERENCE_SENSITIVITIES] }, KEYS.interferenceSensitivity),
     channel('unregisteredTransmitter', { type: 'enum', options: [...UNREGISTERED_ACTIONS] }, KEYS.unregisteredTx),
-    // the IR preset's RF power: what a transmitter takes on at its next IR sync
-    // the AD4Q/AD4D IR-preset RF power; the ANX4 keeps it among its sync presets instead
-    ...(anx4 ? [] : [channel('transmitterPower', { type: 'enum', options: [...RF_POWER_MODES] }, KEYS.rfPower)]),
-    // ANX4: which antenna pair the channel listens on
+    // the IR preset's RF power on its own row: the same setting as the syncRfPower preset below
+    channel('transmitterPower', { type: 'enum', options: [...RF_POWER_MODES] }, KEYS.rfPower),
+    // ANX4: which antennas the channel listens on
     ...(anx4 && stringKeys ? [channel('antenna', { type: 'enum', options: [...ANTENNA_SELECTIONS] }, KEYS.antenna)] : []),
-    // ANX4 sync presets: what the next IR sync sends to the transmitter
-    ...(anx4 ? SYNC_IDS.map((id) => ({ id, scope: 'channel', access: 'readWrite', stateBinding: { key: KEYS.sync, path: [id] }, value: { type: 'enum', options: syncOptions(id) } })) : []),
+    // the sync presets: what the next IR sync sends to the transmitter
+    ...SYNC_IDS.map((id) => ({ id, scope: 'channel', access: 'readWrite', stateBinding: { key: KEYS.sync, path: [id] }, value: { type: 'enum', options: syncOptions(id) } })),
     // each routing of the talk switch is its own switch; true means that output is on
-    ...TALK_OUTPUTS.map((o) => ({
+    ...talkOutputsFor(anx4).map((o) => ({
       id: talkPropertyId(o.id),
       scope: 'channel',
       access: 'readWrite',
@@ -520,17 +542,20 @@ export const propertyDescriptors = ({ model, anx4 = isAnx4(model), quickToggles 
     })),
     // clearing a registered-transmitter slot is an action; the control rests on "None"
     channel('unlinkTransmitter', { type: 'enum', options: SLOT_OPTIONS }, KEYS.unlink),
-    { id: 'deviceName', scope: 'device', access: 'readWrite', stateBinding: { key: 'deviceName' }, value: { type: 'string', maxLength: DEVICE_NAME_MAX } },
-    // the unit's "fan always on" flag, in Wireless Workbench's words
+    { id: 'deviceName', scope: 'device', access: 'readWrite', stateBinding: { key: 'deviceName' }, value: { type: 'string', maxLength: deviceNameMax(anx4) } },
+    // the unit's fan setting
     unitProp('fanMode', { type: 'enum', options: [...FAN_MODES] }),
     unitProp('powerLock', { type: 'boolean' }),
     unitProp('panelLock', { type: 'boolean' }),
+    unitProp('brightness', { type: 'enum', options: [...BRIGHTNESS_MODES] }),
     // the band is a choice when this unit's range is known; it applies live and the channels retune.
     // An ANX4's band is per channel (shown on the channel) and not changed here
     bands ? unitProp('band', { type: 'enum', options: [...bands] }) : unitProp('band', { type: 'string' }, 'readOnly'),
-    // writable by decision: the unit restarts itself after the change, which the adapter rides out
-    // the AD4Q/AD4D's HD flag; an ANX4 has four transmission modes instead, shown read-only (a change restarts it)
-    ...(anx4 ? (stringKeys ? [unitProp('transmissionMode', { type: 'enum', options: [...TRANSMISSION_MODES] }, 'readOnly')] : []) : [{ ...unitProp('highDensityMode', { type: 'boolean' }), effects: ['deviceRestart'] }]),
+    // writable by decision: the unit restarts itself after the change, which the adapter rides out.
+    // The AD4Q/AD4D have an HD flag; an ANX4 has four transmission modes instead
+    ...(anx4
+      ? (stringKeys ? [{ ...unitProp('transmissionMode', { type: 'enum', options: [...TRANSMISSION_MODES] }), effects: ['deviceRestart'] }] : [])
+      : [{ ...unitProp('highDensityMode', { type: 'boolean' }), effects: ['deviceRestart'] }]),
     // the AD4D has no Quadversity; on an AD4Q it is shown, and only the front panel can change it.
     // The ANX4 has neither Quadversity nor the antenna-bias flag at the AD4Q's address
     ...(isAd4d(model) || anx4 ? [] : [unitProp('quadversity', { type: 'string' }, 'readOnly')]),
@@ -562,6 +587,7 @@ export const asciiName = (text, max) =>
     .replace(/[\u2010-\u2015\u2212]/g, '-')
     .replace(/\u2026/g, '...')
     .replace(/[^\x20-\x7e]/g, '')
+    .replace(NAME_DISALLOWED, '')
     .slice(0, max);
 
 const oneOf = (value, options) =>
@@ -870,24 +896,80 @@ class Ad4qMonitoringAdapter {
       const ch = (this.state.channels[c] ??= {});
       const values = this.commandValues[c] ?? {};
       const slots = this.commandSlots[c] ?? {};
-      ch.tx = decodeTransmitter(values);
+      ch.tx = Object.keys(values).length ? decodeTransmitter(values) : undefined;
       const link = decodeShowLink(slots.SLOT_STATUS ?? {}, slots.SLOT_SHOWLINK_STATUS ?? {});
       ch.showLink = link.linked;
       ch.showLinkDetail = link;
-      ch.status = {
+      ch.commandStatus = {
         encryption: values.ENCRYPTION_STATUS ?? null,
         interference: values.INTERFERENCE_STATUS ?? null,
         unregisteredTx: values.UNREGISTERED_TX_STATUS ?? null,
       };
     }
-    this.#reportStatusConditions();
     if (this.settings.requireShowlinkForFrequency === true) this.#reportLock();
     if (this.live) this.#emitAll();
   }
 
+  /**
+   * A channel's status flags: the control port's words where it is connected, else the same
+   * answers from the session's own interference and encryption-error properties.
+   */
+  #statusOf(c) {
+    const fromPort = c.commandStatus ?? {};
+    const interference = fromPort.interference ?? (c.interference == null ? null : ['Moderate', 'Critical'].includes(c.interference) ? 'DETECTED' : 'NONE');
+    const encryption = fromPort.encryption ?? (c.encryptionError == null ? null : c.encryptionError ? 'ERROR' : 'OK');
+    const unregisteredTx = fromPort.unregisteredTx ?? null;
+    if (interference == null && encryption == null && unregisteredTx == null) return undefined;
+    return { encryption, interference, unregisteredTx };
+  }
+
+  /**
+   * The transmitter on a channel: the control port's record where it is connected, else the same
+   * picture from the session's own transmitter bank.
+   */
+  #transmitterOf(c) {
+    if (c.tx?.present) {
+      return { present: true, model: c.tx.model ?? c.txModel ?? null, serial: c.txSerial ?? null, deviceId: c.tx.deviceId ?? c.txName ?? null, name: c.tx.deviceId ?? c.txName ?? null, powerMw: c.tx.powerMw ?? c.txPowerMw ?? null, muteMode: c.tx.muteMode, talkSwitch: c.tx.talkSwitch, lock: c.tx.lock, batteryType: c.tx.batteryType, rfPower: c.txRfPower ?? null, gainDb: c.txGainDb ?? null };
+    }
+    if (c.tx === undefined && c.txModel === undefined && c.txSerial === undefined && c.txName === undefined) return undefined;
+    const present = !!(c.txModel || c.txSerial || c.txName);
+    return {
+      present,
+      model: c.txModel ?? null,
+      serial: c.txSerial ?? null,
+      deviceId: c.txName ?? null,
+      name: c.txName ?? null,
+      powerMw: c.txPowerMw ?? null,
+      muteMode: c.txMuteMode == null ? null : c.txMuteMode ? 'ON' : 'OFF',
+      talkSwitch: c.txTalkSwitch ?? null,
+      lock: c.txLock ?? null,
+      batteryType: c.txBatteryType ?? null,
+      rfPower: c.txRfPower ?? null,
+      gainDb: c.txGainDb ?? null,
+    };
+  }
+
+  /** The battery of the transmitter on a channel, from the control port where connected, else the bank. */
+  #batteryOf(c) {
+    if (isNum(c.tx?.batteryPercent)) return { percent: c.tx.batteryPercent, ...(isNum(c.tx.batteryMinutes) ? { lifetimeInMinutes: c.tx.batteryMinutes } : {}) };
+    if (isNum(c.txBattery)) return { percent: c.txBattery, ...(isNum(c.txBatteryMinutes) ? { lifetimeInMinutes: c.txBatteryMinutes } : {}) };
+    return undefined;
+  }
+
+  /** The unit's own faults, as device notices: heat, fans, antenna power, RF overload. */
+  #reportUnitConditions() {
+    const dev = this.state.device;
+    this.#setCondition('over-temperature', dev.overTemperature === true ? { severity: 'warning', message: `The unit reports over-temperature${isNum(dev.temperatureC) ? ` (${dev.temperatureC} °C)` : ''}.` } : null);
+    this.#setCondition('service-fans', dev.serviceFans === true ? { severity: 'warning', message: 'The unit asks for its fans to be serviced.' } : null);
+    const faulted = ['A', 'B', 'C', 'D'].filter((a) => dev[`antennaFault${a}`] === true);
+    this.#setCondition('antenna-power-fault', faulted.length ? { severity: 'warning', message: `Antenna power fault on antenna ${faulted.join(', ')}: check the antenna and its cable.` } : null);
+    const overloaded = ['A', 'B', 'C', 'D'].filter((a) => dev[`rfOverload${a}`] === true);
+    this.#setCondition('rf-overload', overloaded.length ? { severity: 'warning', message: `RF overload at antenna ${overloaded.join(', ')}: the signal reaching the receiver is too strong.` } : null);
+  }
+
   /** The unit's own alarms, as device notices: interference, an unregistered transmitter, an encryption mismatch. */
   #reportStatusConditions() {
-    const list = (pick) => Array.from({ length: this.channels }, (_, i) => i + 1).filter((c) => pick(this.state.channels[c]?.status ?? {}));
+    const list = (pick) => Array.from({ length: this.channels }, (_, i) => i + 1).filter((c) => pick(this.#statusOf(this.state.channels[c] ?? {}) ?? {}));
     const say = (chs) => `channel${chs.length > 1 ? 's' : ''} ${chs.join(', ')}`;
     const interference = list((s) => s.interference === 'DETECTED');
     this.#setCondition('interference', interference.length ? { severity: 'warning', message: `Interference detected on ${say(interference)}.` } : null);
@@ -897,9 +979,18 @@ class Ad4qMonitoringAdapter {
     this.#setCondition('encryption-mismatch', mismatch.length ? { severity: 'warning', message: `Encryption mismatch on ${say(mismatch)}: the transmitter needs an IR sync.` } : null);
   }
 
-  #expectRestart() {
+  #expectRestart(message = 'HD mode changed: the receiver is restarting itself and its transmitters are unpaired. It is back in about half a minute; IR-sync the transmitters again afterwards.') {
     this.restartExpectedUntil = Date.now() + RESTART_WINDOW_MS;
-    this.#setCondition('restarting', { severity: 'info', message: 'HD mode changed: the receiver is restarting itself and its transmitters are unpaired. It is back in about half a minute; IR-sync the transmitters again afterwards.' });
+    this.#setCondition('restarting', { severity: 'info', message });
+  }
+
+  /** A frequency as the unit will hold it: on its raster, inside the channel's tunable range when that is known. */
+  #tunable(channelIndex, mhz) {
+    const ch = this.state.channels[channelIndex] ?? {};
+    const dev = this.state.device;
+    const lo = (this.anx4 ? ch.bandLowKhz : dev.scanStartKhz) ?? FREQ_MIN_KHZ;
+    const hi = (this.anx4 ? ch.bandHighKhz : dev.scanStopKhz) ?? FREQ_MAX_KHZ;
+    return khzToMhz(quantizeKhz(clampKhz(mhzToKhz(mhz), lo, hi)));
   }
 
   /** The session dropped: the restart that follows an HD mode change, which is ridden out, or a fault. */
@@ -1008,7 +1099,7 @@ class Ad4qMonitoringAdapter {
     return this.refreshing;
   }
 
-  /** A property the unit pushed: someone changed it on the panel or in Workbench. */
+  /** A property the unit pushed: someone changed it on the panel or from another controller. */
   #onChange({ channel, key, value }) {
     if (this.closed || !this.live) return;
     if (channel != null && METER_KEYS[key]) {
@@ -1019,7 +1110,7 @@ class Ad4qMonitoringAdapter {
       this.onState?.('meters', { timestamp: Date.now(), channels: { [channel]: { ...reading } } });
       return;
     }
-    if (key === 'rosterId' || key === 'rosterGuid') {
+    if (key === 'rosterId' || key === 'rosterGuid' || key === 'rosterName') {
       this.#onRoster(channel, key, value);
       return;
     }
@@ -1033,6 +1124,7 @@ class Ad4qMonitoringAdapter {
     if (!value) return;
     const slot = ((this.roster[channel] ??= {})[value.slot] ??= {});
     if (key === 'rosterId') slot.serial = value.serial;
+    else if (key === 'rosterName') slot.name = value.name;
     else {
       slot.guid = value.guid;
       slot.model = value.model;
@@ -1041,6 +1133,7 @@ class Ad4qMonitoringAdapter {
       slot: value.slot,
       serial: slot.serial ?? null,
       model: slot.model ?? null,
+      name: slot.name ?? null,
     };
     this.#emitAll();
   }
@@ -1067,37 +1160,38 @@ class Ad4qMonitoringAdapter {
     emit('gain', this.#channelMap((c) => c.gainDb));
     emit(KEYS.toneLevel, this.#channelMap((c) => (c.toneLevelDb == null ? undefined : toneLevelDb(c.toneLevelDb) ?? 'Off')));
     emit(KEYS.toneFreq, this.#channelMap((c) => c.toneFreqHz));
-    emit(KEYS.toneActive, this.#channelMap((c) => c.toneActive));
+    emit(KEYS.peakHold, this.#channelMap((c) => c.peakHold));
     emit(KEYS.toneGen, this.#channelMap((c) => (c.toneLevelDb == null ? undefined : toneLevelDb(c.toneLevelDb) != null)));
+    // a channel out of frequency diversity has no second frequency: published as null, not left out
+    emit(KEYS.secondaryFrequency, this.#channelMap((c) => (c.secondaryFrequencyMhz === undefined ? undefined : c.secondaryFrequencyMhz)));
     emit(KEYS.diversity, this.#channelMap((c) => c.diversity));
     emit(KEYS.overloadHold, this.#channelMap((c) => c.overloadHold));
     emit(KEYS.interferenceAvoidance, this.#channelMap((c) => c.interferenceAvoidance));
+    emit(KEYS.interferenceSensitivity, this.#channelMap((c) => c.interferenceSensitivity));
     emit(KEYS.unregisteredTx, this.#channelMap((c) => c.unregisteredTx));
-    emit(KEYS.rfPower, this.#channelMap((c) => c.rfPower));
+    emit(KEYS.rfPower, this.#channelMap((c) => c.syncRfPower));
     emit(KEYS.encryption, this.#channelMap((c) => c.encryption));
     emit(KEYS.talk, this.#channelMap((c) => c.talk));
-    emit(
-      KEYS.transmitter,
-      this.#channelMap((c) => {
-        if (c.tx?.present) {
-          return { present: true, model: c.tx.model, serial: c.txSerial ?? null, deviceId: c.tx.deviceId, powerMw: c.tx.powerMw, muteMode: c.tx.muteMode, talkSwitch: c.tx.talkSwitch, lock: c.tx.lock, batteryType: c.tx.batteryType };
-        }
-        if (c.txModel === undefined && c.txSerial === undefined && c.tx === undefined) return undefined;
-        return { present: !!(c.txModel || c.txSerial), model: c.txModel ?? null, serial: c.txSerial ?? null, deviceId: null, powerMw: null, muteMode: null, talkSwitch: null, lock: null, batteryType: null };
-      })
-    );
+    emit(KEYS.transmitter, this.#channelMap((c) => this.#transmitterOf(c)));
     emit(KEYS.showLink, this.#channelMap((c) => (c.showLinkDetail ? { linked: c.showLinkDetail.linked, quality: c.showLinkDetail.quality, percent: c.showLinkDetail.quality == null ? 0 : c.showLinkDetail.quality * 20, activeSlots: c.showLinkDetail.activeSlots, registered: c.showLinkDetail.registered } : undefined)));
-    emit(KEYS.status, this.#channelMap((c) => c.status));
+    emit(KEYS.status, this.#channelMap((c) => this.#statusOf(c)));
+    emit(KEYS.sync, this.#channelMap((c) => Object.fromEntries(SYNC_IDS.map((id) => [id, c[id] ?? null]))));
     if (this.anx4) {
       // channel maps merge on the host, so a value that is gone is published as null, not left out
       emit(KEYS.band, this.#channelMap((c) => c.band ?? null));
       emit(KEYS.antenna, this.#channelMap((c) => c.antenna ?? null));
-      emit(KEYS.sync, this.#channelMap((c) => Object.fromEntries(SYNC_IDS.map((id) => [id, c[id] ?? null]))));
+      emit(KEYS.activeAntennas, this.#channelMap((c) => c.activeAntennas ?? null));
     }
     // the host's receiver tile reads these standard keys: the transmitter's power (255 = none, which
     // also hides the battery), the unit's mode/band/encryption, and interference on the RF meters
-    emit('transmitterInfo', this.#channelMap((c) => (c.tx === undefined ? undefined : { powerLevel: isNum(c.tx.powerMw) ? c.tx.powerMw : 255 })));
-    emit('channelStatus', this.#channelMap((c) => (c.status ? { rfIntDet: c.status.interference === 'DETECTED' ? 'CRITICAL' : 'NONE' } : undefined)));
+    emit('transmitterInfo', this.#channelMap((c) => {
+      const tx = this.#transmitterOf(c);
+      return tx === undefined ? undefined : { powerLevel: isNum(tx.powerMw) ? tx.powerMw : 255 };
+    }));
+    emit('channelStatus', this.#channelMap((c) => {
+      const status = this.#statusOf(c);
+      return status ? { rfIntDet: status.interference === 'DETECTED' ? 'CRITICAL' : 'NONE' } : undefined;
+    }));
     // an ANX4 has no unit-wide band: show the channels' when they agree, else list them
     const channelBands = [...new Set(Object.values(this.state.channels).map((c) => c.band).filter(Boolean))];
     const unitBand = dev.band ?? (channelBands.length ? channelBands.join(', ') : undefined);
@@ -1110,16 +1204,18 @@ class Ad4qMonitoringAdapter {
     }
     emit(KEYS.lastSync, this.#channelMap((c) => c.lastSync));
     emit(KEYS.unlink, { channels: Object.fromEntries(Array.from({ length: this.channels }, (_, i) => [i + 1, 'None'])) });
-    // the transmitter's battery: percent and runtime from the control port, else the percent the ACN bank gives
-    const battery = this.#channelMap((c) => {
-      if (isNum(c.tx?.batteryPercent)) return { percent: c.tx.batteryPercent, ...(isNum(c.tx.batteryMinutes) ? { lifetimeInMinutes: c.tx.batteryMinutes } : {}) };
-      return isNum(c.txBattery) ? { percent: c.txBattery } : undefined;
-    });
+    // the transmitter's battery: percent and runtime from the control port, else from the session's bank
+    const battery = this.#channelMap((c) => this.#batteryOf(c));
     if (battery) emit('battery', { timestamp: Date.now(), channels: battery.channels });
+    this.#reportStatusConditions();
+    this.#reportUnitConditions();
     emit(KEYS.unit, {
       fanMode: fanModeOf(dev.fanAlwaysOn),
       model: dev.model,
       serial: dev.serial,
+      firmware: dev.firmware,
+      temperatureC: dev.temperatureC,
+      brightness: dev.brightness,
       band: unitBand,
       hdMode: dev.hdMode,
       transmissionMode: dev.transmissionMode,
@@ -1176,8 +1272,8 @@ class Ad4qMonitoringAdapter {
     if (!unit?.connected) throw new HttpError(503, 'device_unavailable', `no live session with the AD4Q at ${this.host}`);
 
     const channelScoped = new Set([
-      'mute', 'gain', 'frequency', 'channelName', 'toneLevel', 'toneFrequency',
-      'frequencyDiversity', 'overloadHold', 'interferenceAvoidance', 'unregisteredTransmitter', 'toneGenerator',
+      'mute', 'gain', 'frequency', 'secondaryFrequency', 'channelName', 'toneLevel', 'toneFrequency',
+      'frequencyDiversity', 'overloadHold', 'peakHold', 'interferenceAvoidance', 'interferenceSensitivity', 'unregisteredTransmitter', 'toneGenerator',
       'transmitterPower', 'unlinkTransmitter', 'antenna', ...SYNC_IDS, ...TALK_BY_PROPERTY.keys(),
     ]);
     if (channelScoped.has(propertyId) && (!Number.isInteger(channelIndex) || channelIndex < 1 || channelIndex > this.channels)) {
@@ -1200,9 +1296,15 @@ class Ad4qMonitoringAdapter {
         target = ['channel', 'gainDb', clamp(Math.round(value), GAIN_MIN_DB, GAIN_MAX_DB)];
         break;
       case 'identify': {
-        // the unit's own flash, on the control port; a channel index flashes that channel's display
-        if (!this.commands?.connected) throw new HttpError(503, 'device_unavailable', 'the receiver\'s control port is not connected, so it cannot be identified');
-        await this.commands.identify(Number.isInteger(channelIndex) && channelIndex >= 1 && channelIndex <= this.channels ? channelIndex : null);
+        // the unit's own flash; a channel index flashes that channel's display. The control port's command
+        // where it is connected, else the session's own action
+        const which = Number.isInteger(channelIndex) && channelIndex >= 1 && channelIndex <= this.channels ? channelIndex : null;
+        try {
+          if (this.commands?.connected) await this.commands.identify(which);
+          else await unit.identify(which);
+        } catch (err) {
+          throw new HttpError(503, 'device_unavailable', err.message);
+        }
         return null;
       }
       case 'requireShowlinkForFrequency':
@@ -1215,7 +1317,16 @@ class Ad4qMonitoringAdapter {
       case 'frequency':
         this.#assertFrequencyAllowed(channelIndex);
         if (!isNum(value)) throw badValue(propertyId, 'a number in MHz');
-        target = ['channel', 'frequencyMhz', khzToMhz(quantizeKhz(clampKhz(mhzToKhz(value))))];
+        target = ['channel', 'frequencyMhz', this.#tunable(channelIndex, value)];
+        break;
+      case 'secondaryFrequency':
+        this.#assertFrequencyAllowed(channelIndex);
+        if (!isNum(value)) throw badValue(propertyId, 'a number in MHz');
+        target = ['channel', 'secondaryFrequencyMhz', this.#tunable(channelIndex, value)];
+        break;
+      case 'peakHold':
+        if (typeof value !== 'boolean') throw badValue(propertyId, 'true or false');
+        target = ['channel', 'peakHold', value];
         break;
       case 'channelName':
         if (typeof value !== 'string') throw badValue(propertyId, 'text');
@@ -1237,7 +1348,7 @@ class Ad4qMonitoringAdapter {
         break;
       case 'toneFrequency':
         if (!isNum(value)) throw badValue(propertyId, 'a number in Hz');
-        target = ['channel', 'toneFreqHz', clamp(Math.round(value), TONE_FREQ_MIN_HZ, TONE_FREQ_MAX_HZ)];
+        target = ['channel', 'toneFreqHz', nearestToneFreq(value)];
         break;
       case 'frequencyDiversity': {
         const mode = oneOf(value, DIVERSITY_MODES);
@@ -1251,16 +1362,38 @@ class Ad4qMonitoringAdapter {
         target = ['channel', 'interferenceAvoidance', mode];
         break;
       }
+      case 'interferenceSensitivity': {
+        const mode = oneOf(value, INTERFERENCE_SENSITIVITIES);
+        if (!mode) throw badValue(propertyId, `one of ${INTERFERENCE_SENSITIVITIES.join(', ')}`);
+        target = ['channel', 'interferenceSensitivity', mode];
+        break;
+      }
       case 'unregisteredTransmitter': {
-        const action = oneOf(value, UNREGISTERED_ACTIONS);
+        // the unit's own words, and the plugin's earlier ones (Allow, Block) for projects that hold them
+        const action = oneOf(value, UNREGISTERED_ACTIONS) ?? oneOf(value, ['Allow', 'Warning', 'Block']);
         if (!action) throw badValue(propertyId, `one of ${UNREGISTERED_ACTIONS.join(', ')}`);
         target = ['channel', 'unregisteredTx', action];
         break;
       }
-      case 'deviceName':
+      case 'deviceName': {
         if (typeof value !== 'string') throw badValue(propertyId, 'text');
-        target = ['device', 'name', asciiName(value, DEVICE_NAME_MAX)];
+        const name = asciiName(value, deviceNameMax(this.anx4));
+        if (!name) throw badValue(propertyId, 'at least one character');
+        target = ['device', 'name', name];
         break;
+      }
+      case 'brightness': {
+        const mode = oneOf(value, BRIGHTNESS_MODES) ?? oneOf(value, ['Med', 'Hi']);
+        if (!mode) throw badValue(propertyId, `one of ${BRIGHTNESS_MODES.join(', ')}`);
+        target = ['device', 'brightness', mode];
+        break;
+      }
+      case 'transmissionMode': {
+        const mode = oneOf(value, TRANSMISSION_MODES);
+        if (!mode) throw badValue(propertyId, `one of ${TRANSMISSION_MODES.join(', ')}`);
+        target = ['transmissionMode', 'transmissionMode', mode];
+        break;
+      }
       case 'fanMode': {
         const mode = oneOf(value, FAN_MODES);
         if (!mode) throw badValue(propertyId, `one of ${FAN_MODES.join(', ')}`);
@@ -1289,7 +1422,7 @@ class Ad4qMonitoringAdapter {
       case 'transmitterPower': {
         const mode = oneOf(value, RF_POWER_MODES);
         if (!mode) throw badValue(propertyId, `one of ${RF_POWER_MODES.join(', ')}`);
-        target = ['channel', 'rfPower', mode];
+        target = ['channel', 'syncRfPower', mode];
         break;
       }
       case 'unlinkTransmitter': {
@@ -1326,8 +1459,10 @@ class Ad4qMonitoringAdapter {
         break;
       default:
         if (TALK_BY_PROPERTY.has(propertyId)) {
+          const outputId = TALK_BY_PROPERTY.get(propertyId);
+          if (!talkOutputsFor(this.anx4).some((o) => o.id === outputId)) throw new HttpError(400, 'unknown_property', `No property ${propertyId} on ${this.device?.product ?? PRODUCT}`);
           if (typeof value !== 'boolean') throw badValue(propertyId, 'true or false');
-          target = ['talk', TALK_BY_PROPERTY.get(propertyId), value];
+          target = ['talk', outputId, value];
           break;
         }
         throw new HttpError(400, 'unknown_property', `No property ${propertyId} on ${this.device?.product ?? PRODUCT}`);
@@ -1344,6 +1479,11 @@ class Ad4qMonitoringAdapter {
       else if (scope === 'talk') held = await unit.setTalkOutput(channelIndex, key, encoded);
       else if (scope === 'encryption') held = await unit.setChannel(1, 'encryption', key);
       else if (scope === 'antenna') held = await unit.setAntenna(channelIndex, encoded);
+      else if (scope === 'transmissionMode') {
+        // the frame restarts into the new mode; what it answers before going is the read-back, else the request stands
+        held = (await unit.setTransmissionMode(encoded)) ?? encoded;
+        this.#expectRestart('Transmission mode changed: the frame is restarting itself into the new mode and its transmitters are unpaired. It is back in about half a minute; IR-sync the transmitters again afterwards.');
+      }
       else {
         // unlink: the slot is cleared on the unit, and what it reported last is no longer true
         const kept = await unit.unlinkSlot(channelIndex, encoded);
@@ -1354,7 +1494,7 @@ class Ad4qMonitoringAdapter {
         }
         const ch = this.state.channels[channelIndex];
         // channel maps merge, so "nothing" must be published, not left out
-        if (ch?.lastSync?.slot === encoded) ch.lastSync = { slot: null, serial: null, model: null };
+        if (ch?.lastSync?.slot === encoded) ch.lastSync = { slot: null, serial: null, model: null, name: null };
         if (this.roster[channelIndex]) delete this.roster[channelIndex][encoded];
         this.#emitAll();
         return;
@@ -1374,6 +1514,7 @@ class Ad4qMonitoringAdapter {
     }
     if (scope === 'talk') ((this.state.channels[channelIndex] ??= {}).talk ??= {})[key] = held;
     else if (scope === 'channel' || scope === 'antenna') (this.state.channels[channelIndex] ??= {})[key] = held;
+    else if (scope === 'transmissionMode') this.state.device.transmissionMode = held;
     else if (scope === 'encryption') {
       // one setting for the unit: every channel now holds what channel 1 read back
       for (let c = 1; c <= this.channels; c += 1) (this.state.channels[c] ??= {}).encryption = held;
@@ -1459,7 +1600,7 @@ class Ad4qSpectrumAdapter {
   async #open() {
     if (this.hostError) throw this.hostError;
     const anx4 = ANX4_PRODUCT_RE.test(String(this.device?.product ?? ''));
-    // the ANX4 has no per-channel scan trigger (its four antennas are shared) and its scan is not captured yet
+    // the ANX4 has no per-channel scan trigger (its four antennas are shared); its scan is not supported yet
     if (anx4) throw new Error('the ANX4\'s RF scan is not supported by this plugin yet');
     let options = { host: this.host, channels: this.channels, licensed: anx4, log: (l, m) => this.log(l, m) };
     if (this.simulated) {

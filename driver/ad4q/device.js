@@ -25,10 +25,12 @@ import {
   encodeU32,
   encodeU8,
   iaIndex,
+  sensitivityIndex,
+  brightnessIndex,
+  nearestToneFreq,
   decodeTalk,
   mhzToKhz,
   modelOf,
-  rfPowerRaw,
   rosterAddrs,
   rosterIdAddr,
   unregisteredIndex,
@@ -36,11 +38,16 @@ import {
   MAX_CHANNELS,
   isLicensedModel,
   SYNC_PRESETS,
+  syncObj,
   syncRaw,
   syncOptions,
+  propsFor,
   KEY,
   ANTENNA_SELECTIONS,
+  ACTIVE_ANTENNAS,
+  TRANSMISSION_MODES,
   transmissionModeLabel,
+  transmissionModeRaw,
   STRING_KEYS_FROM,
   versionAtLeast,
   decodeString,} from './properties.js';
@@ -64,6 +71,12 @@ const SUBSCRIBE_GAP_MS = 10;
 
 const signedByte = (n) => encodeU8(n & 0xff);
 
+/** An enum label's byte, or a RangeError naming the labels the setting takes. */
+const enumByte = (key, raw, options) => {
+  if (raw === null || raw === undefined) throw new RangeError(`${key}: not one of ${options.join(', ')}`);
+  return encodeU8(raw);
+};
+
 /**
  * How each writable property goes onto the wire: its address and the value
  * encoding. A `channel` property is addressed per channel.
@@ -73,24 +86,40 @@ const WRITES = Object.freeze({
   gainDb: { obj: CH.GAIN_DB, encode: (v) => signedByte(Math.round(v)) },
   muted: { obj: CH.MUTE, encode: (v) => encodeBool(v) },
   overloadHold: { obj: CH.OVERLOAD_HOLD, encode: (v) => encodeBool(v) },
-  toneFreqHz: { obj: CH.TONE_FREQ_HZ, encode: (v) => encodeU16(Math.round(v)) },
+  // the overload hold's light: writing false clears a caught peak
+  peakHold: { obj: CH.PEAK_HOLD, encode: (v) => encodeBool(v) },
+  // the tone generator offers two frequencies; a request lands on the nearer
+  toneFreqHz: { obj: CH.TONE_FREQ_HZ, encode: (v) => encodeU16(nearestToneFreq(Number(v))) },
   toneLevelDb: { obj: CH.TONE_LEVEL_DB, encode: (v) => signedByte(v == null ? TONE_OFF_DB : Math.round(v)) },
   frequencyMhz: { obj: CH.FREQ_KHZ, encode: (v) => encodeU32(mhzToKhz(v)) },
+  secondaryFrequencyMhz: { obj: CH.SECONDARY_FREQ_KHZ, encode: (v) => encodeU32(mhzToKhz(v)) },
   diversity: { obj: CH.DIVERSITY, encode: (v) => encodeU8(diversityRaw(v)) },
   interferenceAvoidance: { obj: CH.INTERFERENCE_AVOIDANCE, encode: (v) => encodeU8(iaIndex(v)) },
+  interferenceSensitivity: { obj: CH.INTERFERENCE_SENSITIVITY, encode: (v) => enumByte('interferenceSensitivity', sensitivityIndex(v), ['Conservative', 'Aggressive']) },
   unregisteredTx: { obj: CH.UNREGISTERED_TX, encode: (v) => encodeU8(unregisteredIndex(v)) },
-  rfPower: { obj: CH.RF_POWER, encode: (v) => encodeU8(rfPowerRaw(v)) },
-  // ANX4 sync presets: a label from the preset's list, or "No change"
-  ...Object.fromEntries(Object.entries(SYNC_PRESETS).map(([key, p]) => [key, { obj: p.obj, encode: (v) => { const raw = syncRaw(key, v); if (raw === null) throw new RangeError(`${key}: not one of ${syncOptions(key).join(', ')}`); return encodeU8(raw); } }])),
   // 0x03 is on, 0x00 off; the transmitters need an IR sync afterwards for the new key
   encryption: { obj: CH.ENCRYPTION, encode: (v) => encodeU8(v ? 0x03 : 0x00) },
 });
+
+/** The write for a channel setting on a model: the fixed table, or a sync preset at the model's base. */
+function channelWrite(key, anx4) {
+  if (WRITES[key]) return WRITES[key];
+  if (SYNC_PRESETS[key]) {
+    return {
+      obj: syncObj(key, anx4),
+      // a label from the preset's list, or "No change" where the preset has one
+      encode: (v) => enumByte(key, syncRaw(key, v), syncOptions(key)),
+    };
+  }
+  return null;
+}
 
 const DEVICE_WRITES = Object.freeze({
   name: { addr: DEV.NAME, encode: (v) => encodeString(v) },
   fanAlwaysOn: { addr: DEV.FAN_ALWAYS_ON, encode: (v) => encodeBool(v) },
   powerLock: { addr: DEV.POWER_LOCK, encode: (v) => encodeBool(v) },
   panelLock: { addr: DEV.PANEL_LOCK, encode: (v) => encodeBool(v) },
+  brightness: { addr: DEV.BRIGHTNESS, encode: (v) => enumByte('brightness', brightnessIndex(v), ['Auto', 'Low', 'Medium', 'High']) },
   // accepted and read back at once; the unit then restarts itself about 18 s later
   hdMode: { addr: DEV.HD_MODE, encode: (v) => encodeBool(v) },
   // a plain string; applies live, and the channels retune to the new band
@@ -109,7 +138,7 @@ export class ReadRefused extends Error {
 
 export class WriteRefused extends Error {
   constructor(addr, reason) {
-    super(`the unit refused the write to 0x${addr.toString(16)} (reason ${reason})`);
+    super(`the unit refused the write to ${typeof addr === 'number' ? `0x${addr.toString(16)}` : addr} (reason ${reason})`);
     this.addr = addr;
     this.reason = reason;
   }
@@ -310,20 +339,30 @@ export class Ad4qDevice extends EventEmitter {
   }
 
   /**
-   * Write one string-keyed value the way Workbench does (a committed SET), then poll it until
+   * Write one string-keyed value (a committed SET), then poll it until
    * the unit holds it or `timeoutMs` passes. Returns the value it holds, or null with no answer.
    */
   async setKey(key, value, { timeoutMs = 2000 } = {}) {
     if (this.licensed && !this.stringKeys) throw new Error(`this unit's firmware (${this.firmware ?? 'unknown'}) does not take this setting over the network; ${STRING_KEYS_FROM} or later does`);
-    await this.session.send(strBatch(DMP.SET, [{ key, value }]), { commit: true });
-    const until = Date.now() + timeoutMs;
-    let held = null;
-    while (Date.now() < until && !this.closed) {
-      held = (await this.getKeys([key], { timeoutMs: 500 })).get(key) ?? null;
-      if (held && held.equals(value)) break;
-      await new Promise((resolve) => setTimeout(resolve, 150));
+    // a refusal comes back as a string-keyed SET_FAIL; it ends the wait, as a refused address does
+    let refused = null;
+    const onString = ({ vector, key: k, value: v }) => { if (k === key && vector === DMP.SET_FAIL) refused = v[0] ?? 'unknown'; };
+    this.on('string', onString);
+    try {
+      await this.session.send(strBatch(DMP.SET, [{ key, value }]), { commit: true });
+      const until = Date.now() + timeoutMs;
+      let held = null;
+      while (Date.now() < until && !this.closed) {
+        if (refused !== null) throw new WriteRefused(key, refused);
+        held = (await this.getKeys([key], { timeoutMs: 500 })).get(key) ?? null;
+        if (held && held.equals(value)) break;
+        await new Promise((resolve) => setTimeout(resolve, 150));
+      }
+      if (refused !== null) throw new WriteRefused(key, refused);
+      return held;
+    } finally {
+      this.off('string', onString);
     }
-    return held;
   }
 
   /** ANX4: each channel's antenna pair, `{ 1: 'AB', 2: 'CD', … }`, for the channels that answered. */
@@ -409,7 +448,7 @@ export class Ad4qDevice extends EventEmitter {
     }
     if (vector === DMP.GET_REPLY || vector === DMP.EVENT) {
       this.values.set(addr, value);
-      const decoded = decodeProp(addr, value);
+      const decoded = decodeProp(addr, value, { anx4: this.licensed });
       if (decoded && (decoded.value != null || decoded.nullable)) this.emit('prop', decoded);
       this.#settle(addr, 'ok', value, vector);
     } else if (vector === DMP.GET_FAIL) {
@@ -565,12 +604,12 @@ export class Ad4qDevice extends EventEmitter {
     }
   }
 
-  /** Everything the plugin models, as `{ device, channels: { 1: {...}, … } }`. */
-  /** The properties this unit has: the ANX4-only ones are not asked of an AD4Q or AD4D. */
+  /** The properties this unit has: what is marked for another model is not asked of it. */
   #props(list) {
-    return this.licensed ? list : list.filter((p) => !p.anx4);
+    return propsFor(list, this.licensed);
   }
 
+  /** Everything the plugin models, as `{ device, channels: { 1: {...}, … } }`. */
   async readAll() {
     const wanted = [
       ...this.#props(DEVICE_PROPS).map((p) => p.addr),
@@ -579,17 +618,23 @@ export class Ad4qDevice extends EventEmitter {
     const got = await this.getMany(wanted);
     const state = { device: {}, channels: {} };
     for (const [addr, value] of got) {
-      const decoded = decodeProp(addr, value);
+      const decoded = decodeProp(addr, value, { anx4: this.licensed });
       if (!decoded || (decoded.value == null && !decoded.nullable)) continue;
       if (decoded.channel == null) state.device[decoded.key] = decoded.value;
       else (state.channels[decoded.channel] ??= {})[decoded.key] = decoded.value;
     }
     if (this.licensed) {
-      // the antenna pairs and the transmission mode in one string-keyed read; "nothing" is an explicit null
-      const got = await this.getKeys([KEY.TRANSMISSION_MODE, ...Array.from({ length: this.channels }, (_, i) => KEY.antennaSelection(i + 1))]);
+      // the antenna selection and the antennas in use per channel, and the transmission mode, in one
+      // string-keyed read; "nothing" is an explicit null
+      const got = await this.getKeys([
+        KEY.TRANSMISSION_MODE,
+        ...Array.from({ length: this.channels }, (_, i) => [KEY.antennaSelection(i + 1), KEY.activeAntennas(i + 1)]).flat(),
+      ]);
       for (let c = 1; c <= this.channels; c += 1) {
         const v = got.get(KEY.antennaSelection(c));
         (state.channels[c] ??= {}).antenna = v && v.length === 1 ? (ANTENNA_SELECTIONS[v[0]] ?? `#${v[0]}`) : null;
+        const active = got.get(KEY.activeAntennas(c));
+        state.channels[c].activeAntennas = active && active.length === 1 ? (ACTIVE_ANTENNAS[active[0]] ?? `#${active[0]}`) : null;
       }
       state.device.transmissionMode = transmissionModeLabel(got.get(KEY.TRANSMISSION_MODE));
     }
@@ -631,7 +676,7 @@ export class Ad4qDevice extends EventEmitter {
 
   /**
    * Scan one antenna of one channel over `plan` (see `planScan`) and return its levels in
-   * dBm, one per 25 kHz from `plan.startKhz`. It does what Wireless Workbench does: watch
+   * dBm, one per 25 kHz from `plan.startKhz`. The unit's own sequence: watch
    * the status, declare the whole range, write the configuration, trigger, collect the
    * chunks, then release and unsubscribe. Takes about 21 ms a point.
    *
@@ -711,7 +756,7 @@ export class Ad4qDevice extends EventEmitter {
       // the read that claims a scan; it is spent by the scan, so it is made before every one
       await this.get(chanAddr(channel, SCAN_OBJ.CLAIM));
       this.log('info', `scan: channel ${channel} claimed; antenna ${antenna} (curve ${curve}), ${plan.points} points ${plan.startKhz}-${plan.stopKhz} kHz`);
-      // Wireless Workbench's order: status subscriptions, configuration, data subscription, trigger.
+      // the order the unit expects: status subscriptions, configuration, data subscription, trigger.
       // The unit sends no "accepted" reply to these that this driver sees, yet streams once they are in.
       await this.session.send(strBatch(DMP.SUBSCRIBE, [keys.progress, keys.sweepId, keys.status].map((key) => ({ key }))));
       await this.session.send(strBatch(DMP.SET, configEntries(ch, { startKhz: plan.startKhz, stopKhz: plan.stopKhz, stepKhz: plan.stepKhz, antenna })));
@@ -771,15 +816,40 @@ export class Ad4qDevice extends EventEmitter {
   }
 
   /**
+   * An action: a committed SET to a write-only object, which has no value to read back. The unit
+   * answers the commit, which is the only confirmation such an object gives.
+   */
+  async pulse(addr, value = encodeU8(1)) {
+    await this.set(addr, value);
+  }
+
+  /** Flash the unit's display, or one channel's. The unit stops the flash on its own. */
+  async identify(channel = null) {
+    if (channel == null) return this.pulse(DEV.FLASH);
+    return this.pulse(chanAddr(channel, this.licensed ? CH.FLASH : CH.START_FLASH));
+  }
+
+  /**
    * Write one channel setting and return what the unit now holds, read back
    * from it. Throws `WriteRefused` if the unit rejects the value.
    */
   async setChannel(channel, key, value) {
-    const write = WRITES[key];
+    const write = channelWrite(key, this.licensed);
     if (!write) throw new RangeError(`${key} is not a writable channel setting`);
     const addr = chanAddr(channel, write.obj);
     await this.set(addr, write.encode(value));
     return this.#readBack(addr);
+  }
+
+  /**
+   * ANX4: switch the frame's transmission mode. The unit restarts into the new mode, so the
+   * read-back is whatever it answers before it goes; the caller rides the restart out.
+   */
+  async setTransmissionMode(label) {
+    const raw = transmissionModeRaw(label);
+    if (raw === null) throw new RangeError(`transmission mode must be one of ${TRANSMISSION_MODES.join(', ')}`);
+    const held = await this.setKey(KEY.SET_TRANSMISSION_MODE, Buffer.from([raw]), { timeoutMs: 1500 });
+    return held && held.length === 1 ? transmissionModeLabel(held) : null;
   }
 
   async setDevice(key, value) {
@@ -797,8 +867,9 @@ export class Ad4qDevice extends EventEmitter {
     const addr = chanAddr(channel, CH.TALK_ROUTING);
     const current = await this.get(addr);
     if (!current || current.length !== 1) throw new Error('the unit gave no talk-switch routing to change');
-    await this.set(addr, Buffer.from([withTalkOutput(current[0], outputId, on)]));
-    return decodeTalk(await this.get(addr))?.[outputId] ?? null;
+    const ctx = { anx4: this.licensed };
+    await this.set(addr, Buffer.from([withTalkOutput(current[0], outputId, on, ctx)]));
+    return decodeTalk(await this.get(addr), ctx)?.[outputId] ?? null;
   }
 
   /**
@@ -814,7 +885,7 @@ export class Ad4qDevice extends EventEmitter {
 
   async #readBack(addr) {
     const value = await this.get(addr);
-    return decodeProp(addr, value)?.value ?? null;
+    return decodeProp(addr, value, { anx4: this.licensed })?.value ?? null;
   }
 
   // --- closing ---------------------------------------------------------------------

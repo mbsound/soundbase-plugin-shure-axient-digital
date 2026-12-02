@@ -67,7 +67,7 @@ test('dmp values parse, including continuation PDUs that inherit the vector', ()
 });
 
 test('the AD4D\'s answer to a committed SET names no address, and parses as one with a null address', () => {
-  // as captured from an AD4D: GET_FAIL, no-address header, code 0001
+  // an AD4D's answer to a committed SET: GET_FAIL, no-address header, code 0001
   const reply = Buffer.from('700609000001', 'hex');
   assert.deepEqual(
     parseDmp(reply).map((p) => [p.vector, p.addr, hex(p.value)]),
@@ -77,7 +77,7 @@ test('the AD4D\'s answer to a committed SET names no address, and parses as one 
   assert.deepEqual(parseDmp(COMMIT_PDU), []);
 });
 
-// Bytes below are from a Wireless Workbench scan of an AD4D (channel 1, antenna A).
+// Bytes below are a scan configuration exchange with an AD4D (channel 1, antenna A).
 const WWB_SCAN_CONFIG = Buffer.from(
   '702d0207002552465f5343414e3a5343414e5f53544152545f465245512f43483d302f5343414e3d3000072c6d' +
     '102a002452465f5343414e3a5343414e5f53544f505f465245512f43483d302f5343414e3d3000094683' +
@@ -88,7 +88,7 @@ const WWB_SCAN_CONFIG = Buffer.from(
   'hex'
 );
 
-test('the scan configuration is written as Wireless Workbench writes it, byte for byte', () => {
+test('the scan configuration is written as the unit expects it, byte for byte', () => {
   const be32 = (n) => Buffer.from([n >>> 24, (n >> 16) & 0xff, (n >> 8) & 0xff, n & 0xff]);
   const built = strBatch(DMP.SET, [
     { key: 'RF_SCAN:SCAN_START_FREQ/CH=0/SCAN=0', value: be32(470125) },

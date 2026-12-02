@@ -1,10 +1,11 @@
-// The AD4Q's DMP properties: addresses, value encodings, and the settings the
-// plugin reads and writes.
+// The receivers' DMP properties: addresses, value encodings, and the settings
+// the plugin reads and writes.
 //
-// A channel property lives at 0x02 <CH> <OBJ>: CH is 0 to 3 for the four
-// receiver channels. A device property lives at 0x01 <...>. Integers are
-// big-endian, signed where the codec says so; a string is a two-byte
-// big-endian length that counts itself, then ASCII.
+// A channel property lives at 0x02 <CH> <OBJ>: CH is the zero-based channel.
+// A device property lives at 0x01 <...>. Integers are big-endian, signed where
+// the codec says so; a string is a two-byte big-endian length that counts
+// itself, then ASCII. An enum's bytes are the unit's own; the labels here are
+// what the card shows for them.
 
 import { SCAN_LIMITS } from './scan.js';
 
@@ -14,9 +15,9 @@ export const MAX_CHANNELS = 24;
 
 /**
  * The receivers this driver speaks to, by the function tag they advertise (`AD4D_RX`, …). The
- * ANX4 advertises its receiver module (`MCR_AD` for Axient Digital) rather than the frame, and
- * has as many channels as it is licensed for (0–24; 16 at most for Axient Digital), so its
- * count is read from the unit (`countChannels`) rather than taken from the tag.
+ * ANX4 advertises its receiver module (`MCR_AD` for Axient Digital, `MCR_ULXD` for ULX-D) rather
+ * than the frame, and has as many channels as it is licensed for (0–24; 16 at most for Axient
+ * Digital), so its count is read from the unit (`countChannels`) rather than taken from the tag.
  */
 export const MODELS = Object.freeze({
   AD4Q: { channels: 4 },
@@ -32,41 +33,50 @@ export function modelOf(fctn) {
   if (/^mcr/i.test(s)) return 'ANX4';
   return null;
 }
+
 /**
- * String-keyed properties (DMP address header 0x07), the way Workbench reads and writes the
- * ANX4's licence and antenna selection (decoded capture, 2026-10-28). Channels are zero-based
- * in the key.
+ * String-keyed properties (DMP address header 0x07): the ANX4's licence, antenna selection and
+ * transmission mode. Channels are zero-based in the key.
  */
 export const KEY = Object.freeze({
-  LICENSED_CHANNELS: 'LICENSE:RF_CHANNEL_COUNT', // u16: 0x0010 = 16
-  MAX_CHANNELS: 'RF:MAX_NUM_CHANNELS', // byte: 0x10 = 16 in an Axient Digital mode
+  LICENSED_CHANNELS: 'LICENSE:RF_CHANNEL_COUNT', // u16
+  MAX_CHANNELS: 'RF:MAX_NUM_CHANNELS', // byte
   TRANSMISSION_MODE: 'RF:CURRENT_TRANSMISSION_MODE', // byte: TRANSMISSION_MODES index
-  antennaSelection: (channel) => `RF_ANTENNA:ANTENNA_SELECTION_MODE/CH=${channel - 1}`, // byte: 00 AB, 01 CD
+  /** the mode to switch to; the unit restarts into it */
+  SET_TRANSMISSION_MODE: 'RF:TRANSMISSION_MODE', // byte: TRANSMISSION_MODES index
+  antennaSelection: (channel) => `RF_ANTENNA:ANTENNA_SELECTION_MODE/CH=${channel - 1}`, // byte: ANTENNA_SELECTIONS index
+  activeAntennas: (channel) => `RF_ANTENNA:ACTIVE_ANTENNAS/CH=${channel - 1}`, // byte: 0 AB, 1 CD, 2 ABCD
 });
 /**
- * The ANX4's transmission modes by the byte `RF:CURRENT_TRANSMISSION_MODE` reads, each switched
- * in Workbench and read back (2026-10-28). The unit advertises `MCR_ULXD` in the ULX-D modes and
- * `MCR_AD` in the Axient Digital ones, and restarts on a change; the channel count is the licence
- * in every mode (24 ULX-D channels need 24 licences).
+ * The ANX4's transmission modes, by the byte `RF:CURRENT_TRANSMISSION_MODE` holds. The unit
+ * advertises `MCR_ULXD` in the ULX-D modes and `MCR_AD` in the Axient Digital ones, and restarts
+ * on a change; the channel count is the licence in every mode.
  */
 export const TRANSMISSION_MODES = Object.freeze(['ULX-D Standard', 'ULX-D High Density', 'Axient Digital Standard', 'Axient Digital High Density']);
 export const transmissionModeLabel = (v) => (v && v.length === 1 ? (TRANSMISSION_MODES[v[0]] ?? `Mode ${v[0]}`) : null);
+export const transmissionModeRaw = (label) => {
+  const i = TRANSMISSION_MODES.findIndex((m) => m.toLowerCase() === String(label).trim().toLowerCase());
+  return i < 0 ? null : i;
+};
 
 /**
- * Whether the ANX4's channel band object holds a band. In a ULX-D mode it was read holding the
- * antenna-pair string ("AB", 2026-10-28) instead; only that observed case is filtered, so no
- * band name of a shape not seen yet is hidden.
+ * The ANX4's antenna selection per channel, by the byte the unit holds: the AB pair, the CD pair,
+ * automatic switching between them, or all four as Quadversity. A mode the unit cannot offer on
+ * a channel is refused by it.
  */
-export const isBandName = (s) => { const t = String(s ?? '').trim(); return t.length > 0 && !ANTENNA_SELECTIONS.includes(t.toUpperCase()); };
-
-/** The ANX4's antenna pair per channel, by the byte the unit stores. */
-export const ANTENNA_SELECTIONS = Object.freeze(['AB', 'CD']);
+export const ANTENNA_SELECTIONS = Object.freeze(['AB', 'CD', 'Auto', 'Quadversity']);
+/** Which antennas a channel is receiving on, by the byte `RF_ANTENNA:ACTIVE_ANTENNAS` holds. */
+export const ACTIVE_ANTENNAS = Object.freeze(['AB', 'CD', 'ABCD']);
 
 /**
- * The earliest ANX4 firmware known to answer string-keyed requests (the licence, the antenna
- * pairs, the transmission mode). 1.2.18.0 does; two units on 1.0.33.1 / 1.1.7.0 restarted
- * every ~45 minutes under a session that sent them (2026-11-02), so below this floor none are
- * sent and those features are simply absent.
+ * Whether the ANX4's channel band object holds a band. In a ULX-D mode it holds the antenna-pair
+ * string instead; only that case is filtered, so no band name of an unfamiliar shape is hidden.
+ */
+export const isBandName = (s) => { const t = String(s ?? '').trim(); return t.length > 0 && !['AB', 'CD', 'ABCD'].includes(t.toUpperCase()); };
+
+/**
+ * The earliest ANX4 firmware that is sent string-keyed requests (the licence, the antenna pairs,
+ * the transmission mode). Below this floor none are sent and those features are absent.
  */
 export const STRING_KEYS_FROM = '1.2.0';
 /** `1.2.18.0` >= `1.2.0`? Numeric, dotted; a missing or malformed version compares as 0. */
@@ -92,69 +102,106 @@ const CHANNEL_CLASS = 0x02;
 /** Per-channel objects. */
 export const CH = Object.freeze({
   NAME: 0x0001,
+  // identify: the channel's display flashes. The AD4Q/AD4D take a start and a stop action; the ANX4 a flag
+  START_FLASH: 0x0022,
+  STOP_FLASH: 0x0023,
+  FLASH: 0x0025,
   GAIN_DB: 0x0102,
   MUTE: 0x0104,
   AUDIO_LEVEL: 0x0114,
-  RF_LEVEL_A: 0x0812,
-  RF_LEVEL_B: 0x0813,
   TALK_ROUTING: 0x0123,
   OVERLOAD_HOLD: 0x0125,
-  TONE_ACTIVE: 0x0126,
+  /** the overload hold's own light: set once a peak has been caught, cleared by writing false */
+  PEAK_HOLD: 0x0126,
   TONE_FREQ_HZ: 0x0127,
   TONE_LEVEL_DB: 0x0128,
   FREQ_KHZ: 0x0804,
-  DIVERSITY: 0x0860,
+  /** the second frequency a channel in frequency diversity uses */
+  SECONDARY_FREQ_KHZ: 0x0808,
+  INTERFERENCE: 0x080b,
   INTERFERENCE_AVOIDANCE: 0x080c,
+  INTERFERENCE_SENSITIVITY: 0x080d,
+  RF_LEVEL_A: 0x0812,
+  RF_LEVEL_B: 0x0813,
+  DIVERSITY: 0x0860,
   UNREGISTERED_TX: 0x08b0,
-  RF_POWER: 0x1212,
-  ENCRYPTION: 0x2000,
-  // the paired transmitter's status bank: sentinel values until one is IR-synced
-  TX_SERIAL: 0x110e,
-  TX_MODEL: 0x110f,
-  TX_BATTERY: 0x1111,
-  // ANX4: the channel's own band ("G57+"); an AD4Q/AD4D has one band for the unit and refuses this
+  // the channel's tunable range and band; an AD4Q/AD4D keeps one band for the unit
+  BAND_LOW_KHZ: 0x08f1,
+  BAND_HIGH_KHZ: 0x08f2,
   BAND: 0x08f3,
-  // ANX4: the sync presets — what an IR sync sends to the transmitter. Mapped row by row from
-  // Workbench's "Sync presets" panel (2026-10-28); ff is "No change" in every one
-  SYNC_RF_POWER: 0x1512, // 00 Normal, 01 High (02 Low assumed from the ADTQ's order)
-  SYNC_BP_PAD: 0x1513, // 00 Off
-  SYNC_BP_OFFSET: 0x1517, // dB
-  SYNC_HH_OFFSET: 0x1516, // dB
-  SYNC_PLUGON_PHANTOM: 0x152a, // volts: 0x30 = +48 V
-  SYNC_PLUGON_PAD: 0x152d, // dB, signed: 0x0c = +12
-  SYNC_PLUGON_OFFSET: 0x152b, // dB
-  SYNC_PLUGON_HPF: 0x152c, // Hz: 0xb4 = 180
-  SYNC_POLARITY: 0x151b, // 00 Positive, 01 Negative
-  SYNC_MUTE_MODE: 0x1519, // 01 On
-  SYNC_LOCKS: 0x1510, // 02 Power, 04 Menu (a bitmask: 00 None, 06 All assumed)
-  SYNC_BATTERY: 0x1514, // 03 NiMH; read 02 before any change
-  SYNC_CUSTOM_GROUPS: 0x1515, // 00 unticked
+  ENCRYPTION: 0x2000,
+  ENCRYPTION_ERROR: 0x2002,
+  // the transmitter being received: sentinel values (255, 65535, -128) until one is on the channel
+  TX_BATT_BARS: 0x1100,
+  TX_LOCK: 0x1101,
+  TX_GAIN: 0x1102,
+  TX_RF_POWER: 0x1103,
+  TX_MUTED: 0x1104,
+  TX_TYPE: 0x1106,
+  TX_BATT_TYPE: 0x1107,
+  TX_BATT_MINUTES: 0x110a,
+  TX_SERIAL: 0x110e,
+  TX_NAME: 0x110f,
+  TX_ENCRYPTION: 0x1110,
+  TX_BATT_HEALTH: 0x1111,
+  TX_BATT_CHARGE: 0x1112,
+  TX_MUTE_MODE: 0x111b,
+  TX_POWER_MW: 0x1123,
+  TX_POWER_SOURCE: 0x1126,
+  TX_TALK_SWITCH: 0x1134,
 });
 
-/** The registered-transmitter roster: eight slots, each an identity and a model GUID. */
+/**
+ * The sync presets: what the next IR sync sends to the transmitter, one object per setting. The
+ * AD4Q and AD4D keep them from 0x1200, the ANX4 from 0x1500, with the same offsets.
+ */
+export const SYNC_BASE = Object.freeze({ ad4q: 0x1200, anx4: 0x1500 });
+
+/** The registered-transmitter roster: eight slots, each an identity, a model GUID and a name. */
 export const ROSTER_SLOTS = 8;
 const ROSTER_ID_BASE = 0x08c0;
 const ROSTER_GUID_BASE = 0x08d0;
+const ROSTER_NAME_BASE = 0x08e0;
 
 /** Device-level addresses. */
 export const DEV = Object.freeze({
   MODEL: 0x01000000,
   SERIAL: 0x01000002,
+  FIRMWARE: 0x01000009, // string, "1.2.18.0"
   NAME: 0x01000012,
+  // identify: the unit's display flashes. The AD4Q/AD4D take a start and a stop action; the ANX4 a flag
+  FLASH: 0x01000021,
+  STOP_FLASH: 0x01000027,
   POWER_LOCK: 0x01000023,
+  TEMPERATURE_C: 0x01000024,
   FAN_ALWAYS_ON: 0x01000025,
+  SERVICE_FANS: 0x01000026,
+  OVER_TEMPERATURE: 0x01000028,
   UPTIME: 0x0100002b,
   BAND: 0x01070003,
-  FIRMWARE: 0x01000009, // string, "1.2.18.0"
   HD_MODE: 0x01070004,
   QUADVERSITY: 0x01070009,
+  // AD4Q/AD4D: the RF front end overloaded at an antenna, and a fault on an antenna's DC power
+  RF_OVERLOAD_A: 0x01070042,
+  RF_OVERLOAD_B: 0x01070043,
+  RF_OVERLOAD_C: 0x01070044,
+  RF_OVERLOAD_D: 0x01070045,
   ANTENNA_BIAS: 0x01070405,
-  PANEL_LOCK: 0x010c0010,
-  // ANX4: its four antenna inputs, named; absent on an AD4Q/AD4D
+  ANTENNA_FAULT_A: 0x01070406,
+  ANTENNA_FAULT_B: 0x01070407,
+  ANTENNA_FAULT_C: 0x01070408,
+  ANTENNA_FAULT_D: 0x01070409,
+  // ANX4: its four antenna inputs, named, and a DC fault flag for each
   ANTENNA_A: 0x01070241,
   ANTENNA_B: 0x01070242,
   ANTENNA_C: 0x01070243,
   ANTENNA_D: 0x01070244,
+  ANX4_ANTENNA_FAULT_A: 0x01070480,
+  ANX4_ANTENNA_FAULT_B: 0x01070481,
+  ANX4_ANTENNA_FAULT_C: 0x01070482,
+  ANX4_ANTENNA_FAULT_D: 0x01070483,
+  BRIGHTNESS: 0x010c0001,
+  PANEL_LOCK: 0x010c0010,
 });
 
 export function chanAddr(channel, obj) {
@@ -193,6 +240,8 @@ export const decodeUint = (value) =>
 export const decodeInt = (value) =>
   value && value.length >= 1 && value.length <= 6 ? value.readIntBE(0, value.length) : null;
 export const decodeBool = (value) => (value && value.length === 1 ? value[0] === 1 : null);
+/** A one-byte enum by label table; the unit's "unknown" (255) and anything unlisted are null. */
+const decodeEnum = (labels) => (value) => (value && value.length === 1 ? labels[value[0]] ?? null : null);
 
 export const encodeU8 = (n) => Buffer.from([n & 0xff]);
 export const encodeBool = (on) => Buffer.from([on ? 1 : 0]);
@@ -212,32 +261,46 @@ export const encodeU32 = (n) => {
 export const GAIN_MIN_DB = -18;
 export const GAIN_MAX_DB = 42;
 
-export const TONE_FREQ_MIN_HZ = 20;
-export const TONE_FREQ_MAX_HZ = 20_000;
-/** The tone generator's level is a signed dB byte in 6 dB steps; this value turns it off. */
+/** The tone generator offers two frequencies. */
+export const TONE_FREQS_HZ = Object.freeze([400, 1000]);
+/** The tone frequency the unit holds for a request: the nearer of the two it offers. */
+export const nearestToneFreq = (hz) => TONE_FREQS_HZ.reduce((best, f) => (Math.abs(f - hz) < Math.abs(best - hz) ? f : best));
+/** The tone generator's level is a signed dB byte in 6 dB steps from -60 to 0; this value turns it off. */
 export const TONE_OFF_DB = -128;
-export const TONE_LEVELS_DB = Object.freeze([-60, -54, -48, -42, -36, -30, -24, -18, -12]);
+export const TONE_LEVELS_DB = Object.freeze([-60, -54, -48, -42, -36, -30, -24, -18, -12, -6, 0]);
 
 export const FREQ_RASTER_KHZ = 25;
+/** The widest tunable range any of these receivers has; a unit's own band limits narrow it. */
 export const FREQ_MIN_KHZ = 470_000;
 export const FREQ_MAX_KHZ = 1_000_000;
 
 export const CHANNEL_NAME_MAX = 8;
+/** The unit's name: 8 characters on an AD4Q or AD4D, 31 on an ANX4. */
 export const DEVICE_NAME_MAX = 31;
+export const deviceNameMax = (anx4) => (anx4 ? 31 : 8);
+/** The characters a name may not hold, besides anything outside printable ASCII. */
+export const NAME_DISALLOWED = /[{}|]/g;
 
 export const DIVERSITY_MODES = Object.freeze(['Off', 'Selection', 'Combining']);
 const DIVERSITY_BY_RAW = Object.freeze({ 0: 'Off', 2: 'Selection', 4: 'Combining' });
 const DIVERSITY_RAW = Object.freeze({ off: 0, selection: 2, combining: 4 });
 
 export const IA_MODES = Object.freeze(['Off', 'Manual', 'Automatic']);
-export const UNREGISTERED_ACTIONS = Object.freeze(['Allow', 'Warn', 'Block']);
-// the IR preset's RF power: what the next transmitter sync applies. 0xff leaves the transmitter as it is.
-export const RF_POWER_MODES = Object.freeze(['Low', 'Normal', 'High', 'No change']);
-const RF_NO_CHANGE = 0xff;
+/** How hard the unit looks for interference. */
+export const INTERFERENCE_SENSITIVITIES = Object.freeze(['Conservative', 'Aggressive']);
+/** What the unit reports about interference on a channel. */
+export const INTERFERENCE_STATES = Object.freeze({ 0: 'None', 1: 'Moderate', 2: 'Critical', 3: 'Inactive', 4: 'IEM' });
+/** What the unit does about a transmitter that is not registered to the channel, in its own words. */
+export const UNREGISTERED_ACTIONS = Object.freeze(['Ignore', 'Warn', 'Treat as interference']);
+const UNREGISTERED_ALIASES = Object.freeze({ allow: 'Ignore', warning: 'Warn', block: 'Treat as interference' });
+/** The display brightness. */
+export const BRIGHTNESS_MODES = Object.freeze(['Auto', 'Low', 'Medium', 'High']);
 
 const byIndex = (labels) => (raw) => labels[raw] ?? null;
-const indexOf = (labels) => (label) => {
-  const i = labels.findIndex((l) => l.toLowerCase() === String(label).trim().toLowerCase());
+const indexOf = (labels, aliases = {}) => (label) => {
+  const text = String(label).trim().toLowerCase();
+  const wanted = (aliases[text] ?? text).toLowerCase();
+  const i = labels.findIndex((l) => l.toLowerCase() === wanted);
   return i < 0 ? null : i;
 };
 
@@ -245,18 +308,18 @@ export const diversityLabel = (raw) => DIVERSITY_BY_RAW[raw] ?? null;
 export const diversityRaw = (label) => DIVERSITY_RAW[String(label).trim().toLowerCase()] ?? null;
 export const iaLabel = byIndex(IA_MODES);
 export const iaIndex = indexOf(IA_MODES);
+export const sensitivityLabel = byIndex(INTERFERENCE_SENSITIVITIES);
+export const sensitivityIndex = indexOf(INTERFERENCE_SENSITIVITIES);
 export const unregisteredLabel = byIndex(UNREGISTERED_ACTIONS);
-export const unregisteredIndex = indexOf(UNREGISTERED_ACTIONS);
-export const rfPowerLabel = (raw) => (raw === RF_NO_CHANGE ? 'No change' : (RF_POWER_MODES[raw] ?? null));
-export const rfPowerRaw = (label) => {
-  const i = RF_POWER_MODES.findIndex((m) => m.toLowerCase() === String(label).trim().toLowerCase());
-  return i < 0 ? null : i === RF_POWER_MODES.length - 1 ? RF_NO_CHANGE : i;
-};
+export const unregisteredIndex = indexOf(UNREGISTERED_ACTIONS, UNREGISTERED_ALIASES);
+export const brightnessLabel = byIndex(BRIGHTNESS_MODES);
+export const brightnessIndex = indexOf(BRIGHTNESS_MODES, { med: 'Medium', hi: 'High' });
 
 export const khzToMhz = (khz) => Math.round(khz) / 1000;
 export const mhzToKhz = (mhz) => Math.round(mhz * 1000);
 export const quantizeKhz = (khz) => Math.round(khz / FREQ_RASTER_KHZ) * FREQ_RASTER_KHZ;
-export const clampKhz = (khz) => Math.min(FREQ_MAX_KHZ, Math.max(FREQ_MIN_KHZ, khz));
+/** Held inside `[lo, hi]` kHz: a unit's own band limits when known, else the widest range. */
+export const clampKhz = (khz, lo = FREQ_MIN_KHZ, hi = FREQ_MAX_KHZ) => Math.min(hi, Math.max(lo, khz));
 
 /** Tone level as the dB the unit holds, or null when it is off. */
 export const toneLevelDb = (raw) => (raw == null || raw <= TONE_OFF_DB ? null : raw);
@@ -264,8 +327,10 @@ export const toneLevelDb = (raw) => (raw == null || raw <= TONE_OFF_DB ? null : 
 // --- talk-switch routing ---------------------------------------------------------
 
 /**
- * The talk switch gives each output two routings, one for each switch state. One
- * byte holds all eight, and a SET bit means that output is OFF.
+ * The talk switch gives each output two routings, one for each switch state, and one byte holds
+ * them all. On an AD4Q or AD4D the byte covers the XLR, TRS, AES3 and Dante outputs and a SET bit
+ * means that routing is OFF. On an ANX4 it covers the Dante and alternate Dante outputs and a SET
+ * bit means that routing is ON.
  */
 export const TALK_OUTPUTS = Object.freeze([
   { id: 'xlrNormal', bit: 0 },
@@ -277,24 +342,45 @@ export const TALK_OUTPUTS = Object.freeze([
   { id: 'aes3Pressed', bit: 6 },
   { id: 'dantePressed', bit: 7 },
 ]);
+export const ANX4_TALK_OUTPUTS = Object.freeze([
+  { id: 'danteNormal', bit: 0 },
+  { id: 'danteAltNormal', bit: 1 },
+  { id: 'dantePressed', bit: 4 },
+  { id: 'danteAltPressed', bit: 5 },
+]);
+export const talkOutputsFor = (anx4) => (anx4 ? ANX4_TALK_OUTPUTS : TALK_OUTPUTS);
+/** Whether a set bit in the routing byte means the output is on (ANX4) or off (AD4Q, AD4D). */
+const talkSetMeansOn = (anx4) => anx4 === true;
 
 /** `{ xlrNormal: true, … }`: true when that routing is on. */
-export function decodeTalk(value) {
+export function decodeTalk(value, { anx4 = false } = {}) {
   if (!value || value.length !== 1) return null;
   const out = {};
-  for (const { id, bit } of TALK_OUTPUTS) out[id] = ((value[0] >> bit) & 1) === 0;
+  const on = talkSetMeansOn(anx4);
+  for (const { id, bit } of talkOutputsFor(anx4)) out[id] = (((value[0] >> bit) & 1) === 1) === on;
   return out;
 }
 
 /** The routing byte with one output switched on or off, the others as they were. */
-export function withTalkOutput(current, outputId, on) {
-  const output = TALK_OUTPUTS.find((o) => o.id === outputId);
+export function withTalkOutput(current, outputId, on, { anx4 = false } = {}) {
+  const output = talkOutputsFor(anx4).find((o) => o.id === outputId);
   if (!output) throw new RangeError(`${outputId} is not a talk-switch output`);
   const mask = 1 << output.bit;
-  return on ? current & ~mask & 0xff : (current | mask) & 0xff;
+  const set = on === talkSetMeansOn(anx4);
+  return set ? (current | mask) & 0xff : current & ~mask & 0xff;
 }
 
-// --- the paired transmitter and the roster ---------------------------------------
+// --- the transmitter being received, and the roster --------------------------------
+
+/** Transmitter models by the type byte the unit reports. */
+export const TX_TYPES = Object.freeze({
+  12: 'AD1', 13: 'AD2', 14: 'ADX1', 15: 'ADX2', 16: 'ADX2FD', 17: 'ADX1M',
+  20: 'AD3', 21: 'Q5X', 22: 'ADX3', 23: 'ADTD', 24: 'ADTQ', 25: 'ADX1S',
+});
+export const TX_RF_POWERS = Object.freeze({ 0: 'Normal', 1: 'High', 2: 'Low' });
+export const TX_LOCKS = Object.freeze({ 0: 'Unlocked', 1: 'Locked', 2: 'Power lock', 4: 'Menu lock' });
+export const TX_BATTERY_TYPES = Object.freeze({ 1: 'Alkaline', 2: 'Lithium', 3: 'NiMH', 4: 'Li-ion' });
+export const TX_POWER_SOURCES = Object.freeze({ 1: 'Battery', 16: 'USB' });
 
 /** Transmitter type GUIDs, as the roster reports them, and the model each names. */
 export const TX_MODEL_BY_GUID = Object.freeze({
@@ -307,16 +393,27 @@ const guidText = (v) => {
   return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
 };
 
-/** The model name in the transmitter bank, or null when no transmitter is paired. */
-export const decodeTxModel = (v) => {
-  const text = decodeString(v);
-  return text ? text : null;
-};
+/** The transmitter's model from its type byte, or null when none is on the channel. */
+export const decodeTxType = (v) => (v && v.length === 1 && v[0] !== 0xff ? (TX_TYPES[v[0]] ?? `Type ${v[0]}`) : null);
+/** The transmitter's own name, or null when none is on the channel. */
+export const decodeTxName = (v) => decodeString(v) || null;
 /** Eight hex digits, or null for the all-ones "none" sentinel. */
 export const decodeTxSerial = (v) =>
   v && v.length === 4 && v.readUInt32BE(0) !== 0xffffffff ? v.toString('hex') : null;
-/** Battery percent, or null for the "none" sentinel. */
-export const decodeTxBattery = (v) => (v && v.length === 1 && v[0] <= 100 ? v[0] : null);
+/** A percentage, or null for the unit's "unknown" sentinels. */
+export const decodePercent = (v) => (v && v.length === 1 && v[0] <= 100 ? v[0] : null);
+/** Battery charge percent, or null when unknown. */
+export const decodeTxBattery = decodePercent;
+/** Minutes of battery left, or null for the sentinels (65535 unknown, 65529 and up are notices). */
+export const decodeTxMinutes = (v) => (v && v.length === 2 && v.readUInt16BE(0) < 65529 ? v.readUInt16BE(0) : null);
+/** Transmitter RF power in mW, or null when none is reported (0 on an AD4Q, -1 on an ANX4). */
+export const decodeTxPowerMw = (v) => (v && v.length === 2 && v.readInt16BE(0) > 0 ? v.readInt16BE(0) : null);
+/** The transmitter's gain in dB, or null for the -128 sentinel. */
+export const decodeTxGain = (v) => (v && v.length === 1 && v.readInt8(0) !== -128 ? v.readInt8(0) : null);
+/** 0..5 battery bars, or null when unknown. */
+export const decodeTxBars = (v) => (v && v.length === 1 && v[0] <= 5 ? v[0] : null);
+/** A yes/no the unit reports as 0, 1 or 255 unknown. */
+const decodeTxFlag = (v) => (v && v.length === 1 && v[0] <= 1 ? v[0] === 1 : null);
 
 const rosterSlotOf = (obj, base) => (obj >= base && obj < base + ROSTER_SLOTS ? obj - base + 1 : null);
 const isZero = (v) => v.every((b) => b === 0);
@@ -329,79 +426,129 @@ const decodeRosterGuid = (slot) => (v) => {
   const guid = guidText(v);
   return { slot, guid, model: TX_MODEL_BY_GUID[guid] ?? null };
 };
+/** One roster slot's transmitter name: `{ slot, name }`, or null for an empty slot. */
+const decodeRosterName = (slot) => (v) => {
+  const name = decodeString(v);
+  return name ? { slot, name } : null;
+};
 
-/** Addresses of every roster slot on a channel. */
+/** Addresses of every roster slot on a channel: identity, type and name. */
 export const rosterAddrs = (channel) =>
   Array.from({ length: ROSTER_SLOTS }, (_, i) => [
     chanAddr(channel, ROSTER_ID_BASE + i),
     chanAddr(channel, ROSTER_GUID_BASE + i),
+    chanAddr(channel, ROSTER_NAME_BASE + i),
   ]).flat();
 
 /** The address that holds roster slot `slot` (1-based) on `channel`. */
 export const rosterIdAddr = (channel, slot) => chanAddr(channel, ROSTER_ID_BASE + slot - 1);
 
-// --- what is read --------------------------------------------------------------
+// --- the sync presets ------------------------------------------------------------
 
-/** Channel settings, read at connect and refreshed on a timer; each also arrives as an EVENT. */
 /**
- * The sync presets, each with the labels Workbench shows and the byte each one is. `ff` is
- * "No change". A value not listed decodes as `#n` and cannot be written; the lists hold what has
- * been read from a unit plus the obvious neighbours (marked), which the unit's read-back checks.
+ * Each preset's offset from its model's `SYNC_BASE`, the values the unit takes with the label the
+ * card shows for each, and how "no change" is written: 255 unless `noChange` says otherwise, and
+ * never for a preset that has no such value (`noChange: null`). The gain presets and the pads are
+ * signed bytes.
  */
 export const SYNC_NO_CHANGE = 'No change';
 const dbRange = (lo, hi) => Object.fromEntries(Array.from({ length: hi - lo + 1 }, (_, i) => [`${lo + i} dB`, lo + i]));
+const hzSteps = (lo, hi, step) => Object.fromEntries(Array.from({ length: (hi - lo) / step + 1 }, (_, i) => [`${lo + i * step} Hz`, lo + i * step]));
 export const SYNC_PRESETS = Object.freeze({
-  syncRfPower: { obj: CH.SYNC_RF_POWER, values: { Normal: 0, High: 1, Low: 2 } }, // Low assumed
-  syncBodypackPad: { obj: CH.SYNC_BP_PAD, values: { Off: 0, On: 1 } }, // On assumed
-  syncBodypackOffset: { obj: CH.SYNC_BP_OFFSET, values: dbRange(0, 21) },
-  syncHandheldOffset: { obj: CH.SYNC_HH_OFFSET, values: dbRange(0, 21) },
-  syncPlugOnPhantom: { obj: CH.SYNC_PLUGON_PHANTOM, values: { Off: 0, '+48 V': 48 } }, // Off assumed
-  syncPlugOnPad: { obj: CH.SYNC_PLUGON_PAD, values: { '-12 dB': -12, '0 dB': 0, '+12 dB': 12 }, signed: true }, // -12 and 0 assumed
-  syncPlugOnOffset: { obj: CH.SYNC_PLUGON_OFFSET, values: dbRange(0, 21) },
-  syncPlugOnHpf: { obj: CH.SYNC_PLUGON_HPF, values: { Off: 0, '180 Hz': 180 } }, // Off assumed
-  syncPolarity: { obj: CH.SYNC_POLARITY, values: { Positive: 0, Negative: 1 } },
-  syncMuteMode: { obj: CH.SYNC_MUTE_MODE, values: { Off: 0, On: 1 } }, // Off assumed
-  syncLocks: { obj: CH.SYNC_LOCKS, values: { None: 0, Power: 2, Menu: 4, All: 6 } }, // None and All assumed
-  syncBattery: { obj: CH.SYNC_BATTERY, values: { NiMH: 3 } },
-  syncCustomGroups: { obj: CH.SYNC_CUSTOM_GROUPS, values: { Off: 0, On: 1 } }, // On assumed
+  syncLocks: { offset: 0x10, values: { 'Unlock all': 0, 'Lock all': 1, 'Power lock': 2, 'Menu lock': 4 } },
+  syncRfPower: { offset: 0x12, values: { Normal: 0, High: 1, Low: 2 } },
+  syncBodypackPad: { offset: 0x13, values: { Off: 0, '-12 dB': -12 }, signed: true, noChange: -1 },
+  syncBattery: { offset: 0x14, values: { Alkaline: 1, Lithium: 2, NiMH: 3 } },
+  syncCustomGroups: { offset: 0x15, values: { 'Do not update': 0, Update: 1 }, noChange: null },
+  syncHandheldOffset: { offset: 0x16, values: dbRange(-12, 21), signed: true, noChange: -128 },
+  syncBodypackOffset: { offset: 0x17, values: dbRange(-12, 21), signed: true, noChange: -128 },
+  syncMuteMode: { offset: 0x19, values: { Off: 0, On: 1 } },
+  syncPolarity: { offset: 0x1b, values: { Positive: 0, Negative: 1 } },
+  syncPlugOnPhantom: { offset: 0x2a, values: { Off: 0, '+12 V': 12, '+48 V': 48 } },
+  syncPlugOnOffset: { offset: 0x2b, values: dbRange(-12, 21), signed: true, noChange: -128 },
+  syncPlugOnHpf: { offset: 0x2c, values: { Off: 0, ...hzSteps(40, 240, 20) } },
+  syncPlugOnPad: { offset: 0x2d, values: { '-12 dB': -12, Off: 0, '+12 dB': 12 }, signed: true, noChange: -1 },
 });
-export const syncOptions = (key) => [...Object.keys(SYNC_PRESETS[key].values), SYNC_NO_CHANGE];
+const syncNoChangeRaw = (key) => {
+  const p = SYNC_PRESETS[key];
+  return p.noChange === null ? null : (p.noChange ?? 0xff) & 0xff;
+};
+/** The object a preset lives at on a model. */
+export const syncObj = (key, anx4) => SYNC_BASE[anx4 ? 'anx4' : 'ad4q'] + SYNC_PRESETS[key].offset;
+export const syncOptions = (key) => [...Object.keys(SYNC_PRESETS[key].values), ...(syncNoChangeRaw(key) === null ? [] : [SYNC_NO_CHANGE])];
 export function syncLabel(key, v) {
   if (!v || v.length !== 1) return null;
-  if (v[0] === 0xff) return SYNC_NO_CHANGE;
+  if (v[0] === syncNoChangeRaw(key)) return SYNC_NO_CHANGE;
   const n = SYNC_PRESETS[key].signed ? v.readInt8(0) : v[0];
   const hit = Object.entries(SYNC_PRESETS[key].values).find(([, raw]) => raw === n);
   return hit ? hit[0] : `#${n}`;
 }
 export function syncRaw(key, label) {
-  if (label === SYNC_NO_CHANGE) return 0xff;
-  const raw = SYNC_PRESETS[key].values[label];
-  return raw === undefined ? null : raw & 0xff;
+  if (label === SYNC_NO_CHANGE) return syncNoChangeRaw(key);
+  const wanted = String(label).trim().toLowerCase();
+  const hit = Object.entries(SYNC_PRESETS[key].values).find(([l]) => l.toLowerCase() === wanted);
+  return hit ? hit[1] & 0xff : null;
 }
 
+/** The IR preset's RF power, the sync preset the AD4Q's card has always shown on its own row. */
+export const RF_POWER_MODES = Object.freeze([...Object.keys(SYNC_PRESETS.syncRfPower.values), SYNC_NO_CHANGE]);
+export const rfPowerLabel = (raw) => (raw == null ? null : syncLabel('syncRfPower', Buffer.from([raw])));
+export const rfPowerRaw = (label) => syncRaw('syncRfPower', label);
+
+// --- what is read --------------------------------------------------------------
+
+/**
+ * Channel settings, read at connect and refreshed on a timer; each also arrives as an EVENT unless
+ * `subscribe: false`. `only` names the model a property exists on; `nullable` means absence is a
+ * value to publish (a transmitter leaving must clear what was shown). A decoder may take the model
+ * as its second argument.
+ */
+const syncEntries = (model) => Object.keys(SYNC_PRESETS).map((key) => ({
+  key, obj: SYNC_BASE[model] + SYNC_PRESETS[key].offset, decode: (v) => syncLabel(key, v), only: model, subscribe: false,
+}));
 export const CHANNEL_PROPS = Object.freeze([
   { key: 'name', obj: CH.NAME, decode: decodeString },
-  // ANX4 only (`anx4: true`): an AD4Q/AD4D refuses these, so they are not asked of one
-  { key: 'band', obj: CH.BAND, decode: (v) => { const s = decodeString(v); return isBandName(s) ? s : null; }, nullable: true, anx4: true },
-  // read on the refresh, not subscribed (`subscribe: false`): 13 objects per channel that change only from Workbench
-  ...Object.entries(SYNC_PRESETS).map(([key, p]) => ({ key, obj: p.obj, decode: (v) => syncLabel(key, v), anx4: true, subscribe: false })),
+  // ANX4: the channel's own band and tunable range
+  { key: 'band', obj: CH.BAND, decode: (v) => { const s = decodeString(v); return isBandName(s) ? s : null; }, nullable: true, only: 'anx4' },
+  { key: 'bandLowKhz', obj: CH.BAND_LOW_KHZ, decode: (v) => (v.length === 4 ? decodeUint(v) : null), only: 'anx4' },
+  { key: 'bandHighKhz', obj: CH.BAND_HIGH_KHZ, decode: (v) => (v.length === 4 ? decodeUint(v) : null), only: 'anx4' },
+  // the sync presets change only from a controller, so they are read on the refresh and not subscribed
+  ...syncEntries('ad4q'),
+  ...syncEntries('anx4'),
   { key: 'gainDb', obj: CH.GAIN_DB, decode: (v) => (v.length === 1 ? decodeInt(v) : null) },
   { key: 'muted', obj: CH.MUTE, decode: decodeBool },
   { key: 'overloadHold', obj: CH.OVERLOAD_HOLD, decode: decodeBool },
-  { key: 'talk', obj: CH.TALK_ROUTING, decode: decodeTalk },
-  { key: 'toneActive', obj: CH.TONE_ACTIVE, decode: decodeBool },
+  { key: 'peakHold', obj: CH.PEAK_HOLD, decode: decodeBool },
+  { key: 'talk', obj: CH.TALK_ROUTING, decode: (v, ctx) => decodeTalk(v, ctx) },
   { key: 'toneFreqHz', obj: CH.TONE_FREQ_HZ, decode: (v) => (v.length === 2 ? decodeUint(v) : null) },
   { key: 'toneLevelDb', obj: CH.TONE_LEVEL_DB, decode: (v) => (v.length === 1 ? decodeInt(v) : null) },
   { key: 'frequencyMhz', obj: CH.FREQ_KHZ, decode: (v) => (v.length === 4 ? khzToMhz(decodeUint(v)) : null) },
+  { key: 'secondaryFrequencyMhz', obj: CH.SECONDARY_FREQ_KHZ, decode: (v) => (v.length === 4 && decodeUint(v) > 0 ? khzToMhz(decodeUint(v)) : null), nullable: true },
   { key: 'diversity', obj: CH.DIVERSITY, decode: (v) => diversityLabel(decodeUint(v)) },
+  { key: 'interference', obj: CH.INTERFERENCE, decode: (v) => (v.length === 1 ? INTERFERENCE_STATES[v[0]] ?? null : null) },
   { key: 'interferenceAvoidance', obj: CH.INTERFERENCE_AVOIDANCE, decode: (v) => iaLabel(decodeUint(v)) },
+  { key: 'interferenceSensitivity', obj: CH.INTERFERENCE_SENSITIVITY, decode: (v) => sensitivityLabel(decodeUint(v)) },
   { key: 'unregisteredTx', obj: CH.UNREGISTERED_TX, decode: (v) => unregisteredLabel(decodeUint(v)) },
-  { key: 'rfPower', obj: CH.RF_POWER, decode: (v) => rfPowerLabel(decodeUint(v)) },
   { key: 'encryption', obj: CH.ENCRYPTION, decode: (v) => (decodeUint(v) ? 'On' : 'Off') },
-  // absence is a value here: a transmitter leaving must clear what was shown
-  { key: 'txModel', obj: CH.TX_MODEL, decode: decodeTxModel, nullable: true },
+  { key: 'encryptionError', obj: CH.ENCRYPTION_ERROR, decode: decodeBool },
+  // the transmitter being received; absence is a value here
+  { key: 'txModel', obj: CH.TX_TYPE, decode: decodeTxType, nullable: true },
+  { key: 'txName', obj: CH.TX_NAME, decode: decodeTxName, nullable: true },
   { key: 'txSerial', obj: CH.TX_SERIAL, decode: decodeTxSerial, nullable: true },
-  { key: 'txBattery', obj: CH.TX_BATTERY, decode: decodeTxBattery, nullable: true },
+  { key: 'txBattery', obj: CH.TX_BATT_CHARGE, decode: decodeTxBattery, nullable: true },
+  { key: 'txBatteryHealth', obj: CH.TX_BATT_HEALTH, decode: decodePercent, nullable: true },
+  { key: 'txBatteryBars', obj: CH.TX_BATT_BARS, decode: decodeTxBars, nullable: true },
+  { key: 'txBatteryMinutes', obj: CH.TX_BATT_MINUTES, decode: decodeTxMinutes, nullable: true },
+  { key: 'txBatteryType', obj: CH.TX_BATT_TYPE, decode: decodeEnum(TX_BATTERY_TYPES), nullable: true },
+  { key: 'txRfPower', obj: CH.TX_RF_POWER, decode: decodeEnum(TX_RF_POWERS), nullable: true },
+  { key: 'txPowerMw', obj: CH.TX_POWER_MW, decode: decodeTxPowerMw, nullable: true },
+  { key: 'txGainDb', obj: CH.TX_GAIN, decode: decodeTxGain, nullable: true },
+  { key: 'txMuted', obj: CH.TX_MUTED, decode: decodeTxFlag, nullable: true },
+  { key: 'txMuteMode', obj: CH.TX_MUTE_MODE, decode: decodeTxFlag, nullable: true },
+  { key: 'txLock', obj: CH.TX_LOCK, decode: decodeEnum(TX_LOCKS), nullable: true },
+  { key: 'txTalkSwitch', obj: CH.TX_TALK_SWITCH, decode: decodeTxFlag, nullable: true },
+  { key: 'txEncryption', obj: CH.TX_ENCRYPTION, decode: decodeTxFlag, nullable: true },
+  { key: 'txPowerSource', obj: CH.TX_POWER_SOURCE, decode: decodeEnum(TX_POWER_SOURCES), nullable: true },
 ]);
 
 /**
@@ -414,26 +561,48 @@ export const METER_PROPS = Object.freeze([
   { key: 'audioDb', obj: CH.AUDIO_LEVEL, decode: (v) => (v.length === 4 ? v.readInt32BE(0) : null) },
 ]);
 
+const decodeFlagByte = (v) => (v && v.length === 1 ? v[0] !== 0 : null);
 export const DEVICE_PROPS = Object.freeze([
   { key: 'model', addr: DEV.MODEL, decode: decodeString },
   { key: 'serial', addr: DEV.SERIAL, decode: decodeString },
   { key: 'name', addr: DEV.NAME, decode: decodeString },
   { key: 'firmware', addr: DEV.FIRMWARE, decode: decodeString },
   { key: 'powerLock', addr: DEV.POWER_LOCK, decode: decodeBool },
+  { key: 'temperatureC', addr: DEV.TEMPERATURE_C, decode: (v) => (v.length === 1 ? v.readInt8(0) : null) },
   { key: 'fanAlwaysOn', addr: DEV.FAN_ALWAYS_ON, decode: decodeBool },
-  { key: 'band', addr: DEV.BAND, decode: decodeString },
-  { key: 'hdMode', addr: DEV.HD_MODE, decode: decodeBool },
-  { key: 'quadversity', addr: DEV.QUADVERSITY, decode: decodeBool },
-  { key: 'antennaBias', addr: DEV.ANTENNA_BIAS, decode: decodeBool },
+  { key: 'serviceFans', addr: DEV.SERVICE_FANS, decode: decodeFlagByte },
+  { key: 'overTemperature', addr: DEV.OVER_TEMPERATURE, decode: decodeFlagByte },
+  { key: 'brightness', addr: DEV.BRIGHTNESS, decode: (v) => brightnessLabel(decodeUint(v)) },
   { key: 'panelLock', addr: DEV.PANEL_LOCK, decode: decodeBool },
-  { key: 'antennaA', addr: DEV.ANTENNA_A, decode: decodeString, anx4: true },
-  { key: 'antennaB', addr: DEV.ANTENNA_B, decode: decodeString, anx4: true },
-  { key: 'antennaC', addr: DEV.ANTENNA_C, decode: decodeString, anx4: true },
-  { key: 'antennaD', addr: DEV.ANTENNA_D, decode: decodeString, anx4: true },
+  { key: 'hdMode', addr: DEV.HD_MODE, decode: decodeBool },
+  // AD4Q/AD4D: one band for the unit, its RF front end and antenna power
+  { key: 'band', addr: DEV.BAND, decode: decodeString, only: 'ad4q' },
+  { key: 'quadversity', addr: DEV.QUADVERSITY, decode: decodeBool, only: 'ad4q' },
+  { key: 'antennaBias', addr: DEV.ANTENNA_BIAS, decode: decodeBool, only: 'ad4q' },
+  { key: 'rfOverloadA', addr: DEV.RF_OVERLOAD_A, decode: decodeBool, only: 'ad4q' },
+  { key: 'rfOverloadB', addr: DEV.RF_OVERLOAD_B, decode: decodeBool, only: 'ad4q' },
+  { key: 'rfOverloadC', addr: DEV.RF_OVERLOAD_C, decode: decodeBool, only: 'ad4q' },
+  { key: 'rfOverloadD', addr: DEV.RF_OVERLOAD_D, decode: decodeBool, only: 'ad4q' },
+  { key: 'antennaFaultA', addr: DEV.ANTENNA_FAULT_A, decode: decodeFlagByte, only: 'ad4q' },
+  { key: 'antennaFaultB', addr: DEV.ANTENNA_FAULT_B, decode: decodeFlagByte, only: 'ad4q' },
+  { key: 'antennaFaultC', addr: DEV.ANTENNA_FAULT_C, decode: decodeFlagByte, only: 'ad4q' },
+  { key: 'antennaFaultD', addr: DEV.ANTENNA_FAULT_D, decode: decodeFlagByte, only: 'ad4q' },
   // what the unit will scan, in kHz; the start and stop follow the band and are pushed when it changes
-  { key: 'scanStartKhz', addr: SCAN_LIMITS.START, decode: decodeUint },
-  { key: 'scanStopKhz', addr: SCAN_LIMITS.STOP, decode: decodeUint },
+  { key: 'scanStartKhz', addr: SCAN_LIMITS.START, decode: decodeUint, only: 'ad4q' },
+  { key: 'scanStopKhz', addr: SCAN_LIMITS.STOP, decode: decodeUint, only: 'ad4q' },
+  // ANX4: its four antenna inputs, named, and a DC fault flag for each
+  { key: 'antennaA', addr: DEV.ANTENNA_A, decode: decodeString, only: 'anx4' },
+  { key: 'antennaB', addr: DEV.ANTENNA_B, decode: decodeString, only: 'anx4' },
+  { key: 'antennaC', addr: DEV.ANTENNA_C, decode: decodeString, only: 'anx4' },
+  { key: 'antennaD', addr: DEV.ANTENNA_D, decode: decodeString, only: 'anx4' },
+  { key: 'antennaFaultA', addr: DEV.ANX4_ANTENNA_FAULT_A, decode: decodeBool, only: 'anx4' },
+  { key: 'antennaFaultB', addr: DEV.ANX4_ANTENNA_FAULT_B, decode: decodeBool, only: 'anx4' },
+  { key: 'antennaFaultC', addr: DEV.ANX4_ANTENNA_FAULT_C, decode: decodeBool, only: 'anx4' },
+  { key: 'antennaFaultD', addr: DEV.ANX4_ANTENNA_FAULT_D, decode: decodeBool, only: 'anx4' },
 ]);
+
+/** The properties of `list` a model has: those marked for it, and those marked for neither. */
+export const propsFor = (list, anx4) => list.filter((p) => !p.only || p.only === (anx4 ? 'anx4' : 'ad4q'));
 
 const CHANNEL_PROP_BY_OBJ = new Map(
   [...CHANNEL_PROPS, ...METER_PROPS].map((prop) => [prop.obj, prop])
@@ -442,19 +611,22 @@ const DEVICE_PROP_BY_ADDR = new Map(DEVICE_PROPS.map((prop) => [prop.addr, prop]
 
 /**
  * Decodes one property into `{ channel, key, value }` (`channel` is null for a
- * device property), or null for an address the plugin does not model.
+ * device property), or null for an address the plugin does not model. `ctx`
+ * names the model where a value's meaning depends on it.
  */
-export function decodeProp(addr, value) {
+export function decodeProp(addr, value, ctx = { anx4: false }) {
   const split = splitAddr(addr);
   if (split) {
     const prop = CHANNEL_PROP_BY_OBJ.get(split.obj);
-    if (prop) return { channel: split.channel, key: prop.key, value: prop.decode(value), nullable: !!prop.nullable };
+    if (prop) return { channel: split.channel, key: prop.key, value: prop.decode(value, ctx), nullable: !!prop.nullable };
     const idSlot = rosterSlotOf(split.obj, ROSTER_ID_BASE);
     if (idSlot) return { channel: split.channel, key: 'rosterId', value: decodeRosterId(idSlot)(value), nullable: false };
     const guidSlot = rosterSlotOf(split.obj, ROSTER_GUID_BASE);
     if (guidSlot) return { channel: split.channel, key: 'rosterGuid', value: decodeRosterGuid(guidSlot)(value), nullable: false };
+    const nameSlot = rosterSlotOf(split.obj, ROSTER_NAME_BASE);
+    if (nameSlot) return { channel: split.channel, key: 'rosterName', value: decodeRosterName(nameSlot)(value), nullable: false };
     return null;
   }
   const prop = DEVICE_PROP_BY_ADDR.get(addr);
-  return prop ? { channel: null, key: prop.key, value: prop.decode(value), nullable: false } : null;
+  return prop ? { channel: null, key: prop.key, value: prop.decode(value, ctx), nullable: false } : null;
 }

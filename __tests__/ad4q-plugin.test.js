@@ -32,7 +32,7 @@ import {
   resolveHost,
   shutdownDiscovery,
 } from '../adapter.js';
-import { CH, chanAddr } from '../driver/ad4q/properties.js';
+import { CH, DEV, chanAddr } from '../driver/ad4q/properties.js';
 
 const manifest = JSON.parse(readFileSync(new URL('../soundbase-plugin.json', import.meta.url), 'utf8'));
 const DEVICE_PATH = `/devices/${encodeURIComponent(SIM_DEVICE_ID)}`;
@@ -143,15 +143,21 @@ test('the ANX4 is a product per licensed channel count, 1 to 24, on the AD4Q til
     // the host picks its tile by the native model's id and name; the display name says ANX4
     assert.equal(p.model.name, 'AD4Q');
     assert.match(p.model.displayName, /^Shure ANX4 /);
-    const base = byId[PRODUCT].layout.channel.filter((n) => !(n.type === 'control' && n.propertyId === 'transmitterPower'));
-    assert.deepEqual(p.layout.channel.slice(0, base.length), base, 'the AD4Q card without its IR-preset control');
-    assert.deepEqual(p.layout.channel[base.length], { type: 'value', bind: 'x.shure-ad4q.band', label: 'Band', format: 'text' });
-    assert.deepEqual(p.layout.channel.slice(base.length + 1, base.length + 3).map((n) => n.bind ?? n.propertyId), ['x.shure-ad4q.antenna', 'antenna']);
+    // the AD4Q card, except that the talk switch routes the ANX4's two Dante outputs, and with the band and antenna cells
+    const shared = (nodes) => nodes.filter((n) => !(n.type === 'group' && /Talk switch|Sync presets/.test(n.label)));
+    const base = shared(byId[PRODUCT].layout.channel);
+    assert.deepEqual(shared(p.layout.channel).slice(0, base.length), base, 'the AD4Q card');
+    assert.deepEqual(shared(p.layout.channel).slice(base.length).map((n) => n.bind ?? n.propertyId), ['x.shure-ad4q.band', 'x.shure-ad4q.antenna', 'x.shure-ad4q.activeAntennas', 'antenna']);
+    const talk = p.layout.channel.find((n) => n.type === 'group' && /Talk switch/.test(n.label));
+    assert.deepEqual(talk.children.map((r) => r.children.map((c) => c.propertyId)), [['talkNormalDante', 'talkNormalDanteAlt'], ['talkPressedDante', 'talkPressedDanteAlt']]);
     const sync = p.layout.channel.at(-1);
     assert.equal(sync.label, 'Sync presets');
     assert.equal(sync.children.length, 13);
+    assert.deepEqual(sync, byId[PRODUCT].layout.channel.find((n) => n.type === 'group' && n.label === 'Sync presets'), 'the same presets on every model');
+    assert.ok(p.layout.device.some((n) => n.type === 'group' && n.children.some((c) => c.propertyId === 'transmissionMode')), 'the ANX4 offers its transmission mode');
   }
   assert.equal(manifest.products.length, 26);
+  assert.ok(!byId[PRODUCT].layout.channel.some((n) => n.propertyId === 'transmitterPower'), 'the IR preset power sits in the sync presets now');
 });
 
 test('a unit that drops its session twice in ten minutes is stood down for fifteen', async () => {
@@ -190,11 +196,14 @@ test('the descriptors follow the product the device was added as, not the model 
   const ids = (list) => list.map((p) => p.id);
   // an AD4Q product at an address where an ANX4 now sits: no ANX4 settings are offered, since none would be written
   const asAd4q = ids(propertyDescriptors({ model: 'ANX4', anx4: false }));
-  assert.ok(!asAd4q.includes('antenna') && !asAd4q.includes('syncRfPower') && !asAd4q.includes('transmissionMode'));
-  assert.ok(asAd4q.includes('transmitterPower') && asAd4q.includes('highDensityMode') && asAd4q.includes('antennaBias'));
+  assert.ok(!asAd4q.includes('antenna') && !asAd4q.includes('transmissionMode') && !asAd4q.includes('talkNormalDanteAlt'));
+  assert.ok(asAd4q.includes('transmitterPower') && asAd4q.includes('syncRfPower') && asAd4q.includes('highDensityMode') && asAd4q.includes('antennaBias') && asAd4q.includes('talkNormalXlr'));
   const asAnx4 = ids(propertyDescriptors({ model: 'AD4Q-A', anx4: true }));
-  assert.ok(asAnx4.includes('antenna') && asAnx4.includes('syncRfPower') && asAnx4.includes('transmissionMode'));
-  assert.ok(!asAnx4.includes('transmitterPower') && !asAnx4.includes('highDensityMode') && !asAnx4.includes('quadversity'));
+  assert.ok(asAnx4.includes('antenna') && asAnx4.includes('syncRfPower') && asAnx4.includes('transmissionMode') && asAnx4.includes('talkNormalDanteAlt'));
+  assert.ok(!asAnx4.includes('highDensityMode') && !asAnx4.includes('quadversity') && !asAnx4.includes('talkNormalXlr'));
+  assert.equal(propertyDescriptors({ model: 'AD4Q-A', anx4: false }).find((p) => p.id === 'deviceName').value.maxLength, 8);
+  assert.equal(propertyDescriptors({ model: 'ANX4', anx4: true }).find((p) => p.id === 'deviceName').value.maxLength, 31);
+  assert.deepEqual(propertyDescriptors({ model: 'ANX4', anx4: true }).find((p) => p.id === 'transmissionMode').effects, ['deviceRestart']);
   // without the product, the model decides, as before
   assert.ok(ids(propertyDescriptors({ model: 'ANX4' })).includes('antenna'));
 });
@@ -319,10 +328,11 @@ test('the simulated unit is discovered, then owned and opened by the host', asyn
   ]);
   // frequency diversity carries its guidance beside the control and as a detail cell
   const fd = device.layout.channel.find((n) => n.type === 'group' && /frequency diversity/i.test(n.label));
-  assert.deepEqual(fd.children.map((n) => n.type), ['control', 'text']);
+  assert.deepEqual(fd.children.map((n) => n.type), ['control', 'control', 'text']);
   assert.equal(fd.children[0].propertyId, 'frequencyDiversity');
-  assert.match(fd.children[1].text, /ADX2FD/);
-  assert.match(fd.children[1].text, /unlinks/);
+  assert.equal(fd.children[1].propertyId, 'secondaryFrequency');
+  assert.match(fd.children[2].text, /ADX2FD/);
+  assert.match(fd.children[2].text, /unlinks/);
   const cell = device.layout.channel.findIndex((n) => n.bind === KEYS.diversity);
   assert.equal(device.layout.channel[cell + 1].type, 'text');
   assert.equal(device.layout.channel[cell + 1].region, 'detail');
@@ -340,7 +350,8 @@ test('the simulated unit is discovered, then owned and opened by the host', asyn
 
   // the complete state arrived on device-state
   await waitFor(() => stateFor(stream.records, KEYS.unit).length > 0, 3000, 'state');
-  assert.equal(latest(stream, 'deviceName'), 'AD4Q (simulated)');
+  // an AD4Q holds an eight-character name
+  assert.equal(latest(stream, 'deviceName'), 'AD4Q (si');
   assert.equal(stateFor(stream.records, 'connection')[0].value.connected, true);
   assert.deepEqual(stateFor(stream.records, 'channelName')[0], {
     key: 'channelName',
@@ -354,7 +365,7 @@ test('the simulated unit is discovered, then owned and opened by the host', asyn
   assert.deepEqual(latest(stream, KEYS.toneLevel).channels[1], 'Off');
   assert.deepEqual(latest(stream, KEYS.toneFreq).channels[1], 400);
   assert.deepEqual(latest(stream, KEYS.diversity).channels[1], 'Selection');
-  assert.deepEqual(latest(stream, KEYS.rfPower).channels[1], 'Normal');
+  assert.deepEqual(latest(stream, KEYS.rfPower).channels[1], 'No change', 'a fresh unit leaves the transmitter\'s power alone');
   assert.equal(latest(stream, KEYS.unit).model, 'AD4Q-A');
   assert.equal(latest(stream, KEYS.unit).band, 'G57');
 
@@ -395,8 +406,11 @@ test('a command is accepted with 202 and the unit\'s read-back arrives as state'
   assert.equal((await command('toneLevel', 'Off', 2)).status, 202);
   await waitFor(() => latest(stream, KEYS.toneLevel)?.channels?.[2] === 'Off', 3000, 'the tone to turn off');
 
+  // the unit's own words for the setting, and the plugin's earlier word for it still accepted
   assert.equal((await command('unregisteredTransmitter', 'Block', 2)).status, 202);
-  await waitFor(() => latest(stream, KEYS.unregisteredTx)?.channels?.[2] === 'Block', 3000, 'unregistered transmitter action');
+  await waitFor(() => latest(stream, KEYS.unregisteredTx)?.channels?.[2] === 'Treat as interference', 3000, 'unregistered transmitter action');
+  assert.equal((await command('unregisteredTransmitter', 'Ignore', 2)).status, 202);
+  await waitFor(() => latest(stream, KEYS.unregisteredTx)?.channels?.[2] === 'Ignore', 3000, 'unregistered transmitter ignored');
   assert.equal((await command('fanMode', 'Always on')).status, 202);
   await waitFor(() => latest(stream, KEYS.unit)?.fanMode === 'Always on', 3000, 'fan mode');
 });
@@ -406,8 +420,24 @@ test('out-of-range values are clamped, not rejected', async (t) => {
   t.after(() => stream.close());
   assert.equal((await command('gain', 99, 1)).status, 202);
   await waitFor(() => latest(stream, 'gain')?.channels?.[1] === 42, 3000, 'gain clamped to 42 dB');
+  // the band's own top, not the widest range any model tunes
   assert.equal((await command('frequency', 1500, 4)).status, 202);
-  await waitFor(() => latest(stream, 'frequency')?.channels?.[4] === 1000, 3000, 'frequency clamped to the top of the band');
+  await waitFor(() => latest(stream, 'frequency')?.channels?.[4] === 607.875, 3000, 'frequency clamped to the top of the band');
+  assert.equal((await command('frequency', 100, 4)).status, 202);
+  await waitFor(() => latest(stream, 'frequency')?.channels?.[4] === 470.125, 3000, 'and to its bottom');
+  // the tone generator offers 400 and 1000 Hz; the level reaches 0 dB
+  assert.equal((await command('toneFrequency', 800, 1)).status, 202);
+  await waitFor(() => latest(stream, KEYS.toneFreq)?.channels?.[1] === 1000, 3000, 'tone at 1 kHz');
+  assert.equal((await command('toneFrequency', 20, 1)).status, 202);
+  await waitFor(() => latest(stream, KEYS.toneFreq)?.channels?.[1] === 400, 3000, 'tone at 400 Hz');
+  assert.equal((await command('toneLevel', '0', 1)).status, 202);
+  await waitFor(() => latest(stream, KEYS.toneLevel)?.channels?.[1] === 0, 3000, 'tone at 0 dB');
+  assert.equal((await command('toneLevel', 'Off', 1)).status, 202);
+  // a unit's name is eight characters on an AD4Q, and holds no braces or bars
+  assert.equal((await command('deviceName', 'Rack {A} | left side')).status, 202);
+  await waitFor(() => latest(stream, 'deviceName') === 'Rack A  ', 3000, 'the name the unit can hold');
+  assert.equal((await command('deviceName', 'AD4Q (simulated)')).status, 202);
+  await waitFor(() => latest(stream, 'deviceName') === 'AD4Q (si', 3000, 'the name back');
 });
 
 test('a change made on the unit itself is reported', async (t) => {
@@ -465,12 +495,18 @@ test('the talk switch routes each output on its own, leaving the others as they 
 test('the IR preset\'s RF power is writable', async (t) => {
   const stream = await openEvents();
   t.after(() => stream.close());
+  const addr = chanAddr(3, 0x1212);
   assert.equal((await command('transmitterPower', 'High', 3)).status, 202);
   await waitFor(() => latest(stream, KEYS.rfPower)?.channels?.[3] === 'High', 3000, 'RF power High');
-  assert.equal(getSimulator().store.get(chanAddr(3, CH.RF_POWER)).value[0], 2);
+  assert.equal(getSimulator().store.get(addr).value[0], 1);
+  // the same setting as the sync preset, which reads it back too
+  await waitFor(() => latest(stream, KEYS.sync)?.channels?.[3]?.syncRfPower === 'High', 3000, 'the preset row agrees');
+  assert.equal((await command('syncRfPower', 'Low', 3)).status, 202);
+  await waitFor(() => latest(stream, KEYS.rfPower)?.channels?.[3] === 'Low', 3000, 'RF power Low');
+  assert.equal(getSimulator().store.get(addr).value[0], 2);
   assert.equal((await command('transmitterPower', 'no change', 3)).status, 202);
   await waitFor(() => latest(stream, KEYS.rfPower)?.channels?.[3] === 'No change', 3000, 'RF power left to the transmitter');
-  assert.equal(getSimulator().store.get(chanAddr(3, CH.RF_POWER)).value[0], 0xff);
+  assert.equal(getSimulator().store.get(addr).value[0], 0xff);
 });
 
 test('a transmitter syncing in is reported, and leaving clears it', async (t) => {
@@ -483,10 +519,65 @@ test('a transmitter syncing in is reported, and leaving clears it', async (t) =>
   await waitFor(() => latest(stream, 'battery')?.channels?.[2]?.percent === 87, 3000, 'its battery');
   // the roster slot flashes the identity and type of what was synced, then clears
   await waitFor(() => latest(stream, KEYS.lastSync)?.channels?.[2]?.model === 'ADX2', 3000, 'the last sync');
-  assert.deepEqual(latest(stream, KEYS.lastSync).channels[2], { slot: 1, serial: '48ba2e', model: 'ADX2' });
+  assert.deepEqual(latest(stream, KEYS.lastSync).channels[2], { slot: 1, serial: '48ba2e', model: 'ADX2', name: 'ADX2' });
 
   fake.removeTransmitter(2);
   await waitFor(() => latest(stream, KEYS.transmitter)?.channels?.[2]?.present === false, 3000, 'the transmitter to leave');
+});
+
+test('a transmitter the session reports fills the card when the control port has none to show', async (t) => {
+  const stream = await openEvents();
+  t.after(() => stream.close());
+  const fake = getSimulator();
+  fake.receiveTransmitter(3, { type: 22, name: 'Vox 3', serial: '00aabbcc', battery: 41, minutes: 90, powerMw: 35, muteMode: 0, talkSwitch: 1, lock: 1 });
+  await waitFor(() => latest(stream, KEYS.transmitter)?.channels?.[3]?.present === true, 3000, 'the transmitter');
+  const tx = latest(stream, KEYS.transmitter).channels[3];
+  assert.equal(tx.model, 'ADX3');
+  assert.equal(tx.deviceId, 'Vox 3');
+  assert.equal(tx.powerMw, 35);
+  assert.equal(tx.muteMode, 'OFF');
+  assert.equal(tx.talkSwitch, true);
+  assert.equal(tx.lock, 'Locked');
+  await waitFor(() => latest(stream, 'battery')?.channels?.[3]?.percent === 41, 3000, 'its battery');
+  assert.equal(latest(stream, 'battery').channels[3].lifetimeInMinutes, 90);
+  await waitFor(() => latest(stream, 'transmitterInfo')?.channels?.[3]?.powerLevel === 35, 3000, 'the tile\'s power');
+  fake.removeTransmitter(3);
+  await waitFor(() => latest(stream, KEYS.transmitter)?.channels?.[3]?.present === false, 3000, 'gone again');
+});
+
+test('the unit\'s own faults are device notices, and clear', async (t) => {
+  const fake = getSimulator();
+  fake.setLocal(DEV.OVER_TEMPERATURE, Buffer.from([1]));
+  fake.setLocal(DEV.ANTENNA_FAULT_B, Buffer.from([1]));
+  fake.setLocal(DEV.RF_OVERLOAD_A, Buffer.from([1]));
+  await waitFor(async () => {
+    const w = (await deviceRow()).status.warnings ?? [];
+    return w.some((x) => x.id === 'over-temperature' && /38 °C/.test(x.message)) && w.some((x) => x.id === 'antenna-power-fault' && /antenna B/.test(x.message)) && w.some((x) => x.id === 'rf-overload' && /antenna A/.test(x.message)) ? w : null;
+  }, 3000, 'the three notices');
+  fake.setLocal(DEV.OVER_TEMPERATURE, Buffer.from([0]));
+  fake.setLocal(DEV.ANTENNA_FAULT_B, Buffer.from([0]));
+  fake.setLocal(DEV.RF_OVERLOAD_A, Buffer.from([0]));
+  await waitFor(async () => !((await deviceRow()).status.warnings ?? []).some((x) => ['over-temperature', 'antenna-power-fault', 'rf-overload'].includes(x.id)), 3000, 'the notices to clear');
+  t.diagnostic('faults raised and cleared');
+});
+
+test('the second frequency, the sensitivity, the overload light and the brightness are written and read back', async (t) => {
+  const stream = await openEvents();
+  t.after(() => stream.close());
+  const fake = getSimulator();
+  assert.equal((await command('secondaryFrequency', 1500, 2)).status, 202);
+  await waitFor(() => latest(stream, KEYS.secondaryFrequency)?.channels?.[2] === 607.875, 3000, 'the second frequency, inside the band');
+  assert.equal((await command('interferenceSensitivity', 'aggressive', 2)).status, 202);
+  await waitFor(() => latest(stream, KEYS.interferenceSensitivity)?.channels?.[2] === 'Aggressive', 3000, 'the sensitivity');
+  fake.setLocal(chanAddr(2, CH.PEAK_HOLD), Buffer.from([1]));
+  await waitFor(() => latest(stream, KEYS.peakHold)?.channels?.[2] === true, 3000, 'a peak caught');
+  assert.equal((await command('peakHold', false, 2)).status, 202);
+  await waitFor(() => latest(stream, KEYS.peakHold)?.channels?.[2] === false, 3000, 'cleared');
+  assert.equal((await command('brightness', 'Low')).status, 202);
+  await waitFor(() => latest(stream, KEYS.unit)?.brightness === 'Low', 3000, 'the brightness');
+  assert.equal(latest(stream, KEYS.unit).temperatureC, 38);
+  // identify works through the session when asked for a channel, as it does through the control port
+  assert.equal((await command('identify', true, 2)).status, 202);
 });
 
 test('unlinking a roster slot clears it on the unit and forgets the last sync', async (t) => {

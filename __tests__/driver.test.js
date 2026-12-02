@@ -8,7 +8,7 @@ import { Ad4qDevice, ScanAborted, ScanFailed, WriteRefused } from '../driver/ad4
 import { SlpBrowser } from '../driver/acn/slp.js';
 import { AcnSession } from '../driver/acn/session.js';
 import { FakeAd4q } from '../driver/fake/fake-ad4q.js';
-import { CH, chanAddr, channelsFor, decodeUint, encodeString, isReceiverAdvert, modelOf, isLicensedModel } from '../driver/ad4q/properties.js';
+import { CH, DEV, KEY, chanAddr, channelsFor, decodeUint, encodeString, isReceiverAdvert, modelOf, isLicensedModel } from '../driver/ad4q/properties.js';
 import { DMP, strBatch } from '../driver/acn/pdu.js';
 import { SCAN_OBJ, configEntries, planScan } from '../driver/ad4q/scan.js';
 
@@ -57,8 +57,18 @@ test('every modelled property is read, for the device and all four channels', as
   assert.equal(one.diversity, 'Selection');
   assert.equal(one.interferenceAvoidance, 'Manual');
   assert.equal(one.unregisteredTx, 'Warn');
-  assert.equal(one.rfPower, 'Normal');
+  assert.equal(one.syncRfPower, 'No change', 'the IR preset leaves the transmitter as it is until set');
   assert.equal(one.frequencyMhz, 495);
+  assert.equal(one.secondaryFrequencyMhz, null, 'no second frequency until frequency diversity uses one');
+  assert.equal(one.peakHold, false);
+  assert.equal(one.interference, 'None');
+  assert.equal(one.interferenceSensitivity, 'Conservative');
+  assert.equal(one.txModel, null, 'no transmitter on the channel');
+  assert.equal(one.txName, null);
+  assert.equal(one.txBattery, null);
+  assert.equal(all.device.temperatureC, 38);
+  assert.equal(all.device.brightness, 'Auto');
+  assert.equal(all.device.overTemperature, false);
 });
 
 test('a write goes out with its commit PDU and is read back from the unit', async (t) => {
@@ -285,13 +295,14 @@ test('an ANX4 is read for the channels it is licensed for, counted from the unit
   assert.equal(all.channels[1].syncRfPower, 'No change');
   await device.setChannel(1, 'syncRfPower', 'High');
   await device.setChannel(1, 'syncHandheldOffset', '7 dB');
-  await device.setChannel(1, 'syncLocks', 'Menu');
+  await device.setChannel(1, 'syncLocks', 'Menu lock');
   const again = await device.readAll();
-  assert.deepEqual([again.channels[1].syncRfPower, again.channels[1].syncHandheldOffset, again.channels[1].syncLocks], ['High', '7 dB', 'Menu']);
+  assert.deepEqual([again.channels[1].syncRfPower, again.channels[1].syncHandheldOffset, again.channels[1].syncLocks], ['High', '7 dB', 'Menu lock']);
+  assert.equal(fake.store.get(chanAddr(1, 0x1516)).value[0], 7, 'the ANX4 keeps its presets from 0x1500');
   await device.setChannel(1, 'syncRfPower', 'No change');
   assert.equal((await device.readAll()).channels[1].syncRfPower, 'No change');
   await assert.rejects(device.setChannel(1, 'syncRfPower', 'Loud'), RangeError);
-  // the licence and the antenna pair are string-keyed, as Workbench reads and writes them
+  // the licence and the antenna pair are string-keyed
   assert.equal(await device.countChannels(), 16, 'the licence the unit reports');
   assert.equal(all.channels[1].antenna, 'AB');
   assert.equal(await device.setAntenna(1, 'CD'), 'CD');
@@ -359,10 +370,134 @@ test('the talk switch changes one output without disturbing the rest', async (t)
 
 test('the IR preset RF power writes, including leaving it to the transmitter', async (t) => {
   const { fake, device } = await connected(t);
-  assert.equal(await device.setChannel(2, 'rfPower', 'Low'), 'Low');
-  assert.equal(await device.setChannel(2, 'rfPower', 'High'), 'High');
-  assert.equal(await device.setChannel(2, 'rfPower', 'No change'), 'No change');
-  assert.equal(fake.store.get(chanAddr(2, CH.RF_POWER)).value[0], 0xff);
+  const { syncObj } = await import('../driver/ad4q/properties.js');
+  const addr = chanAddr(2, syncObj('syncRfPower', false));
+  assert.equal(addr, chanAddr(2, 0x1212));
+  // the unit's bytes: 0 normal, 1 high, 2 low, 255 leave it
+  assert.equal(await device.setChannel(2, 'syncRfPower', 'Low'), 'Low');
+  assert.equal(fake.store.get(addr).value[0], 2);
+  assert.equal(await device.setChannel(2, 'syncRfPower', 'High'), 'High');
+  assert.equal(fake.store.get(addr).value[0], 1);
+  assert.equal(await device.setChannel(2, 'syncRfPower', 'Normal'), 'Normal');
+  assert.equal(fake.store.get(addr).value[0], 0);
+  assert.equal(await device.setChannel(2, 'syncRfPower', 'No change'), 'No change');
+  assert.equal(fake.store.get(addr).value[0], 0xff);
+});
+
+test('the sync presets write on an AD4Q at their own base, each with the bytes its list has', async (t) => {
+  const { fake, device } = await connected(t);
+  const { syncObj, syncOptions } = await import('../driver/ad4q/properties.js');
+  const at = (key) => fake.store.get(chanAddr(1, syncObj(key, false))).value;
+  // the gain presets are signed, from -12 to 21 dB, and -128 leaves the transmitter's gain alone
+  assert.equal(await device.setChannel(1, 'syncHandheldOffset', '-12 dB'), '-12 dB');
+  assert.equal(at('syncHandheldOffset').readInt8(0), -12);
+  assert.equal(await device.setChannel(1, 'syncHandheldOffset', 'No change'), 'No change');
+  assert.equal(at('syncHandheldOffset')[0], 0x80);
+  assert.equal(await device.setChannel(1, 'syncPlugOnOffset', '21 dB'), '21 dB');
+  // the pads are a -12 dB trim or off, with -1 for no change
+  assert.equal(await device.setChannel(1, 'syncBodypackPad', '-12 dB'), '-12 dB');
+  assert.equal(at('syncBodypackPad').readInt8(0), -12);
+  assert.equal(await device.setChannel(1, 'syncBodypackPad', 'No change'), 'No change');
+  assert.equal(at('syncBodypackPad')[0], 0xff);
+  assert.equal(await device.setChannel(1, 'syncPlugOnPad', '+12 dB'), '+12 dB');
+  assert.equal(at('syncPlugOnPad').readInt8(0), 12);
+  // the locks: unlock all, lock all, power, menu
+  assert.equal(await device.setChannel(1, 'syncLocks', 'Lock all'), 'Lock all');
+  assert.equal(at('syncLocks')[0], 1);
+  assert.equal(await device.setChannel(1, 'syncLocks', 'Menu lock'), 'Menu lock');
+  assert.equal(at('syncLocks')[0], 4);
+  // phantom power and the high-pass filter take the unit's values only
+  assert.equal(await device.setChannel(1, 'syncPlugOnPhantom', '+12 V'), '+12 V');
+  assert.equal(at('syncPlugOnPhantom')[0], 12);
+  assert.equal(await device.setChannel(1, 'syncPlugOnHpf', '120 Hz'), '120 Hz');
+  assert.equal(at('syncPlugOnHpf')[0], 120);
+  assert.deepEqual(syncOptions('syncPlugOnHpf'), ['Off', '40 Hz', '60 Hz', '80 Hz', '100 Hz', '120 Hz', '140 Hz', '160 Hz', '180 Hz', '200 Hz', '220 Hz', '240 Hz', 'No change']);
+  assert.equal(await device.setChannel(1, 'syncBattery', 'Lithium'), 'Lithium');
+  // custom groups is a plain yes/no: nothing to leave unchanged
+  assert.deepEqual(syncOptions('syncCustomGroups'), ['Do not update', 'Update']);
+  assert.equal(await device.setChannel(1, 'syncCustomGroups', 'Update'), 'Update');
+  await assert.rejects(device.setChannel(1, 'syncCustomGroups', 'No change'), RangeError);
+  await assert.rejects(device.setChannel(1, 'syncLocks', 'All'), RangeError);
+});
+
+test('the tone generator takes two frequencies and levels up to 0 dB; names are held to what the unit takes', async (t) => {
+  const { fake, device } = await connected(t);
+  assert.equal(await device.setChannel(1, 'toneFreqHz', 800), 1000, 'the nearer of 400 and 1000 Hz');
+  assert.equal(await device.setChannel(1, 'toneFreqHz', 500), 400);
+  assert.equal(await device.setChannel(1, 'toneLevelDb', 0), 0);
+  assert.equal(await device.setChannel(1, 'toneLevelDb', -6), -6);
+  assert.equal(await device.setChannel(1, 'toneLevelDb', null), -128);
+  // the unit's name is eight characters on an AD4Q; the unit refuses more
+  await assert.rejects(device.setDevice('name', 'Nine char'), WriteRefused);
+  assert.equal(await device.setDevice('name', 'Eight ch'), 'Eight ch');
+  assert.equal(fake.store.get(DEV.NAME).value.length, 2 + 8);
+});
+
+test('the transmitter bank reads the transmitter being received, and its absence', async (t) => {
+  const { fake, device } = await connected(t);
+  fake.receiveTransmitter(2, { type: 20, name: 'LeadVox', serial: '0048ba2e', battery: 63, health: 90, minutes: 240, powerMw: 35, gainDb: -3, lock: 2, muted: 1, muteMode: 1, talkSwitch: 1, batteryType: 4 });
+  const ch = (await device.readAll()).channels[2];
+  assert.equal(ch.txModel, 'AD3', 'the model from the type byte');
+  assert.equal(ch.txName, 'LeadVox', 'the transmitter\'s own name');
+  assert.equal(ch.txSerial, '0048ba2e');
+  assert.equal(ch.txBattery, 63, 'charge, not health');
+  assert.equal(ch.txBatteryHealth, 90);
+  assert.equal(ch.txBatteryMinutes, 240);
+  assert.equal(ch.txPowerMw, 35);
+  assert.equal(ch.txGainDb, -3);
+  assert.equal(ch.txLock, 'Power lock');
+  assert.equal(ch.txMuted, true);
+  assert.equal(ch.txMuteMode, true);
+  assert.equal(ch.txTalkSwitch, true);
+  assert.equal(ch.txBatteryType, 'Li-ion');
+  assert.equal(ch.txRfPower, 'Normal');
+  assert.equal(ch.txPowerSource, 'Battery');
+  fake.removeTransmitter(2);
+  const gone = (await device.readAll()).channels[2];
+  for (const key of ['txModel', 'txName', 'txSerial', 'txBattery', 'txBatteryMinutes', 'txPowerMw', 'txGainDb', 'txLock', 'txMuted', 'txTalkSwitch']) assert.equal(gone[key], null, `${key} is null again`);
+});
+
+test('identify is an action on the session: the unit flashes and the flag rests', async (t) => {
+  const { fake, device } = await connected(t);
+  await device.identify();
+  await device.identify(3);
+  assert.equal(fake.flashes, 2);
+  assert.equal(fake.store.get(DEV.FLASH).value[0], 0, 'the action leaves nothing set');
+  // the second frequency, the sensitivity, the overload hold's light and the brightness are plain writes
+  assert.equal(await device.setChannel(1, 'secondaryFrequencyMhz', 520.025), 520.025);
+  assert.equal(await device.setChannel(1, 'interferenceSensitivity', 'Aggressive'), 'Aggressive');
+  fake.setLocal(chanAddr(1, CH.PEAK_HOLD), Buffer.from([1]));
+  assert.equal((await device.readAll()).channels[1].peakHold, true);
+  assert.equal(await device.setChannel(1, 'peakHold', false), false);
+  assert.equal(await device.setDevice('brightness', 'High'), 'High');
+  assert.equal(fake.store.get(DEV.BRIGHTNESS).value[0], 3);
+});
+
+test('an ANX4 routes its talk switch over two Dante outputs, with set bits on, and can change mode', async (t) => {
+  const { fake, device } = await connected(t, { licensed: true }, { model: 'ANX4', channels: 4 });
+  const { decodeTalk } = await import('../driver/ad4q/properties.js');
+  const addr = chanAddr(1, CH.TALK_ROUTING);
+  assert.equal(fake.store.get(addr).value[0], 0x33, 'everything routed');
+  assert.deepEqual(decodeTalk(fake.store.get(addr).value, { anx4: true }), { danteNormal: true, danteAltNormal: true, dantePressed: true, danteAltPressed: true });
+  assert.equal(await device.setTalkOutput(1, 'danteAltNormal', false), false);
+  assert.equal(fake.store.get(addr).value[0], 0x31, 'bit 1 cleared');
+  assert.equal(await device.setTalkOutput(1, 'dantePressed', false), false);
+  assert.equal(fake.store.get(addr).value[0], 0x21);
+  assert.equal((await device.readAll()).channels[1].talk.danteNormal, true);
+  await assert.rejects(device.setTalkOutput(1, 'xlrNormal', true), RangeError, 'no XLR on an ANX4');
+  // an antenna mode the unit does not offer on a channel is refused by it
+  await assert.rejects(device.setAntenna(1, 'Auto'), WriteRefused);
+  assert.equal((await device.readAntennas())[1], 'AB', 'and the channel keeps its pair');
+  assert.equal((await device.readAll()).channels[1].activeAntennas, 'AB');
+  assert.equal(await device.setAntenna(1, 'CD'), 'CD');
+  // the transmission mode: the frame takes it and restarts
+  const lost = new Promise((resolve) => device.once('lost', resolve));
+  const restartsBefore = fake.restarts;
+  const held = await device.setTransmissionMode('ULX-D Standard');
+  assert.ok(held === 'ULX-D Standard' || held === null, `read back ${held}`);
+  await lost;
+  assert.equal(fake.restarts, restartsBefore + 1);
+  assert.equal(fake.anxKeys.get(KEY.TRANSMISSION_MODE)[0], 0);
 });
 
 test('the transmitter bank reads as absent until one is synced, and the roster flashes', async (t) => {
@@ -627,16 +762,16 @@ test('an ANX4 added with one channel count reports the licence it now holds', as
 
 test('an ANX4 is not subscribed to its sync presets, which the refresh reads', async (t) => {
   const { fake, device } = await connected(t, { licensed: true }, { model: 'ANX4', channels: 4 });
-  const { SYNC_PRESETS, CHANNEL_PROPS, chanAddr: addrOf } = await import('../driver/ad4q/properties.js');
+  const { SYNC_PRESETS, CHANNEL_PROPS, propsFor, syncObj, chanAddr: addrOf } = await import('../driver/ad4q/properties.js');
   const subscribed = new Set();
   for (const ctl of fake.controllers.values()) for (const a of ctl.subscribed) subscribed.add(a);
   await device.subscribeAll();
   await delay(300);
   for (const ctl of fake.controllers.values()) for (const a of ctl.subscribed) subscribed.add(a);
-  const syncObjs = Object.values(SYNC_PRESETS).map((p) => p.obj);
+  const syncObjs = Object.keys(SYNC_PRESETS).map((key) => syncObj(key, true));
   for (let c = 1; c <= 4; c += 1) {
     for (const obj of syncObjs) assert.ok(!subscribed.has(addrOf(c, obj)), `sync preset 0x${obj.toString(16)} on channel ${c} is not subscribed`);
-    for (const p of CHANNEL_PROPS.filter((p) => p.subscribe !== false)) assert.ok(subscribed.has(addrOf(c, p.obj)), `${p.key} on channel ${c} is subscribed`);
+    for (const p of propsFor(CHANNEL_PROPS, true).filter((p) => p.subscribe !== false)) assert.ok(subscribed.has(addrOf(c, p.obj)), `${p.key} on channel ${c} is subscribed`);
   }
   // a preset changed on the unit shows on the next read all the same
   assert.equal((await device.readAll()).channels[2].syncRfPower, 'No change');

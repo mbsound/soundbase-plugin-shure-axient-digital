@@ -42,6 +42,7 @@ import {
   rosterAddrs,
   rosterIdAddr,
   SYNC_PRESETS,
+  syncObj,
   KEY,
   STRING_KEYS_FROM,
   versionAtLeast,} from '../ad4q/properties.js';
@@ -69,7 +70,7 @@ const i32 = (n) => {
 };
 
 const FAIL_OUT_OF_RANGE = 5;
-// what an AD4D sends after a committed SET, as captured: GET_FAIL, no address, code 1
+// what an AD4D sends after a committed SET: GET_FAIL, no address, code 1
 const NO_ADDRESS_REPLY = Buffer.from([0x70, 0x06, DMP.GET_FAIL, 0x00, 0x00, 0x01]);
 
 export class FakeAd4q {
@@ -124,7 +125,11 @@ export class FakeAd4q {
     if (this.anx4) {
       this.anxKeys.set(KEY.LICENSED_CHANNELS, u16(this.channels));
       this.anxKeys.set(KEY.TRANSMISSION_MODE, u8(2)); // Axient Digital Standard
-      for (let c = 1; c <= this.channels; c += 1) this.anxKeys.set(KEY.antennaSelection(c), u8(0));
+      this.anxKeys.set(KEY.SET_TRANSMISSION_MODE, u8(2));
+      for (let c = 1; c <= this.channels; c += 1) {
+        this.anxKeys.set(KEY.antennaSelection(c), u8(0));
+        this.anxKeys.set(KEY.activeAntennas(c), u8(0));
+      }
     }
     this.host = host;
     this.uacn = uacn ?? `${model} (simulated)`;
@@ -140,6 +145,8 @@ export class FakeAd4q {
     this.timers = [];
     /** every SET received, `{ addr, value, committed }`, for tests */
     this.writes = [];
+    /** how many identify flashes were asked for, for tests */
+    this.flashes = 0;
     /** how many controllers have JOINed */
     this.joins = 0;
     this.store = new Map();
@@ -170,21 +177,33 @@ export class FakeAd4q {
     put(DEV.MODEL, encodeString(this.anx4 ? this.model : `${this.model}-A`));
     put(DEV.SERIAL, encodeString('SIM000001'));
     put(DEV.FIRMWARE, encodeString(this.firmware));
-    put(DEV.NAME, encodeString(this.uacn.slice(0, 31)), (v) => v.length >= 2);
+    // the unit's name: 8 characters on an AD4Q or AD4D, 31 on an ANX4, never empty
+    const nameMax = this.anx4 ? 31 : 8;
+    put(DEV.NAME, encodeString(this.uacn.slice(0, nameMax)), (v) => v.length >= 3 && v.length <= 2 + nameMax);
     put(DEV.POWER_LOCK, u8(0), inSet(0, 1));
     put(DEV.FAN_ALWAYS_ON, u8(0), inSet(0, 1));
     put(DEV.PANEL_LOCK, u8(0), inSet(0, 1));
+    put(DEV.TEMPERATURE_C, u8(38));
+    put(DEV.SERVICE_FANS, u8(0));
+    put(DEV.OVER_TEMPERATURE, u8(0));
+    put(DEV.BRIGHTNESS, u8(0), inSet(0, 1, 2, 3));
+    // identify: an action on the AD4Q/AD4D, a flag on the ANX4
+    put(DEV.FLASH, u8(0), inSet(0, 1));
+    if (!this.anx4) put(DEV.STOP_FLASH, u8(0), inSet(1));
     if (!this.anx4) put(DEV.BAND, encodeString('G57'), (v) => ['G53', 'G54', 'G55', 'G56', 'G57', 'G57+', 'G62', 'G63', 'H54'].includes(v.subarray(2).toString('ascii')));
     put(DEV.HD_MODE, u8(0), inSet(0, 1));
     if (!this.anx4) {
       put(DEV.QUADVERSITY, u8(0));
       put(DEV.ANTENNA_BIAS, u8(0), inSet(0, 1));
+      for (const addr of [DEV.RF_OVERLOAD_A, DEV.RF_OVERLOAD_B, DEV.RF_OVERLOAD_C, DEV.RF_OVERLOAD_D]) put(addr, u8(0));
+      for (const addr of [DEV.ANTENNA_FAULT_A, DEV.ANTENNA_FAULT_B, DEV.ANTENNA_FAULT_C, DEV.ANTENNA_FAULT_D]) put(addr, u8(0));
     } else {
-      // the ANX4 as read 2026-10-28: four named antennas, no unit band, no scan range
+      // four named antennas with a fault flag each, no unit band, no scan range
       put(DEV.ANTENNA_A, encodeString('Antenna A'));
       put(DEV.ANTENNA_B, encodeString('Antenna B'));
       put(DEV.ANTENNA_C, encodeString('Antenna C'));
       put(DEV.ANTENNA_D, encodeString('Antenna D'));
+      for (const addr of [DEV.ANX4_ANTENNA_FAULT_A, DEV.ANX4_ANTENNA_FAULT_B, DEV.ANX4_ANTENNA_FAULT_C, DEV.ANX4_ANTENNA_FAULT_D]) put(addr, u8(0));
     }
     const g = this.scanGeometry;
     if (!this.anx4) {
@@ -198,30 +217,45 @@ export class FakeAd4q {
       put(at(CH.NAME), encodeString(this.anx4 ? `Ch.${String(c).padStart(2, '0')}` : `Channel${c}`), (v) => v.length >= 2 && v.readUInt16BE(0) <= 10);
       if (this.anx4) {
         put(at(CH.BAND), encodeString('G57+'));
-        // the sync presets as a fresh unit reads them: every row "No change"
-        for (const p of Object.values(SYNC_PRESETS)) put(at(p.obj), u8(0xff), (v) => v.length === 1);
+        put(at(CH.BAND_LOW_KHZ), u32(470_125));
+        put(at(CH.BAND_HIGH_KHZ), u32(607_875));
+        put(at(CH.FLASH), u8(0), inSet(0, 1));
+      } else {
+        put(at(CH.START_FLASH), u8(0), inSet(1));
+        put(at(CH.STOP_FLASH), u8(0), inSet(1));
+      }
+      // the sync presets as a fresh unit reads them: every row its "no change" value, and each
+      // takes only the bytes its list has
+      for (const [key, p] of Object.entries(SYNC_PRESETS)) {
+        const allowed = new Set([...Object.values(p.values).map((n) => n & 0xff), ...(p.noChange === null ? [] : [(p.noChange ?? 0xff) & 0xff])]);
+        const resting = p.noChange === null ? Object.values(p.values)[0] : (p.noChange ?? 0xff) & 0xff;
+        put(at(syncObj(key, this.anx4)), u8(resting), (v) => v.length === 1 && allowed.has(v[0]));
       }
       put(at(CH.GAIN_DB), u8(0), range(-18, 42));
       put(at(CH.MUTE), u8(0), inSet(0, 1));
       put(at(CH.OVERLOAD_HOLD), u8(0), inSet(0, 1));
-      put(at(CH.TONE_ACTIVE), u8(0));
-      put(at(CH.TONE_FREQ_HZ), u16(400), range(20, 20_000));
-      put(at(CH.TONE_LEVEL_DB), u8(0x80), (v) => v[0] === 0x80 || (v.readInt8(0) >= -60 && v.readInt8(0) <= -12));
-      put(at(CH.FREQ_KHZ), u32(470_000 + c * 25_000), (v) => {
+      put(at(CH.PEAK_HOLD), u8(0), inSet(0, 1));
+      // two tone frequencies; a level from -60 to 0 in 6 dB steps, or -128 for off
+      put(at(CH.TONE_FREQ_HZ), u16(400), (v) => v.length === 2 && [400, 1000].includes(v.readUInt16BE(0)));
+      put(at(CH.TONE_LEVEL_DB), u8(0x80), (v) => v[0] === 0x80 || (v.readInt8(0) >= -60 && v.readInt8(0) <= 0 && v.readInt8(0) % 6 === 0));
+      const inRange = (v) => {
         const khz = v.readUInt32BE(0);
         return khz >= 470_000 && khz <= 1_000_000 && khz % 25 === 0;
-      });
+      };
+      put(at(CH.FREQ_KHZ), u32(470_000 + c * 25_000), inRange);
+      put(at(CH.SECONDARY_FREQ_KHZ), u32(0), (v) => v.readUInt32BE(0) === 0 || inRange(v));
       put(at(CH.DIVERSITY), u8(2), inSet(0, 2, 4));
+      put(at(CH.INTERFERENCE), u8(0));
       put(at(CH.INTERFERENCE_AVOIDANCE), u8(1), inSet(0, 1, 2));
+      put(at(CH.INTERFERENCE_SENSITIVITY), u8(0), inSet(0, 1));
       put(at(CH.UNREGISTERED_TX), u8(1), inSet(0, 1, 2));
-      put(at(CH.RF_POWER), u8(1), inSet(0, 1, 2, 0xff));
-      put(at(CH.TALK_ROUTING), u8(0));
-      // no transmitter paired: the sentinel values the unit reports until an IR sync
-      put(at(CH.TX_MODEL), encodeString(''));
-      put(at(CH.TX_SERIAL), u32(0xffffffff));
-      put(at(CH.TX_BATTERY), u8(0xff));
+      // the ANX4's routing byte covers its two Dante outputs with set bits on; the AD4Q's four outputs with set bits off
+      put(at(CH.TALK_ROUTING), u8(this.anx4 ? 0x33 : 0));
+      // no transmitter on the channel: the sentinel values the unit reports until one arrives
+      this.#clearTransmitter(c, put);
       for (const addr of rosterAddrs(c)) put(addr, Buffer.alloc(16), (v) => v.length === 16);
       put(at(CH.ENCRYPTION), u8(0), inSet(0, 3));
+      put(at(CH.ENCRYPTION_ERROR), u8(0));
       put(at(CH.RF_LEVEL_A), i16(-900));
       put(at(CH.RF_LEVEL_B), i16(-920));
       put(at(CH.AUDIO_LEVEL), i32(-115));
@@ -233,34 +267,78 @@ export class FakeAd4q {
     }
   }
 
+  /** The transmitter bank's "nothing here" values, written with `write` (a seed or a pushed change). */
+  #clearTransmitter(channel, write) {
+    const at = (obj) => chanAddr(channel, obj);
+    write(at(CH.TX_TYPE), u8(0xff));
+    write(at(CH.TX_NAME), encodeString(''));
+    write(at(CH.TX_SERIAL), u32(0xffffffff));
+    write(at(CH.TX_BATT_CHARGE), u8(0xff));
+    write(at(CH.TX_BATT_HEALTH), u8(0xff));
+    write(at(CH.TX_BATT_BARS), u8(0xff));
+    write(at(CH.TX_BATT_MINUTES), u16(0xffff));
+    write(at(CH.TX_BATT_TYPE), u8(0xff));
+    write(at(CH.TX_RF_POWER), u8(0xff));
+    write(at(CH.TX_POWER_MW), this.anx4 ? i16(-1) : u16(0));
+    write(at(CH.TX_GAIN), u8(0x80));
+    write(at(CH.TX_MUTED), u8(0xff));
+    write(at(CH.TX_MUTE_MODE), u8(0xff));
+    write(at(CH.TX_LOCK), u8(0xff));
+    write(at(CH.TX_TALK_SWITCH), u8(0xff));
+    write(at(CH.TX_ENCRYPTION), u8(0xff));
+    write(at(CH.TX_POWER_SOURCE), u8(0xff));
+  }
+
+  /** A transmitter arrives on a channel, as the unit reports it through the transmitter bank. */
+  receiveTransmitter(channel, { type = 15, name = 'LeadVox', serial = '0048ba2e', battery = 100, health = 97, minutes = 125, powerMw = 10, gainDb = 12, bars = 5, lock = 0, muted = 0, muteMode = 1, talkSwitch = 0, batteryType = 4 } = {}) {
+    const at = (obj) => chanAddr(channel, obj);
+    this.setLocal(at(CH.TX_TYPE), u8(type));
+    this.setLocal(at(CH.TX_NAME), encodeString(name.slice(0, 8)));
+    this.setLocal(at(CH.TX_SERIAL), Buffer.from(serial, 'hex'));
+    this.setLocal(at(CH.TX_BATT_CHARGE), u8(battery));
+    this.setLocal(at(CH.TX_BATT_HEALTH), u8(health));
+    this.setLocal(at(CH.TX_BATT_BARS), u8(bars));
+    this.setLocal(at(CH.TX_BATT_MINUTES), u16(minutes));
+    this.setLocal(at(CH.TX_BATT_TYPE), u8(batteryType));
+    this.setLocal(at(CH.TX_RF_POWER), u8(0));
+    this.setLocal(at(CH.TX_POWER_MW), this.anx4 ? i16(powerMw) : u16(powerMw));
+    this.setLocal(at(CH.TX_GAIN), u8(gainDb & 0xff));
+    this.setLocal(at(CH.TX_MUTED), u8(muted));
+    this.setLocal(at(CH.TX_MUTE_MODE), u8(muteMode));
+    this.setLocal(at(CH.TX_LOCK), u8(lock));
+    this.setLocal(at(CH.TX_TALK_SWITCH), u8(talkSwitch));
+    this.setLocal(at(CH.TX_ENCRYPTION), u8(0));
+    this.setLocal(at(CH.TX_POWER_SOURCE), u8(1));
+  }
+
   /**
-   * IR-sync a transmitter into a channel, as the unit reports it: the status bank
-   * fills in, and the roster slot flashes the identity and type before clearing.
+   * IR-sync a transmitter into a channel, as the unit reports it: the transmitter bank
+   * fills in, and the roster slot flashes the identity, type and name before clearing.
    */
-  syncTransmitter(channel, slot, { model = 'ADX2', serial = '0048ba2e', battery = 100 } = {}) {
+  syncTransmitter(channel, slot, { model = 'ADX2', serial = '0048ba2e', battery = 100, name = model } = {}) {
     const guid = Object.entries(TX_MODEL_BY_GUID).find(([, m]) => m === model)?.[0];
-    if (!guid || slot < 1 || slot > ROSTER_SLOTS) throw new RangeError('unknown model or slot');
-    this.setLocal(chanAddr(channel, CH.TX_MODEL), encodeString(model));
-    this.setLocal(chanAddr(channel, CH.TX_SERIAL), Buffer.from(serial, 'hex'));
-    this.setLocal(chanAddr(channel, CH.TX_BATTERY), u8(battery));
+    const type = { ADX2: 15, AD3: 20 }[model];
+    if (!guid || !type || slot < 1 || slot > ROSTER_SLOTS) throw new RangeError('unknown model or slot');
+    this.receiveTransmitter(channel, { type, name, serial, battery });
     const id = Buffer.concat([u8(0xff), Buffer.from(serial.slice(2), 'hex'), Buffer.from('000011dda000000eddcccccc', 'hex')]);
     const idAddr = rosterIdAddr(channel, slot);
     const guidAddr = idAddr + 0x10;
+    const nameAddr = idAddr + 0x20;
     this.setLocal(idAddr, id);
     this.setLocal(guidAddr, Buffer.from(guid.replaceAll('-', ''), 'hex'));
+    this.setLocal(nameAddr, encodeString(name.slice(0, 8)));
     const timer = setTimeout(() => {
       this.setLocal(idAddr, Buffer.alloc(16));
       this.setLocal(guidAddr, Buffer.alloc(16));
+      this.setLocal(nameAddr, encodeString(''));
     }, 200);
     timer.unref?.();
     this.timers.push(timer);
   }
 
-  /** The transmitter leaves: the status bank goes back to its sentinels. */
+  /** The transmitter leaves: the bank goes back to its sentinels. */
   removeTransmitter(channel) {
-    this.setLocal(chanAddr(channel, CH.TX_MODEL), encodeString(''));
-    this.setLocal(chanAddr(channel, CH.TX_SERIAL), u32(0xffffffff));
-    this.setLocal(chanAddr(channel, CH.TX_BATTERY), u8(0xff));
+    this.#clearTransmitter(channel, (addr, value) => this.setLocal(addr, value));
   }
 
   /** Change a value as the unit itself would, pushing an EVENT to subscribers. */
@@ -286,7 +364,7 @@ export class FakeAd4q {
       for (let c = 1; c <= this.channels; c += 1) {
         this.setLocal(chanAddr(c, CH.RF_LEVEL_A), i16(base - c * 10));
         this.setLocal(chanAddr(c, CH.RF_LEVEL_B), i16(base - 20 - c * 10));
-        const toneOn = this.store.get(chanAddr(c, CH.TONE_ACTIVE))?.value[0] === 1;
+        const toneOn = this.store.get(chanAddr(c, CH.TONE_LEVEL_DB))?.value[0] !== 0x80;
         this.setLocal(chanAddr(c, CH.AUDIO_LEVEL), i32(toneOn ? -18 : -115));
       }
     }, 100);
@@ -457,7 +535,7 @@ export class FakeAd4q {
       }
     }
     if (addr === DEV.BAND) {
-      // what each band scans, as read from an AD4D-A; a band not listed keeps the current limits
+      // the span each band scans; a band not listed keeps the current limits
       const band = this.store.get(DEV.BAND).value.subarray(2).toString('ascii');
       const span = { G53: [470_125, 509_875], G57: [470_125, 607_875], 'G57+': [470_125, 607_875], G62: [510_100, 529_900], H54: [520_125, 636_000] }[band];
       if (span) {
@@ -472,12 +550,13 @@ export class FakeAd4q {
       if (addr === chanAddr(c, SCAN_OBJ.START)) this.#startScan(c);
       else if (addr === chanAddr(c, SCAN_OBJ.RELEASE)) this.#stopScan();
     }
-    // setting a tone level lights the tone indicator for a moment
+    // a flash request: the unit takes the action and the flag rests at 0 again
+    for (const flash of [DEV.FLASH, DEV.STOP_FLASH]) {
+      if (addr === flash && this.store.get(addr).value[0] !== 0) { this.flashes += 1; this.store.get(addr).value = u8(0); }
+    }
     for (let c = 1; c <= this.channels; c += 1) {
-      if (addr === chanAddr(c, CH.TONE_LEVEL_DB)) {
-        this.setLocal(chanAddr(c, CH.TONE_ACTIVE), u8(1));
-        const timer = setTimeout(() => this.setLocal(chanAddr(c, CH.TONE_ACTIVE), u8(0)), 300);
-        timer.unref?.();
+      for (const obj of [CH.START_FLASH, CH.STOP_FLASH, CH.FLASH]) {
+        if (addr === chanAddr(c, obj) && this.store.get(addr)?.value[0] !== 0) { this.flashes += 1; this.store.get(addr).value = u8(0); }
       }
     }
   }
@@ -508,9 +587,21 @@ export class FakeAd4q {
       if (!versionAtLeast(this.firmware, STRING_KEYS_FROM)) return [reply(DMP.GET_FAIL, u8(2))];
       if (vector === DMP.GET) return [reply(DMP.GET_REPLY, this.anxKeys.get(key))];
       if (vector === DMP.SET && /ANTENNA_SELECTION_MODE/.test(key)) {
+        // this unit offers its channels the two pairs only; a mode it cannot offer is refused
         if (value.length !== 1 || value[0] > 1) return [reply(DMP.SET_FAIL, u8(5))];
-        // the unit applies it a moment later, as Workbench sees
-        setTimeout(() => this.anxKeys.set(key, Buffer.from(value)), 100);
+        // the unit applies it a moment later
+        setTimeout(() => {
+          this.anxKeys.set(key, Buffer.from(value));
+          this.anxKeys.set(key.replace('ANTENNA_SELECTION_MODE', 'ACTIVE_ANTENNAS'), Buffer.from(value));
+        }, 100);
+        return [];
+      }
+      if (vector === DMP.SET && key === KEY.SET_TRANSMISSION_MODE) {
+        if (value.length !== 1 || value[0] > 3) return [reply(DMP.SET_FAIL, u8(5))];
+        // the frame takes the new mode and restarts into it
+        this.anxKeys.set(KEY.SET_TRANSMISSION_MODE, Buffer.from(value));
+        this.anxKeys.set(KEY.TRANSMISSION_MODE, Buffer.from(value));
+        this.#restart();
         return [];
       }
     }
