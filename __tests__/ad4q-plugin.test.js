@@ -324,14 +324,13 @@ test('the simulated unit is discovered, then owned and opened by the host', asyn
     ['Normal', 'row', ['XLR', 'TRS', 'AES3', 'Dante']],
     ['Pressed', 'row', ['XLR', 'TRS', 'AES3', 'Dante']],
   ]);
-  // frequency diversity carries its guidance beside the control, and nowhere on the grid card
+  // the card draws every text node of the channel slot, grouped or not, so the slot carries none
   const fd = device.layout.channel.find((n) => n.type === 'group' && /frequency diversity/i.test(n.label));
-  assert.deepEqual(fd.children.map((n) => n.type), ['control', 'control', 'text']);
+  assert.deepEqual(fd.children.map((n) => n.type), ['control', 'control']);
   assert.equal(fd.children[0].propertyId, 'frequencyDiversity');
   assert.equal(fd.children[1].propertyId, 'secondaryFrequency');
-  assert.match(fd.children[2].text, /ADX2FD/);
-  assert.match(fd.children[2].text, /unlinks/);
-  assert.ok(!device.layout.channel.some((n) => n.type === 'text'), 'no paragraph is drawn over the card');
+  const texts = (nodes) => nodes.flatMap((n) => (n.type === 'text' ? [n] : n.children ? texts(n.children) : []));
+  assert.equal(texts(device.layout.channel).length, 0, 'no paragraph is drawn over the card');
   // HD mode, a device setting, carries its warning in the device slot
   const hd = device.layout.device.find((n) => n.type === 'group' && /hd mode/i.test(n.label));
   assert.deepEqual(hd.children.map((n) => n.type), ['control', 'text']);

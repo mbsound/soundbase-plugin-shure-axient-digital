@@ -315,11 +315,6 @@
                 "type": "control",
                 "propertyId": "secondaryFrequency",
                 "label": "Frequency 2 (MHz)"
-              },
-              {
-                "type": "text",
-                "text": "Selection: two AD transmitters, one per frequency. Combining: one ADX2FD dual-frequency transmitter. Switching to Combining unlinks every paired transmitter.",
-                "tone": "info"
               }
             ]
           },
@@ -835,11 +830,6 @@
                 "type": "control",
                 "propertyId": "secondaryFrequency",
                 "label": "Frequency 2 (MHz)"
-              },
-              {
-                "type": "text",
-                "text": "Selection: two AD transmitters, one per frequency. Combining: one ADX2FD dual-frequency transmitter. Switching to Combining unlinks every paired transmitter.",
-                "tone": "info"
               }
             ]
           },
@@ -1354,11 +1344,6 @@
                 "type": "control",
                 "propertyId": "secondaryFrequency",
                 "label": "Frequency 2 (MHz)"
-              },
-              {
-                "type": "text",
-                "text": "Selection: two AD transmitters, one per frequency. Combining: one ADX2FD dual-frequency transmitter. Switching to Combining unlinks every paired transmitter.",
-                "tone": "info"
               }
             ]
           },
@@ -1888,11 +1873,6 @@
                 "type": "control",
                 "propertyId": "secondaryFrequency",
                 "label": "Frequency 2 (MHz)"
-              },
-              {
-                "type": "text",
-                "text": "Selection: two AD transmitters, one per frequency. Combining: one ADX2FD dual-frequency transmitter. Switching to Combining unlinks every paired transmitter.",
-                "tone": "info"
               }
             ]
           },
@@ -2422,11 +2402,6 @@
                 "type": "control",
                 "propertyId": "secondaryFrequency",
                 "label": "Frequency 2 (MHz)"
-              },
-              {
-                "type": "text",
-                "text": "Selection: two AD transmitters, one per frequency. Combining: one ADX2FD dual-frequency transmitter. Switching to Combining unlinks every paired transmitter.",
-                "tone": "info"
               }
             ]
           },
@@ -2956,11 +2931,6 @@
                 "type": "control",
                 "propertyId": "secondaryFrequency",
                 "label": "Frequency 2 (MHz)"
-              },
-              {
-                "type": "text",
-                "text": "Selection: two AD transmitters, one per frequency. Combining: one ADX2FD dual-frequency transmitter. Switching to Combining unlinks every paired transmitter.",
-                "tone": "info"
               }
             ]
           },
@@ -3490,11 +3460,6 @@
                 "type": "control",
                 "propertyId": "secondaryFrequency",
                 "label": "Frequency 2 (MHz)"
-              },
-              {
-                "type": "text",
-                "text": "Selection: two AD transmitters, one per frequency. Combining: one ADX2FD dual-frequency transmitter. Switching to Combining unlinks every paired transmitter.",
-                "tone": "info"
               }
             ]
           },
@@ -4024,11 +3989,6 @@
                 "type": "control",
                 "propertyId": "secondaryFrequency",
                 "label": "Frequency 2 (MHz)"
-              },
-              {
-                "type": "text",
-                "text": "Selection: two AD transmitters, one per frequency. Combining: one ADX2FD dual-frequency transmitter. Switching to Combining unlinks every paired transmitter.",
-                "tone": "info"
               }
             ]
           },
@@ -4558,11 +4518,6 @@
                 "type": "control",
                 "propertyId": "secondaryFrequency",
                 "label": "Frequency 2 (MHz)"
-              },
-              {
-                "type": "text",
-                "text": "Selection: two AD transmitters, one per frequency. Combining: one ADX2FD dual-frequency transmitter. Switching to Combining unlinks every paired transmitter.",
-                "tone": "info"
               }
             ]
           },
@@ -5092,11 +5047,6 @@
                 "type": "control",
                 "propertyId": "secondaryFrequency",
                 "label": "Frequency 2 (MHz)"
-              },
-              {
-                "type": "text",
-                "text": "Selection: two AD transmitters, one per frequency. Combining: one ADX2FD dual-frequency transmitter. Switching to Combining unlinks every paired transmitter.",
-                "tone": "info"
               }
             ]
           },
@@ -5626,11 +5576,6 @@
                 "type": "control",
                 "propertyId": "secondaryFrequency",
                 "label": "Frequency 2 (MHz)"
-              },
-              {
-                "type": "text",
-                "text": "Selection: two AD transmitters, one per frequency. Combining: one ADX2FD dual-frequency transmitter. Switching to Combining unlinks every paired transmitter.",
-                "tone": "info"
               }
             ]
           },
@@ -6160,11 +6105,6 @@
                 "type": "control",
                 "propertyId": "secondaryFrequency",
                 "label": "Frequency 2 (MHz)"
-              },
-              {
-                "type": "text",
-                "text": "Selection: two AD transmitters, one per frequency. Combining: one ADX2FD dual-frequency transmitter. Switching to Combining unlinks every paired transmitter.",
-                "tone": "info"
               }
             ]
           },
@@ -6694,11 +6634,6 @@
                 "type": "control",
                 "propertyId": "secondaryFrequency",
                 "label": "Frequency 2 (MHz)"
-              },
-              {
-                "type": "text",
-                "text": "Selection: two AD transmitters, one per frequency. Combining: one ADX2FD dual-frequency transmitter. Switching to Combining unlinks every paired transmitter.",
-                "tone": "info"
               }
             ]
           },
@@ -7228,11 +7163,6 @@
                 "type": "control",
                 "propertyId": "secondaryFrequency",
                 "label": "Frequency 2 (MHz)"
-              },
-              {
-                "type": "text",
-                "text": "Selection: two AD transmitters, one per frequency. Combining: one ADX2FD dual-frequency transmitter. Switching to Combining unlinks every paired transmitter.",
-                "tone": "info"
               }
             ]
           },
@@ -7762,11 +7692,6 @@
                 "type": "control",
                 "propertyId": "secondaryFrequency",
                 "label": "Frequency 2 (MHz)"
-              },
-              {
-                "type": "text",
-                "text": "Selection: two AD transmitters, one per frequency. Combining: one ADX2FD dual-frequency transmitter. Switching to Combining unlinks every paired transmitter.",
-                "tone": "info"
               }
             ]
           },
@@ -8296,11 +8221,6 @@
                 "type": "control",
                 "propertyId": "secondaryFrequency",
                 "label": "Frequency 2 (MHz)"
-              },
-              {
-                "type": "text",
-                "text": "Selection: two AD transmitters, one per frequency. Combining: one ADX2FD dual-frequency transmitter. Switching to Combining unlinks every paired transmitter.",
-                "tone": "info"
               }
             ]
           },
@@ -8830,11 +8750,6 @@
                 "type": "control",
                 "propertyId": "secondaryFrequency",
                 "label": "Frequency 2 (MHz)"
-              },
-              {
-                "type": "text",
-                "text": "Selection: two AD transmitters, one per frequency. Combining: one ADX2FD dual-frequency transmitter. Switching to Combining unlinks every paired transmitter.",
-                "tone": "info"
               }
             ]
           },
@@ -9364,11 +9279,6 @@
                 "type": "control",
                 "propertyId": "secondaryFrequency",
                 "label": "Frequency 2 (MHz)"
-              },
-              {
-                "type": "text",
-                "text": "Selection: two AD transmitters, one per frequency. Combining: one ADX2FD dual-frequency transmitter. Switching to Combining unlinks every paired transmitter.",
-                "tone": "info"
               }
             ]
           },
@@ -9898,11 +9808,6 @@
                 "type": "control",
                 "propertyId": "secondaryFrequency",
                 "label": "Frequency 2 (MHz)"
-              },
-              {
-                "type": "text",
-                "text": "Selection: two AD transmitters, one per frequency. Combining: one ADX2FD dual-frequency transmitter. Switching to Combining unlinks every paired transmitter.",
-                "tone": "info"
               }
             ]
           },
@@ -10432,11 +10337,6 @@
                 "type": "control",
                 "propertyId": "secondaryFrequency",
                 "label": "Frequency 2 (MHz)"
-              },
-              {
-                "type": "text",
-                "text": "Selection: two AD transmitters, one per frequency. Combining: one ADX2FD dual-frequency transmitter. Switching to Combining unlinks every paired transmitter.",
-                "tone": "info"
               }
             ]
           },
@@ -10966,11 +10866,6 @@
                 "type": "control",
                 "propertyId": "secondaryFrequency",
                 "label": "Frequency 2 (MHz)"
-              },
-              {
-                "type": "text",
-                "text": "Selection: two AD transmitters, one per frequency. Combining: one ADX2FD dual-frequency transmitter. Switching to Combining unlinks every paired transmitter.",
-                "tone": "info"
               }
             ]
           },
@@ -11500,11 +11395,6 @@
                 "type": "control",
                 "propertyId": "secondaryFrequency",
                 "label": "Frequency 2 (MHz)"
-              },
-              {
-                "type": "text",
-                "text": "Selection: two AD transmitters, one per frequency. Combining: one ADX2FD dual-frequency transmitter. Switching to Combining unlinks every paired transmitter.",
-                "tone": "info"
               }
             ]
           },
@@ -12034,11 +11924,6 @@
                 "type": "control",
                 "propertyId": "secondaryFrequency",
                 "label": "Frequency 2 (MHz)"
-              },
-              {
-                "type": "text",
-                "text": "Selection: two AD transmitters, one per frequency. Combining: one ADX2FD dual-frequency transmitter. Switching to Combining unlinks every paired transmitter.",
-                "tone": "info"
               }
             ]
           },
@@ -12568,11 +12453,6 @@
                 "type": "control",
                 "propertyId": "secondaryFrequency",
                 "label": "Frequency 2 (MHz)"
-              },
-              {
-                "type": "text",
-                "text": "Selection: two AD transmitters, one per frequency. Combining: one ADX2FD dual-frequency transmitter. Switching to Combining unlinks every paired transmitter.",
-                "tone": "info"
               }
             ]
           },
@@ -13102,11 +12982,6 @@
                 "type": "control",
                 "propertyId": "secondaryFrequency",
                 "label": "Frequency 2 (MHz)"
-              },
-              {
-                "type": "text",
-                "text": "Selection: two AD transmitters, one per frequency. Combining: one ADX2FD dual-frequency transmitter. Switching to Combining unlinks every paired transmitter.",
-                "tone": "info"
               }
             ]
           },
@@ -13636,11 +13511,6 @@
                 "type": "control",
                 "propertyId": "secondaryFrequency",
                 "label": "Frequency 2 (MHz)"
-              },
-              {
-                "type": "text",
-                "text": "Selection: two AD transmitters, one per frequency. Combining: one ADX2FD dual-frequency transmitter. Switching to Combining unlinks every paired transmitter.",
-                "tone": "info"
               }
             ]
           },
