@@ -102,6 +102,13 @@ as one card, and the even channel's frequency is the pair's second frequency,
 read and written through the leader. In **Selection** the two channels stay
 separate, each on its own frequency.
 
+While every channel of a unit receives on two antennas, the unit reports itself
+as an AD4Q so that SoundBase's own Axient card (with its quality dots) is drawn
+where SoundBase picks the card from the reported model, as Remote View does;
+once a channel receives on four, the plugin's own four-meter card takes over.
+The desktop grid picks the card from the product the unit was added as, so it
+always draws the plugin's card.
+
 ### The transmitter, ShowLink and the unit's alarms
 
 Beside its control session the plugin also opens Shure's documented control port (TCP 2202, the
