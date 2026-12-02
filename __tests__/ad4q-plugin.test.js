@@ -852,8 +852,12 @@ test('Quadversity shows four RF meters and antenna dots; without it the card kee
   assert.ok(!('div3' in after) && !('rf4' in after));
   // the layout draws the extra meters only while the channel receives on four
   const meters = (await deviceRow()).layout.channel.filter((n) => n.type === 'meter');
-  assert.deepEqual(meters.map((n) => n.bind), ['meters.rf1', 'meters.rf2', 'meters.rf3', 'meters.rf4', 'meters.af']);
+  assert.deepEqual(meters.map((n) => n.bind), ['meters.rf1', 'meters.rf2', 'meters.rf3', 'meters.rf4', 'meters.af', 'meters.af']);
   assert.deepEqual(meters[2].visibleWhen, { bind: KEYS.quadversity });
+  // four vertical columns and the cells fit side by side; on four antennas the audio meter lies under them
+  assert.deepEqual(meters[4].visibleWhen, { bind: KEYS.quadversity, notEquals: true });
+  assert.equal(meters[5].region, 'footer');
+  assert.deepEqual(meters[5].visibleWhen, { bind: KEYS.quadversity });
 });
 
 test('frequency diversity combining pairs a channel with the next, as the host\'s merged card expects', async (t) => {
