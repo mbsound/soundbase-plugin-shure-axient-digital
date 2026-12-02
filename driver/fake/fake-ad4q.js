@@ -41,6 +41,8 @@ import {
   encodeString,
   rosterAddrs,
   rosterIdAddr,
+  LINK,
+  LINK_SLOTS,
   SYNC_PRESETS,
   syncObj,
   KEY,
@@ -186,6 +188,11 @@ export class FakeAd4q {
     put(DEV.TEMPERATURE_C, u8(38));
     put(DEV.SERVICE_FANS, u8(0));
     put(DEV.OVER_TEMPERATURE, u8(0));
+    put(DEV.EXT_DC_STATUS, u8(0));
+    put(DEV.DANTE_NAME_CONFLICT, u8(0));
+    for (const addr of [DEV.FAULT_DANTE, DEV.FAULT_FPGA, DEV.FAULT_CPLD]) put(addr, u8(0));
+    if (this.anx4) for (const addr of [DEV.FAULT_FPGA_AUTH, DEV.FAULT_SYSTEM, DEV.FAULT_RF_CALIBRATION, DEV.FAULT_DC_MODULE, DEV.FAULT_SELF_TEST, DEV.FAULT_SM_OFFLINE]) put(addr, u8(0));
+    else put(DEV.SYSTEM_FAULT, u8(0));
     put(DEV.BRIGHTNESS, u8(0), inSet(0, 1, 2, 3));
     // identify: an action on the AD4Q/AD4D, a flag on the ANX4
     put(DEV.FLASH, u8(0), inSet(0, 1));
@@ -233,6 +240,16 @@ export class FakeAd4q {
       }
       put(at(CH.GAIN_DB), u8(0), range(-18, 42));
       put(at(CH.MUTE), u8(0), inSet(0, 1));
+      put(at(CH.CLIP), u8(0));
+      put(at(CH.TX_CLIP), u8(0));
+      put(at(CH.FREQ_COMPAT), u8(2), inSet(0, 1, 2));
+      // no transmitter linked over ShowLink: eight empty slots
+      put(at(LINK.COUNT), u8(0));
+      for (let slot = 0; slot < LINK_SLOTS; slot += 1) {
+        put(at(LINK.CID_BASE + slot), Buffer.alloc(16), (v) => v.length === 16);
+        put(at(LINK.STATUS_BASE + slot), u8(0));
+        put(at(LINK.NAME_BASE + slot), encodeString(''));
+      }
       put(at(CH.OVERLOAD_HOLD), u8(0), inSet(0, 1));
       put(at(CH.PEAK_HOLD), u8(0), inSet(0, 1));
       // two tone frequencies; a level from -60 to 0 in 6 dB steps, or -128 for off
@@ -258,6 +275,8 @@ export class FakeAd4q {
       put(at(CH.ENCRYPTION_ERROR), u8(0));
       put(at(CH.RF_LEVEL_A), i16(-900));
       put(at(CH.RF_LEVEL_B), i16(-920));
+      put(at(CH.RF_LEVEL_C), i16(-950));
+      put(at(CH.RF_LEVEL_D), i16(-970));
       put(at(CH.AUDIO_LEVEL), i32(-115));
       put(at(SCAN_OBJ.CLAIM), u8(0));
       if (!this.anx4) {
@@ -341,6 +360,32 @@ export class FakeAd4q {
     this.#clearTransmitter(channel, (addr, value) => this.setLocal(addr, value));
   }
 
+  /** A transmitter links to a channel over ShowLink, into slot `slot` (1-based); `online` as the unit reports it. */
+  linkTransmitter(channel, slot, { cid = 'aa00000000000000000000000000ff01', name = 'LeadVox', online = true } = {}) {
+    if (slot < 1 || slot > LINK_SLOTS) throw new RangeError('slot must be 1..8');
+    const at = (obj) => chanAddr(channel, obj);
+    this.setLocal(at(LINK.CID_BASE + slot - 1), Buffer.from(cid.padEnd(32, '0'), 'hex'));
+    this.setLocal(at(LINK.NAME_BASE + slot - 1), encodeString(name.slice(0, 31)));
+    this.setLocal(at(LINK.STATUS_BASE + slot - 1), u8(online ? 1 : 0));
+    const filled = Array.from({ length: LINK_SLOTS }, (_, s) => this.store.get(at(LINK.CID_BASE + s)).value).filter((v) => v.some((b) => b !== 0)).length;
+    this.setLocal(at(LINK.COUNT), u8(filled));
+  }
+
+  /** A linked transmitter goes offline or comes back. */
+  setLinkOnline(channel, slot, online) {
+    this.setLocal(chanAddr(channel, LINK.STATUS_BASE + slot - 1), u8(online ? 1 : 0));
+  }
+
+  /** A linked transmitter is unlinked: its slot empties. */
+  unlinkTransmitter(channel, slot) {
+    const at = (obj) => chanAddr(channel, obj);
+    this.setLocal(at(LINK.CID_BASE + slot - 1), Buffer.alloc(16));
+    this.setLocal(at(LINK.NAME_BASE + slot - 1), encodeString(''));
+    this.setLocal(at(LINK.STATUS_BASE + slot - 1), u8(0));
+    const count = this.store.get(at(LINK.COUNT)).value[0];
+    this.setLocal(at(LINK.COUNT), u8(Math.max(0, count - 1)));
+  }
+
   /** Change a value as the unit itself would, pushing an EVENT to subscribers. */
   setLocal(addr, value) {
     const entry = this.store.get(addr);
@@ -364,6 +409,8 @@ export class FakeAd4q {
       for (let c = 1; c <= this.channels; c += 1) {
         this.setLocal(chanAddr(c, CH.RF_LEVEL_A), i16(base - c * 10));
         this.setLocal(chanAddr(c, CH.RF_LEVEL_B), i16(base - 20 - c * 10));
+        this.setLocal(chanAddr(c, CH.RF_LEVEL_C), i16(base - 50 - c * 10));
+        this.setLocal(chanAddr(c, CH.RF_LEVEL_D), i16(base - 70 - c * 10));
         const toneOn = this.store.get(chanAddr(c, CH.TONE_LEVEL_DB))?.value[0] !== 0x80;
         this.setLocal(chanAddr(c, CH.AUDIO_LEVEL), i32(toneOn ? -18 : -115));
       }
@@ -587,12 +634,12 @@ export class FakeAd4q {
       if (!versionAtLeast(this.firmware, STRING_KEYS_FROM)) return [reply(DMP.GET_FAIL, u8(2))];
       if (vector === DMP.GET) return [reply(DMP.GET_REPLY, this.anxKeys.get(key))];
       if (vector === DMP.SET && /ANTENNA_SELECTION_MODE/.test(key)) {
-        // this unit offers its channels the two pairs only; a mode it cannot offer is refused
-        if (value.length !== 1 || value[0] > 1) return [reply(DMP.SET_FAIL, u8(5))];
-        // the unit applies it a moment later
+        // this unit offers its channels the two pairs and Quadversity; automatic switching it cannot, and refuses
+        if (value.length !== 1 || value[0] === 2 || value[0] > 3) return [reply(DMP.SET_FAIL, u8(5))];
+        // the unit applies it a moment later; on all four antennas it reports ABCD in use
         setTimeout(() => {
           this.anxKeys.set(key, Buffer.from(value));
-          this.anxKeys.set(key.replace('ANTENNA_SELECTION_MODE', 'ACTIVE_ANTENNAS'), Buffer.from(value));
+          this.anxKeys.set(key.replace('ANTENNA_SELECTION_MODE', 'ACTIVE_ANTENNAS'), u8(value[0] === 3 ? 2 : value[0]));
         }, 100);
         return [];
       }

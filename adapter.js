@@ -19,6 +19,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { HttpError } from '@soundbase/plugin-shell';
 import { Ad4qDevice, ScanAborted, WriteRefused } from './driver/ad4q/device.js';
+import { alertSettings, buildAlerts } from './driver/ad4q/alerts.js';
 import {
   CHANNEL_NAME_MAX,
   DIVERSITY_MODES,
@@ -169,6 +170,8 @@ export const KEYS = Object.freeze({
   // ANX4: the antenna selection each channel is set to, and the antennas it is receiving on
   antenna: ns('antenna'),
   activeAntennas: ns('activeAntennas'),
+  // whether the channel receives on four antennas (Quadversity): the card then shows four RF meters
+  quadversity: ns('quadversity'),
 });
 const SYNC_IDS = Object.keys(SYNC_PRESETS);
 /** Properties only an ANX4 has, and the AD4Q/AD4D ones an ANX4 lacks (its HD mode is one of four transmission modes, it has no Quadversity, and its antenna power lives elsewhere). */
@@ -184,7 +187,11 @@ const talkPropertyId = (outputId) => {
 const TALK_BY_PROPERTY = new Map([...TALK_OUTPUTS, ...ANX4_TALK_OUTPUTS].map((o) => [talkPropertyId(o.id), o.id]));
 
 // what the unit pushes, by the driver's key, onto the contract's meter fields
-const METER_KEYS = Object.freeze({ rfADbm: 'rf1', rfBDbm: 'rf2', audioDb: 'af' });
+const METER_KEYS = Object.freeze({ rfADbm: 'rf1', rfBDbm: 'rf2', rfCDbm: 'rf3', rfDDbm: 'rf4', audioDb: 'af' });
+/** the meter fields that belong to antennas C and D: shown only while the channel receives on four */
+const QUAD_METER_FIELDS = Object.freeze(['rf3', 'rf4', 'div3', 'div4']);
+/** the host's word for frequency diversity combining on a channel, which merges it with the next */
+const FD_COMBINING = 'FD-C';
 
 // how long a dropped session after an HD mode change is taken for the unit restarting (it takes about 30 s)
 const RESTART_WINDOW_MS = 120_000;
@@ -217,6 +224,8 @@ export function standDownUntil(id, now = Date.now()) {
 }
 export const resetLosses = () => losses.clear();
 const SAMPLE_MS = 1000;
+/** how long after a ShowLink slot changes its channel's slots are re-read, so a burst of changes is one read */
+const LINK_SETTLE_MS = 250;
 /** how long close() waits in all for the unit to confirm the meter rates set back to 0 */
 const METER_RESET_MS = 3000;
 const RECONNECT_GAP_MS = 2000;
@@ -246,11 +255,14 @@ const simulateWanted = (pluginConfig) => pluginConfig?.simulate === true || env(
 /** The one-step switches (tone generator at -30 dB), on unless the plugin setting turns them off. */
 const quickTogglesWanted = (pluginConfig) => pluginConfig?.quickToggles !== false;
 /**
- * The ShowLink frequency lock is built and tested but not offered yet: SoundBase cannot push
- * coordinated frequencies to a plugin device (see README, Known limits), so the lock could only
- * hold changes typed into this plugin's own settings. SB_AD4Q_SHOWLINK_LOCK=1 offers it.
+ * The ShowLink lock, a plugin-side setting kept per device: while on, no frequency or channel-name
+ * change (a coordination push, or one typed here) reaches a channel whose transmitter is not online
+ * over ShowLink, so a change cannot leave a transmitter on the old frequency or name.
  */
-const showLinkLockOffered = () => env('SB_AD4Q_SHOWLINK_LOCK') === '1';
+const SHOWLINK_LOCK = 'requireShowlink';
+/** the lock's earlier id, still taken from projects and settings files that hold it */
+const SHOWLINK_LOCK_OLD = 'requireShowlinkForFrequency';
+const LOCKED_PROPERTIES = Object.freeze(['frequency', 'secondaryFrequency', 'channelName']);
 const QUICK_TOGGLE_PROPERTIES = Object.freeze(['toneGenerator']);
 const QUICK_TONE_DB = -30;
 
@@ -560,9 +572,9 @@ export const propertyDescriptors = ({ model, anx4 = isAnx4(model), quickToggles 
     // The ANX4 has neither Quadversity nor the antenna-bias flag at the AD4Q's address
     ...(isAd4d(model) || anx4 ? [] : [unitProp('quadversity', { type: 'string' }, 'readOnly')]),
     ...(anx4 ? [] : [unitProp('antennaBias', { type: 'boolean' })]),
-    // the plugin's own: while on, no frequency change (SoundBase's or a typed one) reaches a channel
-    // whose transmitter has no ShowLink, so a change cannot leave a transmitter on the old frequency
-    ...(showLinkLockOffered() ? [unitProp('requireShowlinkForFrequency', { type: 'boolean' })] : []),
+    // the plugin's own: while on, no frequency or name change (SoundBase's or a typed one) reaches a
+    // channel whose transmitter has no ShowLink, so a change cannot leave a transmitter behind
+    unitProp(SHOWLINK_LOCK, { type: 'boolean' }),
     // identify: the unit flashes its display (a channel index flashes that channel's)
     { id: 'identify', scope: 'device', access: 'readWrite', value: { type: 'boolean' } },
     // one setting for the whole unit (the wire carries it per channel, but a write to one changes every channel);
@@ -606,6 +618,13 @@ class Ad4qMonitoringAdapter {
     this.anx4 = ANX4_PRODUCT_RE.test(String(device?.product ?? ''));
     this.quickToggles = quickTogglesWanted(pluginConfig);
     this.settings = deviceSettings(device?.id);
+    // the lock under its earlier name is the same setting
+    if (typeof this.settings[SHOWLINK_LOCK] !== 'boolean' && typeof this.settings[SHOWLINK_LOCK_OLD] === 'boolean') this.settings[SHOWLINK_LOCK] = this.settings[SHOWLINK_LOCK_OLD];
+    /** which alerts are raised, from the plugin's settings */
+    this.alerts = alertSettings(pluginConfig);
+    this.alertIds = new Set();
+    /** the transmitters linked to each channel over ShowLink: links[channel][slot] = { slot, cid, online, name } */
+    this.links = {};
     // the command-strings side: the transmitter being received, the slots and ShowLink, the status flags
     this.commands = null;
     this.commandValues = {}; // channel -> { PROP: value }
@@ -733,6 +752,7 @@ class Ad4qMonitoringAdapter {
     this.closed = true;
     clearInterval(this.refreshTimer);
     clearTimeout(this.commandRetry);
+    for (const timer of this.linkRefreshes?.values() ?? []) clearTimeout(timer);
     this.refreshTimer = null;
     const unit = this.unit;
     this.unit = null;
@@ -877,6 +897,10 @@ class Ad4qMonitoringAdapter {
       if (sample.antennas) {
         reading.div1 = sample.antennas[0] === true;
         reading.div2 = sample.antennas[1] === true;
+        if (this.#quadversity(channel) && sample.antennas.length >= 4) {
+          reading.div3 = sample.antennas[2] === true;
+          reading.div4 = sample.antennas[3] === true;
+        }
       }
       if (this.live) this.onState?.('meters', { timestamp: Date.now(), channels: { [channel]: { ...reading } } });
       return;
@@ -906,7 +930,6 @@ class Ad4qMonitoringAdapter {
         unregisteredTx: values.UNREGISTERED_TX_STATUS ?? null,
       };
     }
-    if (this.settings.requireShowlinkForFrequency === true) this.#reportLock();
     if (this.live) this.#emitAll();
   }
 
@@ -1090,7 +1113,11 @@ class Ad4qMonitoringAdapter {
         return;
       }
       Object.assign(this.state.device, all.device);
-      for (const [n, props] of Object.entries(all.channels)) Object.assign((this.state.channels[n] ??= {}), props);
+      for (const [n, props] of Object.entries(all.channels)) {
+        const { links, ...rest } = props;
+        Object.assign((this.state.channels[n] ??= {}), rest);
+        if (links) this.links[n] = links;
+      }
       this.#emitAll();
       if (initial) this.log('info', `${this.state.device.name ?? this.host}: ${answered} properties read`);
     })().finally(() => {
@@ -1103,15 +1130,26 @@ class Ad4qMonitoringAdapter {
   #onChange({ channel, key, value }) {
     if (this.closed || !this.live) return;
     if (channel != null && METER_KEYS[key]) {
-      // the live meters go out as one reading per channel (antenna A and B in dBm, audio in dBFS),
-      // each carrying every field heard so far, so a patch is always a consistent sample
+      // the live meters go out as one reading per channel (each antenna in dBm, audio in dBFS),
+      // each carrying every field heard so far, so a patch is always a consistent sample. Antennas
+      // C and D are shown only while the channel receives on all four
+      const field = METER_KEYS[key];
+      if (QUAD_METER_FIELDS.includes(field) && !this.#quadversity(channel)) return;
       const reading = (this.meters[channel] ??= {});
-      reading[METER_KEYS[key]] = value;
+      reading[field] = value;
       this.onState?.('meters', { timestamp: Date.now(), channels: { [channel]: { ...reading } } });
       return;
     }
     if (key === 'rosterId' || key === 'rosterGuid' || key === 'rosterName') {
       this.#onRoster(channel, key, value);
+      return;
+    }
+    if (key === 'link' || key === 'linkCount') {
+      // a slot's online flag or the count is pushed; the slot's id and name are not, so a change is
+      // followed by a read of that channel's slots
+      if (key === 'link') Object.assign(((this.links[channel] ??= {})[value.slot] ??= { slot: value.slot }), value);
+      this.#refreshLinks(channel);
+      this.#emitAll();
       return;
     }
     if (channel == null) this.state.device[key] = value;
@@ -1141,7 +1179,7 @@ class Ad4qMonitoringAdapter {
   #channelMap(pick) {
     const channels = {};
     for (const [n, ch] of Object.entries(this.state.channels)) {
-      const v = pick(ch);
+      const v = pick(ch, Number(n));
       if (v !== undefined && v !== null) channels[n] = v;
     }
     return Object.keys(channels).length ? { channels } : null;
@@ -1155,7 +1193,14 @@ class Ad4qMonitoringAdapter {
     const dev = this.state.device;
     if (dev.name) emit('deviceName', dev.name);
     emit('channelName', this.#channelMap((c) => c.name));
-    emit('frequency', this.#channelMap((c) => c.frequencyMhz));
+    // the even half of a combining pair shows the leader's second frequency, as the host's merged card expects
+    emit('frequency', this.#channelMap((c, n) => {
+      const leader = this.#fdLeaderOf(n);
+      return leader ? (this.state.channels[leader].secondaryFrequencyMhz ?? c.frequencyMhz) : c.frequencyMhz;
+    }));
+    emit('fdMode', this.#channelMap((c) => (c.diversity == null ? undefined : c.diversity === 'Combining' ? FD_COMBINING : 'OFF')));
+    this.#pruneQuadMeters();
+    emit(KEYS.quadversity, this.#channelMap((c, n) => (this.anx4 ? (c.antenna === undefined && c.activeAntennas === undefined ? undefined : this.#quadversity(n)) : (dev.quadversity == null ? undefined : dev.quadversity === true))));
     emit('mute', this.#channelMap((c) => c.muted));
     emit('gain', this.#channelMap((c) => c.gainDb));
     emit(KEYS.toneLevel, this.#channelMap((c) => (c.toneLevelDb == null ? undefined : toneLevelDb(c.toneLevelDb) ?? 'Off')));
@@ -1173,7 +1218,22 @@ class Ad4qMonitoringAdapter {
     emit(KEYS.encryption, this.#channelMap((c) => c.encryption));
     emit(KEYS.talk, this.#channelMap((c) => c.talk));
     emit(KEYS.transmitter, this.#channelMap((c) => this.#transmitterOf(c)));
-    emit(KEYS.showLink, this.#channelMap((c) => (c.showLinkDetail ? { linked: c.showLinkDetail.linked, quality: c.showLinkDetail.quality, percent: c.showLinkDetail.quality == null ? 0 : c.showLinkDetail.quality * 20, activeSlots: c.showLinkDetail.activeSlots, registered: c.showLinkDetail.registered } : undefined)));
+    emit(KEYS.showLink, this.#channelMap((c, n) => {
+      const links = this.#linksOf(n);
+      const linked = this.#showLink(n);
+      if (!c.showLinkDetail && !this.links[n]) return undefined;
+      const d = c.showLinkDetail;
+      return {
+        linked: linked === true,
+        quality: d?.quality ?? null,
+        percent: d?.quality == null ? 0 : d.quality * 20,
+        // the port knows the slots it was asked about; the session's picture fills in what it lacks
+        activeSlots: d?.activeSlots?.length ? d.activeSlots : links.filter((l) => l.online === true).map((l) => l.slot + 1),
+        registered: Math.max(d?.registered ?? 0, links.length),
+        // the session's own picture: every linked transmitter, online or not, by name
+        transmitters: links.map((l) => ({ name: l.name ?? null, online: l.online ?? null })),
+      };
+    }));
     emit(KEYS.status, this.#channelMap((c) => this.#statusOf(c)));
     emit(KEYS.sync, this.#channelMap((c) => Object.fromEntries(SYNC_IDS.map((id) => [id, c[id] ?? null]))));
     if (this.anx4) {
@@ -1209,6 +1269,8 @@ class Ad4qMonitoringAdapter {
     if (battery) emit('battery', { timestamp: Date.now(), channels: battery.channels });
     this.#reportStatusConditions();
     this.#reportUnitConditions();
+    this.#reportLock();
+    this.#reportAlerts();
     emit(KEYS.unit, {
       fanMode: fanModeOf(dev.fanAlwaysOn),
       model: dev.model,
@@ -1223,7 +1285,7 @@ class Ad4qMonitoringAdapter {
       quadversity: dev.quadversity == null ? undefined : dev.quadversity ? 'On' : 'Off',
       antennaBias: dev.antennaBias,
       encryption: this.state.channels[1]?.encryption,
-      ...(showLinkLockOffered() ? { requireShowlinkForFrequency: this.settings.requireShowlinkForFrequency === true } : {}),
+      [SHOWLINK_LOCK]: this.settings[SHOWLINK_LOCK] === true,
       powerLock: dev.powerLock,
       panelLock: dev.panelLock,
     });
@@ -1238,33 +1300,105 @@ class Ad4qMonitoringAdapter {
     return run;
   }
 
-  /**
-   * ShowLink on a channel: `true` when a registered ADX transmitter is online over ShowLink
-   * (a slot LINKED.ACTIVE on the unit's control port), `false` when not, `null` while unknown.
-   */
-  #showLink(channelIndex) {
-    const v = this.state.channels[channelIndex]?.showLink;
-    return typeof v === 'boolean' ? v : null;
+  /** Re-read one channel's ShowLink slots, shortly after a change to them and once for a burst. */
+  #refreshLinks(channel) {
+    this.linkRefreshes ??= new Map();
+    if (this.linkRefreshes.has(channel)) return;
+    const timer = setTimeout(async () => {
+      this.linkRefreshes.delete(channel);
+      const unit = this.unit;
+      if (this.closed || !unit?.connected) return;
+      try {
+        const got = await unit.readLinks(channel);
+        if (this.closed || unit !== this.unit) return;
+        this.links[channel] = got;
+        this.#emitAll();
+      } catch (err) {
+        this.log('debug', `ShowLink slots of channel ${channel}: ${err.message}`);
+      }
+    }, LINK_SETTLE_MS);
+    timer.unref?.();
+    this.linkRefreshes.set(channel, timer);
   }
 
-  #assertFrequencyAllowed(channelIndex) {
-    if (!showLinkLockOffered() || this.settings.requireShowlinkForFrequency !== true) return;
+  /**
+   * Whether a channel receives on four antennas: the AD4Q's unit-wide Quadversity, or an ANX4
+   * channel whose antenna selection is Quadversity (or that reports all four antennas in use).
+   */
+  #quadversity(channelIndex) {
+    if (!this.anx4) return this.state.device.quadversity === true;
+    const ch = this.state.channels[channelIndex] ?? {};
+    return ch.antenna === 'Quadversity' || ch.activeAntennas === 'ABCD';
+  }
+
+  /**
+   * In frequency diversity combining an odd channel and the next form one pair: the host draws them
+   * as one card, and the even channel's frequency is the leader's second frequency. The leader of
+   * `channelIndex` when it is the even half of such a pair, else null.
+   */
+  #fdLeaderOf(channelIndex) {
+    if (channelIndex % 2 !== 0) return null;
+    const leader = channelIndex - 1;
+    return this.state.channels[leader]?.diversity === 'Combining' ? leader : null;
+  }
+
+  /** Drop antennas C and D from a channel's meter picture once it no longer receives on four. */
+  #pruneQuadMeters() {
+    for (const [n, reading] of Object.entries(this.meters)) {
+      if (this.#quadversity(Number(n))) continue;
+      if (!QUAD_METER_FIELDS.some((f) => f in reading)) continue;
+      for (const f of QUAD_METER_FIELDS) delete reading[f];
+      if (this.live) this.onState?.('meters', { timestamp: Date.now(), channels: { [n]: { ...reading } } });
+    }
+  }
+
+  /** The ShowLink slots of a channel the session has read, as a list. */
+  #linksOf(channelIndex) {
+    return Object.values(this.links[channelIndex] ?? {}).filter((l) => l?.cid);
+  }
+
+  /**
+   * ShowLink on a channel: `true` when a linked transmitter is online over ShowLink, `false` when
+   * not, `null` while unknown. The control port's slots where it is connected (a slot LINKED.ACTIVE),
+   * else the session's own link slots.
+   */
+  #showLink(channelIndex) {
+    const ch = this.state.channels[channelIndex] ?? {};
+    const port = ch.showLinkDetail && typeof ch.showLink === 'boolean' ? ch.showLink : null;
+    const session = this.links[channelIndex] ? this.#linksOf(channelIndex).some((l) => l.online === true) : null;
+    if (port === true || session === true) return true;
+    return port === null && session === null ? null : false;
+  }
+
+  /** The lock holds `propertyId` on a channel whose transmitter has no ShowLink. */
+  #assertShowLink(propertyId, channelIndex) {
+    if (this.settings[SHOWLINK_LOCK] !== true || !LOCKED_PROPERTIES.includes(propertyId)) return;
     if (this.#showLink(channelIndex) === true) return;
     throw new HttpError(
       409,
-      'frequency_locked',
-      `frequency changes on channel ${channelIndex} are blocked until its transmitter has ShowLink ("Require Showlink For Frequency" is on)`
+      'showlink_required',
+      `${propertyId} changes on channel ${channelIndex} are blocked until a transmitter is online over ShowLink ("Require ShowLink for changes" is on for this device)`
     );
   }
 
   /** While the lock is on, say which channels it is holding, so a refused change is no surprise. */
   #reportLock() {
-    const held = showLinkLockOffered() && this.settings.requireShowlinkForFrequency === true
+    const held = this.settings[SHOWLINK_LOCK] === true
       ? Array.from({ length: this.channels }, (_, i) => i + 1).filter((c) => this.#showLink(c) !== true)
       : [];
-    this.#setCondition('frequency-locked', held.length
-      ? { severity: 'info', message: `Frequency changes are blocked on channel${held.length > 1 ? 's' : ''} ${held.join(', ')}: no ShowLink. Turn off "Require Showlink For Frequency" to allow them.` }
+    this.#setCondition('showlink-required', held.length
+      ? { severity: 'info', message: `Frequency and name changes are blocked on channel${held.length > 1 ? 's' : ''} ${held.join(', ')}: no transmitter online over ShowLink. Turn off "Require ShowLink for changes" to allow them.` }
       : null);
+  }
+
+  /** The alerts the plugin's settings ask for, as device notices; one that has cleared is withdrawn. */
+  #reportAlerts() {
+    const unit = this.state.device.name ? `"${this.state.device.name}"` : `The ${this.state.device.model ?? 'receiver'}`;
+    const alerts = buildAlerts({ state: this.state, links: this.links, settings: this.alerts, unit });
+    const current = new Set(alerts.map((a) => a.id));
+    for (const id of this.alertIds) if (!current.has(id)) this.#setCondition(id, null);
+    for (const a of alerts) this.#setCondition(a.id, { severity: a.severity, message: a.message });
+    this.alertIds = current;
   }
 
   async #setProperty({ propertyId, channelIndex, value }) {
@@ -1283,8 +1417,9 @@ class Ad4qMonitoringAdapter {
     const notOffered = this.anx4 ? ANX4_LACKS : ANX4_ONLY;
     if (notOffered.has(propertyId)) throw new HttpError(400, 'unknown_property', `No property ${propertyId} on ${this.device?.product ?? PRODUCT}`);
 
-    // Each case settles on a `[scope, key, encoded value]` for the driver.
+    // Each case settles on a `[scope, key, encoded value]` for the driver, written to `writeChannel`.
     let target;
+    let writeChannel = channelIndex;
     switch (propertyId) {
       case 'mute':
       case 'overloadHold':
@@ -1307,20 +1442,25 @@ class Ad4qMonitoringAdapter {
         }
         return null;
       }
-      case 'requireShowlinkForFrequency':
-        if (!showLinkLockOffered()) throw new HttpError(400, 'unknown_property', `No property ${propertyId} on ${this.device?.product ?? PRODUCT}`);
+      case SHOWLINK_LOCK:
+      case SHOWLINK_LOCK_OLD:
         if (typeof value !== 'boolean') throw badValue(propertyId, 'true or false');
-        this.settings = saveDeviceSettings(this.device.id, { requireShowlinkForFrequency: value });
+        this.settings = saveDeviceSettings(this.device.id, { [SHOWLINK_LOCK]: value });
         this.#emitAll();
-        this.#reportLock();
         return null;
-      case 'frequency':
-        this.#assertFrequencyAllowed(channelIndex);
+      case 'frequency': {
+        this.#assertShowLink(propertyId, channelIndex);
         if (!isNum(value)) throw badValue(propertyId, 'a number in MHz');
-        target = ['channel', 'frequencyMhz', this.#tunable(channelIndex, value)];
+        // the even half of a combining pair has no frequency of its own: the write goes to the leader's second
+        const leader = this.#fdLeaderOf(channelIndex);
+        if (leader) {
+          writeChannel = leader;
+          target = ['channel', 'secondaryFrequencyMhz', this.#tunable(leader, value)];
+        } else target = ['channel', 'frequencyMhz', this.#tunable(channelIndex, value)];
         break;
+      }
       case 'secondaryFrequency':
-        this.#assertFrequencyAllowed(channelIndex);
+        this.#assertShowLink(propertyId, channelIndex);
         if (!isNum(value)) throw badValue(propertyId, 'a number in MHz');
         target = ['channel', 'secondaryFrequencyMhz', this.#tunable(channelIndex, value)];
         break;
@@ -1329,6 +1469,7 @@ class Ad4qMonitoringAdapter {
         target = ['channel', 'peakHold', value];
         break;
       case 'channelName':
+        this.#assertShowLink(propertyId, channelIndex);
         if (typeof value !== 'string') throw badValue(propertyId, 'text');
         target = ['channel', 'name', asciiName(value, CHANNEL_NAME_MAX)];
         break;
@@ -1471,7 +1612,7 @@ class Ad4qMonitoringAdapter {
     const [scope, key, encoded] = target;
     let held;
     try {
-      if (scope === 'channel') held = await unit.setChannel(channelIndex, key, encoded);
+      if (scope === 'channel') held = await unit.setChannel(writeChannel, key, encoded);
       else if (scope === 'device') {
         held = await unit.setDevice(key, encoded);
         if (key === 'hdMode') this.#expectRestart();
@@ -1513,7 +1654,7 @@ class Ad4qMonitoringAdapter {
       return;
     }
     if (scope === 'talk') ((this.state.channels[channelIndex] ??= {}).talk ??= {})[key] = held;
-    else if (scope === 'channel' || scope === 'antenna') (this.state.channels[channelIndex] ??= {})[key] = held;
+    else if (scope === 'channel' || scope === 'antenna') (this.state.channels[writeChannel] ??= {})[key] = held;
     else if (scope === 'transmissionMode') this.state.device.transmissionMode = held;
     else if (scope === 'encryption') {
       // one setting for the unit: every channel now holds what channel 1 read back

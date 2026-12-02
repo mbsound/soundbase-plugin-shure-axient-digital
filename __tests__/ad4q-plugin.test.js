@@ -6,8 +6,6 @@
 process.env.SB_AD4Q_SIMULATE = '1';
 // no SLP multicast on the test machine's real network
 process.env.SB_AD4Q_NO_DISCOVERY = '1';
-// the ShowLink lock is not offered by default (see README, Known limits); the tests cover it anyway
-process.env.SB_AD4Q_SHOWLINK_LOCK = '1';
 // the plugin's own per-device settings go to the host's data directory; a scratch one here
 process.env.SB_PLUGIN_DATA_DIR = mkdtempSync(join(tmpdir(), 'ad4q-plugin-data-'));
 
@@ -307,7 +305,7 @@ test('the simulated unit is discovered, then owned and opened by the host', asyn
   assert.equal(device.channelCount, 4);
 
   const props = new Map(device.properties.map((p) => [p.id, p]));
-  for (const id of ['mute', 'gain', 'frequency', 'channelName', 'toneLevel', 'toneFrequency', 'frequencyDiversity', 'overloadHold', 'interferenceAvoidance', 'unregisteredTransmitter', 'transmitterPower', 'unlinkTransmitter', 'talkNormalXlr', 'talkPressedDante', 'deviceName', 'fanMode', 'powerLock', 'panelLock', 'highDensityMode', 'band', 'toneGenerator', 'encryption', 'antennaBias', 'requireShowlinkForFrequency']) {
+  for (const id of ['mute', 'gain', 'frequency', 'channelName', 'toneLevel', 'toneFrequency', 'frequencyDiversity', 'overloadHold', 'interferenceAvoidance', 'unregisteredTransmitter', 'transmitterPower', 'unlinkTransmitter', 'talkNormalXlr', 'talkPressedDante', 'deviceName', 'fanMode', 'powerLock', 'panelLock', 'highDensityMode', 'band', 'toneGenerator', 'encryption', 'antennaBias', 'requireShowlink', 'secondaryFrequency', 'interferenceSensitivity', 'peakHold', 'brightness', 'syncLocks']) {
   assert.equal(props.get('encryption').scope, 'device', 'encryption is one setting for the unit');
     assert.equal(props.get(id)?.access, 'readWrite', `${id} is writable`);
   }
@@ -687,27 +685,32 @@ test('encryption per channel and antenna bias are switchable, and read back', as
   }
 });
 
-test('"Require Showlink For Frequency" blocks every frequency change while on, and is remembered', async () => {
+test('"Require ShowLink for changes" blocks frequency and name changes while on, and is remembered', async () => {
   const stream = await openEvents();
   try {
     assert.equal((await command('frequency', 500, 1)).status, 202, 'allowed while the lock is off');
     await waitFor(() => latest(stream, 'frequency')?.channels?.[1] === 500, 3000, 'the retune');
-    assert.equal((await command('requireShowlinkForFrequency', true)).status, 202);
-    await waitFor(() => latest(stream, KEYS.unit)?.requireShowlinkForFrequency === true, 3000, 'the lock on');
-    const blocked = await command('frequency', 505, 1);
-    assert.equal(blocked.status, 409, JSON.stringify(blocked.body));
-    assert.equal(blocked.body.error, 'frequency_locked');
-    assert.match(blocked.body.detail, /ShowLink/);
-    assert.equal((await deviceRow()).status.warnings?.find((w) => w.id === 'frequency-locked')?.severity, 'info');
+    assert.equal((await command('requireShowlink', true)).status, 202);
+    await waitFor(() => latest(stream, KEYS.unit)?.requireShowlink === true, 3000, 'the lock on');
+    for (const [propertyId, value] of [['frequency', 505], ['secondaryFrequency', 505], ['channelName', 'Vox']]) {
+      const blocked = await command(propertyId, value, 1);
+      assert.equal(blocked.status, 409, `${propertyId}: ${JSON.stringify(blocked.body)}`);
+      assert.equal(blocked.body.error, 'showlink_required');
+      assert.match(blocked.body.detail, /ShowLink/);
+    }
+    assert.equal((await deviceRow()).status.warnings?.find((w) => w.id === 'showlink-required')?.severity, 'info');
     // nothing else is locked
     assert.equal((await command('gain', 6, 1)).status, 202);
+    assert.equal((await command('mute', false, 1)).status, 202);
     // the setting is the plugin's own, kept for the device in its data directory
     const saved = JSON.parse(readFileSync(`${process.env.SB_PLUGIN_DATA_DIR}/device-settings.json`, 'utf8'));
-    assert.equal(saved[SIM_DEVICE_ID].requireShowlinkForFrequency, true);
+    assert.equal(saved[SIM_DEVICE_ID].requireShowlink, true);
+    // the setting's earlier id is still taken
     assert.equal((await command('requireShowlinkForFrequency', false)).status, 202);
-    await waitFor(() => latest(stream, KEYS.unit)?.requireShowlinkForFrequency === false, 3000, 'the lock off');
+    await waitFor(() => latest(stream, KEYS.unit)?.requireShowlink === false, 3000, 'the lock off');
     assert.equal((await command('frequency', 505, 1)).status, 202, 'allowed again');
-    await waitFor(async () => !(await deviceRow()).status.warnings?.some((w) => w.id === 'frequency-locked'), 3000, 'the notice cleared');
+    assert.equal((await command('channelName', 'Channel1', 1)).status, 202);
+    await waitFor(async () => !(await deviceRow()).status.warnings?.some((w) => w.id === 'showlink-required'), 3000, 'the notice cleared');
   } finally {
     stream.close();
   }
@@ -739,7 +742,7 @@ test('ShowLink comes from the slots, and lets the frequency lock through on a li
   const stream = await openEvents();
   try {
     const fake = getSimulator();
-    assert.equal((await command('requireShowlinkForFrequency', true)).status, 202);
+    assert.equal((await command('requireShowlink', true)).status, 202);
     assert.equal((await command('frequency', 505, 2)).status, 409, 'nothing linked on channel 2');
     fake.commands.setSlot(2, 1, { model: 'ADX2', status: 'LINKED.ACTIVE', showLink: 4 });
     await waitFor(() => latest(stream, KEYS.showLink)?.channels?.[2]?.linked === true, 3000, 'ShowLink up');
@@ -748,15 +751,156 @@ test('ShowLink comes from the slots, and lets the frequency lock through on a li
     assert.equal((await command('frequency', 505, 2)).status, 202, 'allowed with ShowLink');
     await waitFor(() => latest(stream, 'frequency')?.channels?.[2] === 505, 3000, 'retuned');
     // the notice names only the channels still held
-    const held = (await deviceRow()).status.warnings?.find((w) => w.id === 'frequency-locked');
+    const held = (await deviceRow()).status.warnings?.find((w) => w.id === 'showlink-required');
     assert.ok(held && !/channels 1, 2/.test(held.message) && /1/.test(held.message), held?.message);
     fake.commands.setSlot(2, 1, { status: 'LINKED.INACTIVE', showLink: 255 });
     await waitFor(() => latest(stream, KEYS.showLink)?.channels?.[2]?.linked === false, 3000, 'ShowLink down');
     assert.equal((await command('frequency', 506, 2)).status, 409, 'blocked again');
-    assert.equal((await command('requireShowlinkForFrequency', false)).status, 202);
+    assert.equal((await command('requireShowlink', false)).status, 202);
   } finally {
     stream.close();
   }
+});
+
+test('the session\'s own ShowLink slots show the linked transmitters, and feed the lock and the offline alert', async () => {
+  const stream = await openEvents();
+  try {
+    const fake = getSimulator();
+    fake.linkTransmitter(4, 1, { cid: 'aa000000000000000000000000000401', name: 'Vox 4', online: true });
+    fake.linkTransmitter(4, 2, { cid: 'aa000000000000000000000000000402', name: 'Spare', online: false });
+    await waitFor(() => latest(stream, KEYS.showLink)?.channels?.[4]?.transmitters?.length === 2, 3000, 'the two linked transmitters');
+    const link = latest(stream, KEYS.showLink).channels[4];
+    assert.deepEqual(link.transmitters, [{ name: 'Vox 4', online: true }, { name: 'Spare', online: false }]);
+    assert.equal(link.registered, 2);
+    // the control port's slots say nothing on this channel, so the session's picture decides
+    assert.equal((await command('requireShowlink', true)).status, 202);
+    assert.equal((await command('frequency', 505, 4)).status, 202, 'a transmitter is online over ShowLink on channel 4');
+    assert.equal((await command('channelName', 'Vox4', 4)).status, 202);
+    // the spare, linked but off, is an alert; it clears when it comes back
+    const offline = await waitFor(async () => (await deviceRow()).status.warnings?.find((w) => w.id === 'linked-offline-aa000000000000000000000000000402'), 3000, 'the offline alert');
+    assert.equal(offline.severity, 'warning');
+    assert.match(offline.message, /"Spare" linked to channel 4 \("Vox4"\) is offline over ShowLink/);
+    fake.setLinkOnline(4, 2, true);
+    await waitFor(async () => !(await deviceRow()).status.warnings?.some((w) => w.id.startsWith('linked-offline-')), 3000, 'the alert cleared');
+    // every linked transmitter offline: the lock holds the channel again
+    fake.setLinkOnline(4, 1, false);
+    fake.setLinkOnline(4, 2, false);
+    await waitFor(() => latest(stream, KEYS.showLink)?.channels?.[4]?.linked === false, 3000, 'ShowLink down on channel 4');
+    assert.equal((await command('frequency', 506, 4)).status, 409);
+    assert.equal((await command('requireShowlink', false)).status, 202);
+    fake.unlinkTransmitter(4, 1);
+    fake.unlinkTransmitter(4, 2);
+    await waitFor(() => latest(stream, KEYS.showLink)?.channels?.[4]?.transmitters?.length === 0, 3000, 'unlinked');
+    assert.equal((await command('channelName', 'Channel4', 4)).status, 202);
+  } finally {
+    stream.close();
+  }
+});
+
+test('the alerts: a low transmitter battery, faults, lost DC, clipping, a Dante name conflict, an incompatible frequency', async () => {
+  const fake = getSimulator();
+  const warnings = async () => (await deviceRow()).status.warnings ?? [];
+  const find = (id) => async () => (await warnings()).find((w) => w.id === id);
+  fake.receiveTransmitter(2, { type: 15, name: 'LeadVox', battery: 12, bars: 1 });
+  const low = await waitFor(find('tx-battery-ch2'), 3000, 'the battery alert').catch(async (err) => {
+    throw new Error(`${err.message}; warnings now ${JSON.stringify(await warnings())}; row ${JSON.stringify((await deviceRow()).status)}`);
+  });
+  assert.equal(low.severity, 'warning');
+  assert.match(low.message, /"LeadVox" on channel 2 \("Channel2"\) is low on battery: 1 bar of 5, 12%/);
+  fake.setLocal(chanAddr(2, CH.TX_BATT_BARS), Buffer.from([0]));
+  await waitFor(async () => (await find('tx-battery-ch2')())?.severity === 'critical', 3000, 'empty is critical');
+  fake.removeTransmitter(2);
+  await waitFor(async () => !(await find('tx-battery-ch2')()), 3000, 'the battery alert cleared');
+  fake.setLocal(DEV.SYSTEM_FAULT, Buffer.from([1]));
+  fake.setLocal(DEV.FAULT_DANTE, Buffer.from([1]));
+  fake.setLocal(DEV.EXT_DC_STATUS, Buffer.from([1]));
+  fake.setLocal(DEV.DANTE_NAME_CONFLICT, Buffer.from([1]));
+  fake.setLocal(chanAddr(1, CH.CLIP), Buffer.from([1]));
+  fake.setLocal(chanAddr(3, CH.TX_CLIP), Buffer.from([1]));
+  fake.setLocal(chanAddr(1, CH.FREQ_COMPAT), Buffer.from([0]));
+  const expected = ['fault-system', 'fault-dante', 'external-power', 'dante-name-conflict', 'audio-clip-ch1', 'tx-clip-ch3', 'frequency-not-compatible-ch1'];
+  const all = await waitFor(async () => { const w = await warnings(); return expected.every((id) => w.some((x) => x.id === id)) ? w : null; }, 3000, 'every alert').catch(async (err) => {
+    throw new Error(`${err.message}; have ${JSON.stringify((await warnings()).map((w) => w.id))}`);
+  });
+  assert.equal(all.find((w) => w.id === 'fault-system').severity, 'critical');
+  assert.match(all.find((w) => w.id === 'external-power').message, /DC module fitted but it is not supplying power/);
+  assert.match(all.find((w) => w.id === 'tx-clip-ch3').message, /transmitter on channel 3 .* is clipping its audio input/);
+  fake.setLocal(DEV.SYSTEM_FAULT, Buffer.from([0]));
+  fake.setLocal(DEV.FAULT_DANTE, Buffer.from([0]));
+  fake.setLocal(DEV.EXT_DC_STATUS, Buffer.from([3]));
+  fake.setLocal(DEV.DANTE_NAME_CONFLICT, Buffer.from([0]));
+  fake.setLocal(chanAddr(1, CH.CLIP), Buffer.from([0]));
+  fake.setLocal(chanAddr(3, CH.TX_CLIP), Buffer.from([0]));
+  fake.setLocal(chanAddr(1, CH.FREQ_COMPAT), Buffer.from([1]));
+  await waitFor(async () => { const w = await warnings(); return !expected.some((id) => w.some((x) => x.id === id)); }, 3000, 'every alert cleared');
+});
+
+test('Quadversity shows four RF meters and antenna dots; without it the card keeps two', async (t) => {
+  const stream = await openEvents();
+  t.after(() => stream.close());
+  const fake = getSimulator();
+  const metersOf = (n) => stateFor(stream.records, 'meters').map((p) => p.value.channels?.[n]).filter(Boolean);
+  await waitFor(() => metersOf(1).some((m) => 'rf1' in m), 3000, 'RF A metered');
+  assert.ok(!metersOf(1).some((m) => 'rf3' in m || 'rf4' in m), 'antennas C and D are not shown on two antennas');
+  fake.setLocal(DEV.QUADVERSITY, Buffer.from([1]));
+  await waitFor(() => latest(stream, KEYS.quadversity)?.channels?.[1] === true, 3000, 'Quadversity on');
+  const four = await waitFor(() => metersOf(2).findLast((m) => 'rf3' in m && 'rf4' in m), 4000, 'RF C and D metered');
+  assert.ok(four.rf3 < 0 && four.rf4 < 0);
+  // the control port's antenna flags cover all four
+  fake.commands.channel[2].antennas = 'BXBX';
+  await waitFor(() => metersOf(2).findLast((m) => 'div3' in m)?.div3 === true, 4000, 'antenna C lit');
+  fake.setLocal(DEV.QUADVERSITY, Buffer.from([0]));
+  await waitFor(() => latest(stream, KEYS.quadversity)?.channels?.[1] === false, 3000, 'Quadversity off');
+  const after = await waitFor(() => metersOf(2).findLast((m) => !('rf3' in m)), 3000, 'the meters without C and D');
+  assert.ok(!('div3' in after) && !('rf4' in after));
+  // the layout draws the extra meters only while the channel receives on four
+  const meters = (await deviceRow()).layout.channel.filter((n) => n.type === 'meter');
+  assert.deepEqual(meters.map((n) => n.bind), ['meters.rf1', 'meters.rf2', 'meters.rf3', 'meters.rf4', 'meters.af']);
+  assert.deepEqual(meters[2].visibleWhen, { bind: KEYS.quadversity });
+});
+
+test('frequency diversity combining pairs a channel with the next, as the host\'s merged card expects', async (t) => {
+  const stream = await openEvents();
+  t.after(() => stream.close());
+  assert.equal((await command('frequency', 500, 1)).status, 202);
+  assert.equal((await command('frequency', 520, 2)).status, 202);
+  await waitFor(() => latest(stream, 'frequency')?.channels?.[2] === 520, 3000, 'channel 2 on its own frequency');
+  assert.equal((await command('secondaryFrequency', 530, 1)).status, 202);
+  await waitFor(() => latest(stream, KEYS.secondaryFrequency)?.channels?.[1] === 530, 3000, 'the second frequency');
+  assert.equal((await command('frequencyDiversity', 'Combining', 1)).status, 202);
+  await waitFor(() => latest(stream, 'fdMode')?.channels?.[1] === 'FD-C', 3000, 'combining');
+  assert.equal(latest(stream, 'fdMode').channels[2], 'OFF');
+  // the even half shows the leader's second frequency, and a write to it lands there
+  await waitFor(() => latest(stream, 'frequency')?.channels?.[2] === 530, 3000, 'channel 2 shows the pair\'s second frequency');
+  assert.equal((await command('frequency', 540, 2)).status, 202);
+  await waitFor(() => latest(stream, KEYS.secondaryFrequency)?.channels?.[1] === 540 && latest(stream, 'frequency')?.channels?.[2] === 540, 3000, 'the leader\'s second frequency moved');
+  assert.equal(getSimulator().store.get(chanAddr(1, CH.SECONDARY_FREQ_KHZ)).value.readUInt32BE(0), 540_000);
+  assert.equal(getSimulator().store.get(chanAddr(2, CH.FREQ_KHZ)).value.readUInt32BE(0), 520_000, 'channel 2\'s own frequency untouched');
+  // back to two channels
+  assert.equal((await command('frequencyDiversity', 'Selection', 1)).status, 202);
+  await waitFor(() => latest(stream, 'fdMode')?.channels?.[1] === 'OFF' && latest(stream, 'frequency')?.channels?.[2] === 520, 3000, 'channel 2 on its own frequency again');
+});
+
+test('each alert kind can be switched off in the plugin settings', async () => {
+  const { alertSettings, buildAlerts, ALERT_KINDS } = await import('../driver/ad4q/alerts.js');
+  const defaults = alertSettings({});
+  for (const kind of ALERT_KINDS) assert.equal(defaults[kind.id], kind.default, kind.id);
+  assert.equal(defaults.txBatteryBars, 1);
+  const off = alertSettings({ alertTxBattery: false, alertLinkedOffline: false, alertTxBatteryBars: 9 });
+  assert.equal(off.txBattery, false);
+  assert.equal(off.linkedOffline, false);
+  assert.equal(off.txBatteryBars, 1, 'an out-of-range threshold takes the default');
+  const state = { device: { name: 'Rack A', extDc: 1 }, channels: { 1: { name: 'Vox', txBatteryBars: 1, txBattery: 20, txName: 'LeadVox' } } };
+  const links = { 1: { 0: { slot: 0, cid: 'aa01', online: false, name: 'Spare' } } };
+  const everything = buildAlerts({ state, links, settings: alertSettings({}), unit: '"Rack A"' }).map((a) => a.id);
+  assert.deepEqual(everything, ['external-power', 'tx-battery-ch1', 'linked-offline-aa01']);
+  const quiet = buildAlerts({ state, links, settings: alertSettings({ alertTxBattery: false, alertLinkedOffline: false, alertExternalPower: false }), unit: '"Rack A"' });
+  assert.deepEqual(quiet, []);
+  assert.deepEqual(buildAlerts({ state, links, settings: alertSettings({ alertTxBatteryBars: 0 }) }).map((a) => a.id), ['external-power', 'linked-offline-aa01'], 'one bar is above a threshold of none');
+  // the manifest offers every kind
+  const ids = manifest.pluginConfigFields.map((f) => f.id);
+  for (const kind of ALERT_KINDS) assert.ok(ids.includes(kind.configId), kind.configId);
+  assert.ok(ids.includes('alertTxBatteryBars'));
 });
 
 test('the channel quality the unit meters lights the link-quality meter', async () => {

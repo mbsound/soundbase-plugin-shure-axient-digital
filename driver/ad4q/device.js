@@ -33,6 +33,8 @@ import {
   modelOf,
   rosterAddrs,
   rosterIdAddr,
+  linkAddrs,
+  linkEventAddrs,
   unregisteredIndex,
   withTalkOutput,
   MAX_CHANNELS,
@@ -613,15 +615,26 @@ export class Ad4qDevice extends EventEmitter {
   async readAll() {
     const wanted = [
       ...this.#props(DEVICE_PROPS).map((p) => p.addr),
-      ...Array.from({ length: this.channels }, (_, c) => this.#props(CHANNEL_PROPS).map((p) => chanAddr(c + 1, p.obj))).flat(),
+      ...Array.from({ length: this.channels }, (_, c) => [
+        ...this.#props(CHANNEL_PROPS).map((p) => chanAddr(c + 1, p.obj)),
+        // the transmitters linked over ShowLink: id, online flag and name per slot
+        ...linkAddrs(c + 1),
+      ]).flat(),
     ];
     const got = await this.getMany(wanted);
     const state = { device: {}, channels: {} };
-    for (const [addr, value] of got) {
+    for (const [addr, read] of got) {
+      // a change the unit pushed while the read was in flight is newer than the read's answer:
+      // the latest value heard for the address is the one that stands
+      const value = this.values.get(addr) ?? read;
       const decoded = decodeProp(addr, value, { anx4: this.licensed });
       if (!decoded || (decoded.value == null && !decoded.nullable)) continue;
       if (decoded.channel == null) state.device[decoded.key] = decoded.value;
-      else (state.channels[decoded.channel] ??= {})[decoded.key] = decoded.value;
+      else if (decoded.key === 'link') {
+        // each slot's parts arrive separately: merged into `links[slot]`
+        const ch = (state.channels[decoded.channel] ??= {});
+        Object.assign(((ch.links ??= {})[decoded.value.slot] ??= { slot: decoded.value.slot }), decoded.value);
+      } else (state.channels[decoded.channel] ??= {})[decoded.key] = decoded.value;
     }
     if (this.licensed) {
       // the antenna selection and the antennas in use per channel, and the transmission mode, in one
@@ -641,6 +654,17 @@ export class Ad4qDevice extends EventEmitter {
     return state;
   }
 
+  /** One channel's ShowLink slots, `{ slot: { slot, cid, online, name } }`, read now. */
+  async readLinks(channel) {
+    const got = await this.getMany(linkAddrs(channel));
+    const links = {};
+    for (const [addr, read] of got) {
+      const decoded = decodeProp(addr, this.values.get(addr) ?? read, { anx4: this.licensed });
+      if (decoded?.key === 'link') Object.assign((links[decoded.value.slot] ??= { slot: decoded.value.slot }), decoded.value);
+    }
+    return links;
+  }
+
   /** Subscribe to every modelled property, and the live level. */
   async subscribeAll() {
     const addrs = [
@@ -649,6 +673,8 @@ export class Ad4qDevice extends EventEmitter {
         ...[...this.#props(CHANNEL_PROPS).filter((p) => p.subscribe !== false), ...METER_PROPS].map((p) => chanAddr(c + 1, p.obj)),
         // the roster slots only fill briefly during an IR sync, so they are watched, not polled
         ...rosterAddrs(c + 1),
+        // a linked transmitter going offline or coming back is pushed; its id and name are read on the refresh
+        ...linkEventAddrs(c + 1),
       ]).flat(),
     ];
     await this.subscribe(addrs);

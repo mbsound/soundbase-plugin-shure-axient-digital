@@ -115,7 +115,12 @@ export const CH = Object.freeze({
   PEAK_HOLD: 0x0126,
   TONE_FREQ_HZ: 0x0127,
   TONE_LEVEL_DB: 0x0128,
+  /** the audio output clipping, and the transmitter's own input clipping as the receiver hears it */
+  CLIP: 0x0143,
+  TX_CLIP: 0x014a,
   FREQ_KHZ: 0x0804,
+  /** whether the frequency is on the frequency server's compatible list: 0 not, 1 on it, 2 no server */
+  FREQ_COMPAT: 0x0805,
   /** the second frequency a channel in frequency diversity uses */
   SECONDARY_FREQ_KHZ: 0x0808,
   INTERFERENCE: 0x080b,
@@ -123,6 +128,9 @@ export const CH = Object.freeze({
   INTERFERENCE_SENSITIVITY: 0x080d,
   RF_LEVEL_A: 0x0812,
   RF_LEVEL_B: 0x0813,
+  /** the third and fourth antennas, metered when the channel receives on all four */
+  RF_LEVEL_C: 0x0819,
+  RF_LEVEL_D: 0x081a,
   DIVERSITY: 0x0860,
   UNREGISTERED_TX: 0x08b0,
   // the channel's tunable range and band; an AD4Q/AD4D keeps one band for the unit
@@ -163,6 +171,13 @@ const ROSTER_ID_BASE = 0x08c0;
 const ROSTER_GUID_BASE = 0x08d0;
 const ROSTER_NAME_BASE = 0x08e0;
 
+/**
+ * The transmitters linked to a channel over ShowLink: eight slots, each a component id, an
+ * online flag and a name, plus the count. A slot's id is zero when it is empty.
+ */
+export const LINK_SLOTS = 8;
+export const LINK = Object.freeze({ COUNT: 0x0f00, CID_BASE: 0x0f10, STATUS_BASE: 0x0f30, NAME_BASE: 0x1000 });
+
 /** Device-level addresses. */
 export const DEV = Object.freeze({
   MODEL: 0x01000000,
@@ -173,6 +188,8 @@ export const DEV = Object.freeze({
   FLASH: 0x01000021,
   STOP_FLASH: 0x01000027,
   POWER_LOCK: 0x01000023,
+  /** AD4Q/AD4D: a fault the unit reports on itself (non-zero) */
+  SYSTEM_FAULT: 0x01000029,
   TEMPERATURE_C: 0x01000024,
   FAN_ALWAYS_ON: 0x01000025,
   SERVICE_FANS: 0x01000026,
@@ -202,6 +219,20 @@ export const DEV = Object.freeze({
   ANX4_ANTENNA_FAULT_D: 0x01070483,
   BRIGHTNESS: 0x010c0001,
   PANEL_LOCK: 0x010c0010,
+  /** an external DC supply: -1 unknown, 0 none fitted, 1 fitted but not supplying, 2 available, 3 in use */
+  EXT_DC_STATUS: 0x010f0100,
+  /** another Dante device has this unit's Dante name */
+  DANTE_NAME_CONFLICT: 0x01400120,
+  // the unit's fault flags; the first three on every model, the rest on an ANX4
+  FAULT_DANTE: 0x01301001,
+  FAULT_FPGA: 0x01301002,
+  FAULT_CPLD: 0x01301003,
+  FAULT_FPGA_AUTH: 0x01301008,
+  FAULT_SYSTEM: 0x0130100f,
+  FAULT_RF_CALIBRATION: 0x01301013,
+  FAULT_DC_MODULE: 0x01301015,
+  FAULT_SELF_TEST: 0x0130101b,
+  FAULT_SM_OFFLINE: 0x0130101c,
 });
 
 export function chanAddr(channel, obj) {
@@ -432,6 +463,26 @@ const decodeRosterName = (slot) => (v) => {
   return name ? { slot, name } : null;
 };
 
+/** One ShowLink slot's part: `{ slot, cid }`, `{ slot, online }` or `{ slot, name }`; an empty slot's id is null. */
+const decodeLinkCid = (slot) => (v) => ({ slot, cid: v.length === 16 && !isZero(v) ? v.toString('hex') : null });
+const decodeLinkStatus = (slot) => (v) => ({ slot, online: v.length === 1 ? v[0] === 1 : null });
+const decodeLinkName = (slot) => (v) => ({ slot, name: decodeString(v) || null });
+
+/** Addresses of every ShowLink slot on a channel, and the count: read on the refresh. */
+export const linkAddrs = (channel) => [
+  chanAddr(channel, LINK.COUNT),
+  ...Array.from({ length: LINK_SLOTS }, (_, i) => [
+    chanAddr(channel, LINK.CID_BASE + i),
+    chanAddr(channel, LINK.STATUS_BASE + i),
+    chanAddr(channel, LINK.NAME_BASE + i),
+  ]).flat(),
+];
+/** The ShowLink addresses that are subscribed to: the count and each slot's online flag. */
+export const linkEventAddrs = (channel) => [
+  chanAddr(channel, LINK.COUNT),
+  ...Array.from({ length: LINK_SLOTS }, (_, i) => chanAddr(channel, LINK.STATUS_BASE + i)),
+];
+
 /** Addresses of every roster slot on a channel: identity, type and name. */
 export const rosterAddrs = (channel) =>
   Array.from({ length: ROSTER_SLOTS }, (_, i) => [
@@ -517,6 +568,9 @@ export const CHANNEL_PROPS = Object.freeze([
   ...syncEntries('anx4'),
   { key: 'gainDb', obj: CH.GAIN_DB, decode: (v) => (v.length === 1 ? decodeInt(v) : null) },
   { key: 'muted', obj: CH.MUTE, decode: decodeBool },
+  { key: 'clip', obj: CH.CLIP, decode: decodeBool },
+  { key: 'txClip', obj: CH.TX_CLIP, decode: decodeBool },
+  { key: 'freqCompat', obj: CH.FREQ_COMPAT, decode: (v) => (v.length === 1 && v[0] <= 2 ? v[0] : null) },
   { key: 'overloadHold', obj: CH.OVERLOAD_HOLD, decode: decodeBool },
   { key: 'peakHold', obj: CH.PEAK_HOLD, decode: decodeBool },
   { key: 'talk', obj: CH.TALK_ROUTING, decode: (v, ctx) => decodeTalk(v, ctx) },
@@ -558,6 +612,8 @@ export const CHANNEL_PROPS = Object.freeze([
 export const METER_PROPS = Object.freeze([
   { key: 'rfADbm', obj: CH.RF_LEVEL_A, decode: (v) => (v.length === 2 ? v.readInt16BE(0) / 10 : null) },
   { key: 'rfBDbm', obj: CH.RF_LEVEL_B, decode: (v) => (v.length === 2 ? v.readInt16BE(0) / 10 : null) },
+  { key: 'rfCDbm', obj: CH.RF_LEVEL_C, decode: (v) => (v.length === 2 ? v.readInt16BE(0) / 10 : null) },
+  { key: 'rfDDbm', obj: CH.RF_LEVEL_D, decode: (v) => (v.length === 2 ? v.readInt16BE(0) / 10 : null) },
   { key: 'audioDb', obj: CH.AUDIO_LEVEL, decode: (v) => (v.length === 4 ? v.readInt32BE(0) : null) },
 ]);
 
@@ -575,6 +631,18 @@ export const DEVICE_PROPS = Object.freeze([
   { key: 'brightness', addr: DEV.BRIGHTNESS, decode: (v) => brightnessLabel(decodeUint(v)) },
   { key: 'panelLock', addr: DEV.PANEL_LOCK, decode: decodeBool },
   { key: 'hdMode', addr: DEV.HD_MODE, decode: decodeBool },
+  { key: 'extDc', addr: DEV.EXT_DC_STATUS, decode: (v) => (v.length === 1 ? v.readInt8(0) : null) },
+  { key: 'danteNameConflict', addr: DEV.DANTE_NAME_CONFLICT, decode: decodeFlagByte },
+  { key: 'faultDante', addr: DEV.FAULT_DANTE, decode: decodeBool },
+  { key: 'faultFpga', addr: DEV.FAULT_FPGA, decode: decodeBool },
+  { key: 'faultCpld', addr: DEV.FAULT_CPLD, decode: decodeBool },
+  { key: 'systemFault', addr: DEV.SYSTEM_FAULT, decode: decodeFlagByte, only: 'ad4q' },
+  { key: 'faultFpgaAuth', addr: DEV.FAULT_FPGA_AUTH, decode: decodeBool, only: 'anx4' },
+  { key: 'systemFault', addr: DEV.FAULT_SYSTEM, decode: decodeBool, only: 'anx4' },
+  { key: 'faultRfCalibration', addr: DEV.FAULT_RF_CALIBRATION, decode: decodeBool, only: 'anx4' },
+  { key: 'faultDcModule', addr: DEV.FAULT_DC_MODULE, decode: decodeBool, only: 'anx4' },
+  { key: 'faultSelfTest', addr: DEV.FAULT_SELF_TEST, decode: decodeBool, only: 'anx4' },
+  { key: 'faultSmOffline', addr: DEV.FAULT_SM_OFFLINE, decode: decodeBool, only: 'anx4' },
   // AD4Q/AD4D: one band for the unit, its RF front end and antenna power
   { key: 'band', addr: DEV.BAND, decode: decodeString, only: 'ad4q' },
   { key: 'quadversity', addr: DEV.QUADVERSITY, decode: decodeBool, only: 'ad4q' },
@@ -625,6 +693,14 @@ export function decodeProp(addr, value, ctx = { anx4: false }) {
     if (guidSlot) return { channel: split.channel, key: 'rosterGuid', value: decodeRosterGuid(guidSlot)(value), nullable: false };
     const nameSlot = rosterSlotOf(split.obj, ROSTER_NAME_BASE);
     if (nameSlot) return { channel: split.channel, key: 'rosterName', value: decodeRosterName(nameSlot)(value), nullable: false };
+    // the ShowLink slots: each part arrives as `{ slot, … }` under one key, merged by the caller
+    if (split.obj === LINK.COUNT) return { channel: split.channel, key: 'linkCount', value: decodeUint(value), nullable: false };
+    const cidSlot = rosterSlotOf(split.obj, LINK.CID_BASE);
+    if (cidSlot) return { channel: split.channel, key: 'link', value: decodeLinkCid(cidSlot)(value), nullable: false };
+    const statusSlot = rosterSlotOf(split.obj, LINK.STATUS_BASE);
+    if (statusSlot) return { channel: split.channel, key: 'link', value: decodeLinkStatus(statusSlot)(value), nullable: false };
+    const linkNameSlot = rosterSlotOf(split.obj, LINK.NAME_BASE);
+    if (linkNameSlot) return { channel: split.channel, key: 'link', value: decodeLinkName(linkNameSlot)(value), nullable: false };
     return null;
   }
   const prop = DEVICE_PROP_BY_ADDR.get(addr);

@@ -47,7 +47,7 @@ choose.
 | Unit name | device settings | yes (8 characters on an AD4Q/AD4D, 31 on an ANX4) |
 | Encryption | device settings | yes (Off/On), one setting for the whole unit; the transmitters need an IR sync afterwards |
 | Antenna bias | device settings | yes (AD4Q/AD4D) |
-| Require Showlink For Frequency | device settings | built and tested but hidden until SoundBase can push frequencies to a plugin device (see Known limits); `SB_AD4Q_SHOWLINK_LOCK=1` offers it. While on, every frequency change through the plugin is refused on a channel whose transmitter has no ShowLink |
+| Require ShowLink for changes | device settings | yes, per device: while on, a frequency or channel-name change (a coordination push, or one typed here) is refused on a channel with no transmitter online over ShowLink, and a notice names the channels being held |
 | Fan mode, power-switch lock, front-panel lock, display brightness | device settings | yes |
 | HD mode (AD4Q/AD4D), transmission mode (ANX4) | device settings | yes; the unit restarts itself (about 30 s off the air) and unpairs its transmitters, which need an IR sync again. The plugin reconnects on its own |
 | Quadversity | device settings | no: the receiver refuses it over the network, so it is shown only |
@@ -55,6 +55,9 @@ choose.
 | Transmitter being received: model, name, battery with runtime, power, audio state, lock, talk switch | channel card, list view | read-only |
 | Last transmitter synced to the channel: slot, serial, model, name | list view | read-only |
 | Interference, encryption mismatch, unregistered transmitter | channel card | read-only |
+| Transmitters linked over ShowLink: name and whether each is online | list view | read-only |
+| Quadversity: four RF meters and antenna dots | channel card | read-only; shown while the channel receives on four antennas |
+| Frequency diversity combining: one merged card for the pair | channel card | the host draws channels 1+2 or 3+4 as one card; the even channel's frequency is the pair's second frequency |
 | Band, temperature, firmware, Quadversity | device settings | read-only |
 | Over-temperature, fans needing service, antenna power faults, RF overload | device notices | read-only |
 
@@ -69,6 +72,35 @@ sync, not its live state; "No change" leaves a setting as the transmitter has it
 Out-of-range values are snapped to what the unit accepts, and what the unit
 reports back is what SoundBase shows. Changes made on the unit's front panel or
 in Workbench appear in SoundBase as they happen.
+
+### Alerts
+
+Conditions a person should hear about are raised as notices on the device, each
+kind switchable off in the plugin's settings ("Alerts"):
+
+| Alert | Raised when | Default |
+|---|---|---|
+| Transmitter battery low | the transmitter a channel is receiving is at or below the bars set ("Transmitter battery alert at", 1 of 5 unless changed); empty is critical | on |
+| Linked transmitter offline | a transmitter linked to a channel over ShowLink is not reachable | on |
+| Receiver faults | the unit's own fault flags: system, self-test, DC module, RF calibration, FPGA and Dante processor | on |
+| External DC power lost | a DC module is fitted but not supplying power | on |
+| Audio clipping | a channel's audio is clipping, or the transmitter on it clips its own input | on |
+| Dante name conflict | another Dante device has this unit's Dante name | on |
+| Frequency not on the compatible list | a channel's frequency is not on the frequency server's list (silent with no server) | on |
+
+Always on, since they are the unit's own alarms: interference, an unregistered
+transmitter, an encryption mismatch, over-temperature, fans needing service,
+antenna power faults and RF overload.
+
+### Quadversity and frequency diversity
+
+A channel receiving on four antennas (the AD4Q's Quadversity, or an ANX4 channel
+whose antenna selection is Quadversity) shows four RF meters and four antenna
+dots; on two antennas the card keeps two. A channel in frequency diversity
+**Combining** pairs with the next (1 with 2, 3 with 4): SoundBase draws the pair
+as one card, and the even channel's frequency is the pair's second frequency,
+read and written through the leader. In **Selection** the two channels stay
+separate, each on its own frequency.
 
 ### The transmitter, ShowLink and the unit's alarms
 
@@ -264,10 +296,12 @@ limits in place.
   through `DeviceManagerService.applyExternalState`, which never raises it, and the contract gives a
   plugin no way to set the flag. Reported to SoundBase. Until it is fixed, a frequency change from the
   coordination view has to go through SoundBase's own Shure AD4 integration, which talks to the unit
-  directly and so bypasses this plugin's "Require Showlink For Frequency" lock.
+  directly and so is not held by this plugin's "Require ShowLink for changes" lock.
 
 - Run against a unit on macOS only. Windows x64 is declared: the test suite
   and the boot smoke check pass there, but no unit has been driven from it yet.
+- The ShowLink lock holds changes made through this plugin. SoundBase's own
+  Shure AD4 integration talks to a unit directly and is not held by it.
 - One controller per unit is the safe assumption: running this beside Wireless
   Workbench on the same AD4Q has not been tried.
 - Unlinking has been seen on one roster slot; the other seven are assumed to

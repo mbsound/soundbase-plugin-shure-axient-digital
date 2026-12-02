@@ -89,6 +89,24 @@
           },
           {
             "type": "meter",
+            "bind": "meters.rf3",
+            "metric": "RF_LEVEL",
+            "label": "RF C",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
+          },
+          {
+            "type": "meter",
+            "bind": "meters.rf4",
+            "metric": "RF_LEVEL",
+            "label": "RF D",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
+          },
+          {
+            "type": "meter",
             "bind": "meters.af",
             "metric": "AUDIO_LEVEL",
             "label": "Audio"
@@ -523,6 +541,23 @@
             "type": "control",
             "propertyId": "brightness",
             "label": "Display brightness"
+          },
+          {
+            "type": "group",
+            "label": "ShowLink",
+            "direction": "column",
+            "children": [
+              {
+                "type": "control",
+                "propertyId": "requireShowlink",
+                "label": "Require ShowLink for changes"
+              },
+              {
+                "type": "text",
+                "text": "While on, a frequency or channel-name change (a coordination push, or one typed here) reaches a channel only when a transmitter is online over ShowLink on it, so no transmitter is left on the old frequency or name. The channels being held are listed in a notice on the device.",
+                "tone": "info"
+              }
+            ]
           }
         ]
       }
@@ -580,6 +615,24 @@
           },
           {
             "type": "meter",
+            "bind": "meters.rf3",
+            "metric": "RF_LEVEL",
+            "label": "RF C",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
+          },
+          {
+            "type": "meter",
+            "bind": "meters.rf4",
+            "metric": "RF_LEVEL",
+            "label": "RF D",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
+          },
+          {
+            "type": "meter",
             "bind": "meters.af",
             "metric": "AUDIO_LEVEL",
             "label": "Audio"
@@ -1014,6 +1067,23 @@
             "type": "control",
             "propertyId": "brightness",
             "label": "Display brightness"
+          },
+          {
+            "type": "group",
+            "label": "ShowLink",
+            "direction": "column",
+            "children": [
+              {
+                "type": "control",
+                "propertyId": "requireShowlink",
+                "label": "Require ShowLink for changes"
+              },
+              {
+                "type": "text",
+                "text": "While on, a frequency or channel-name change (a coordination push, or one typed here) reaches a channel only when a transmitter is online over ShowLink on it, so no transmitter is left on the old frequency or name. The channels being held are listed in a notice on the device.",
+                "tone": "info"
+              }
+            ]
           }
         ]
       }
@@ -1067,6 +1137,24 @@
             "bind": "meters.rf2",
             "metric": "RF_LEVEL",
             "label": "RF B"
+          },
+          {
+            "type": "meter",
+            "bind": "meters.rf3",
+            "metric": "RF_LEVEL",
+            "label": "RF C",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
+          },
+          {
+            "type": "meter",
+            "bind": "meters.rf4",
+            "metric": "RF_LEVEL",
+            "label": "RF D",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
           },
           {
             "type": "meter",
@@ -1517,6 +1605,23 @@
                 "type": "text",
                 "text": "Changing the transmission mode restarts the frame (about 30 seconds off the air) and unpairs its transmitters, which must be IR-synced again. The channel count stays the licensed count.",
                 "tone": "warning"
+              }
+            ]
+          },
+          {
+            "type": "group",
+            "label": "ShowLink",
+            "direction": "column",
+            "children": [
+              {
+                "type": "control",
+                "propertyId": "requireShowlink",
+                "label": "Require ShowLink for changes"
+              },
+              {
+                "type": "text",
+                "text": "While on, a frequency or channel-name change (a coordination push, or one typed here) reaches a channel only when a transmitter is online over ShowLink on it, so no transmitter is left on the old frequency or name. The channels being held are listed in a notice on the device.",
+                "tone": "info"
               }
             ]
           }
@@ -1575,6 +1680,24 @@
           },
           {
             "type": "meter",
+            "bind": "meters.rf3",
+            "metric": "RF_LEVEL",
+            "label": "RF C",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
+          },
+          {
+            "type": "meter",
+            "bind": "meters.rf4",
+            "metric": "RF_LEVEL",
+            "label": "RF D",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
+          },
+          {
+            "type": "meter",
             "bind": "meters.af",
             "metric": "AUDIO_LEVEL",
             "label": "Audio"
@@ -2022,6 +2145,23 @@
                 "type": "text",
                 "text": "Changing the transmission mode restarts the frame (about 30 seconds off the air) and unpairs its transmitters, which must be IR-synced again. The channel count stays the licensed count.",
                 "tone": "warning"
+              }
+            ]
+          },
+          {
+            "type": "group",
+            "label": "ShowLink",
+            "direction": "column",
+            "children": [
+              {
+                "type": "control",
+                "propertyId": "requireShowlink",
+                "label": "Require ShowLink for changes"
+              },
+              {
+                "type": "text",
+                "text": "While on, a frequency or channel-name change (a coordination push, or one typed here) reaches a channel only when a transmitter is online over ShowLink on it, so no transmitter is left on the old frequency or name. The channels being held are listed in a notice on the device.",
+                "tone": "info"
               }
             ]
           }
@@ -2080,6 +2220,24 @@
           },
           {
             "type": "meter",
+            "bind": "meters.rf3",
+            "metric": "RF_LEVEL",
+            "label": "RF C",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
+          },
+          {
+            "type": "meter",
+            "bind": "meters.rf4",
+            "metric": "RF_LEVEL",
+            "label": "RF D",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
+          },
+          {
+            "type": "meter",
             "bind": "meters.af",
             "metric": "AUDIO_LEVEL",
             "label": "Audio"
@@ -2527,6 +2685,23 @@
                 "type": "text",
                 "text": "Changing the transmission mode restarts the frame (about 30 seconds off the air) and unpairs its transmitters, which must be IR-synced again. The channel count stays the licensed count.",
                 "tone": "warning"
+              }
+            ]
+          },
+          {
+            "type": "group",
+            "label": "ShowLink",
+            "direction": "column",
+            "children": [
+              {
+                "type": "control",
+                "propertyId": "requireShowlink",
+                "label": "Require ShowLink for changes"
+              },
+              {
+                "type": "text",
+                "text": "While on, a frequency or channel-name change (a coordination push, or one typed here) reaches a channel only when a transmitter is online over ShowLink on it, so no transmitter is left on the old frequency or name. The channels being held are listed in a notice on the device.",
+                "tone": "info"
               }
             ]
           }
@@ -2585,6 +2760,24 @@
           },
           {
             "type": "meter",
+            "bind": "meters.rf3",
+            "metric": "RF_LEVEL",
+            "label": "RF C",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
+          },
+          {
+            "type": "meter",
+            "bind": "meters.rf4",
+            "metric": "RF_LEVEL",
+            "label": "RF D",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
+          },
+          {
+            "type": "meter",
             "bind": "meters.af",
             "metric": "AUDIO_LEVEL",
             "label": "Audio"
@@ -3032,6 +3225,23 @@
                 "type": "text",
                 "text": "Changing the transmission mode restarts the frame (about 30 seconds off the air) and unpairs its transmitters, which must be IR-synced again. The channel count stays the licensed count.",
                 "tone": "warning"
+              }
+            ]
+          },
+          {
+            "type": "group",
+            "label": "ShowLink",
+            "direction": "column",
+            "children": [
+              {
+                "type": "control",
+                "propertyId": "requireShowlink",
+                "label": "Require ShowLink for changes"
+              },
+              {
+                "type": "text",
+                "text": "While on, a frequency or channel-name change (a coordination push, or one typed here) reaches a channel only when a transmitter is online over ShowLink on it, so no transmitter is left on the old frequency or name. The channels being held are listed in a notice on the device.",
+                "tone": "info"
               }
             ]
           }
@@ -3090,6 +3300,24 @@
           },
           {
             "type": "meter",
+            "bind": "meters.rf3",
+            "metric": "RF_LEVEL",
+            "label": "RF C",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
+          },
+          {
+            "type": "meter",
+            "bind": "meters.rf4",
+            "metric": "RF_LEVEL",
+            "label": "RF D",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
+          },
+          {
+            "type": "meter",
             "bind": "meters.af",
             "metric": "AUDIO_LEVEL",
             "label": "Audio"
@@ -3537,6 +3765,23 @@
                 "type": "text",
                 "text": "Changing the transmission mode restarts the frame (about 30 seconds off the air) and unpairs its transmitters, which must be IR-synced again. The channel count stays the licensed count.",
                 "tone": "warning"
+              }
+            ]
+          },
+          {
+            "type": "group",
+            "label": "ShowLink",
+            "direction": "column",
+            "children": [
+              {
+                "type": "control",
+                "propertyId": "requireShowlink",
+                "label": "Require ShowLink for changes"
+              },
+              {
+                "type": "text",
+                "text": "While on, a frequency or channel-name change (a coordination push, or one typed here) reaches a channel only when a transmitter is online over ShowLink on it, so no transmitter is left on the old frequency or name. The channels being held are listed in a notice on the device.",
+                "tone": "info"
               }
             ]
           }
@@ -3595,6 +3840,24 @@
           },
           {
             "type": "meter",
+            "bind": "meters.rf3",
+            "metric": "RF_LEVEL",
+            "label": "RF C",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
+          },
+          {
+            "type": "meter",
+            "bind": "meters.rf4",
+            "metric": "RF_LEVEL",
+            "label": "RF D",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
+          },
+          {
+            "type": "meter",
             "bind": "meters.af",
             "metric": "AUDIO_LEVEL",
             "label": "Audio"
@@ -4042,6 +4305,23 @@
                 "type": "text",
                 "text": "Changing the transmission mode restarts the frame (about 30 seconds off the air) and unpairs its transmitters, which must be IR-synced again. The channel count stays the licensed count.",
                 "tone": "warning"
+              }
+            ]
+          },
+          {
+            "type": "group",
+            "label": "ShowLink",
+            "direction": "column",
+            "children": [
+              {
+                "type": "control",
+                "propertyId": "requireShowlink",
+                "label": "Require ShowLink for changes"
+              },
+              {
+                "type": "text",
+                "text": "While on, a frequency or channel-name change (a coordination push, or one typed here) reaches a channel only when a transmitter is online over ShowLink on it, so no transmitter is left on the old frequency or name. The channels being held are listed in a notice on the device.",
+                "tone": "info"
               }
             ]
           }
@@ -4100,6 +4380,24 @@
           },
           {
             "type": "meter",
+            "bind": "meters.rf3",
+            "metric": "RF_LEVEL",
+            "label": "RF C",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
+          },
+          {
+            "type": "meter",
+            "bind": "meters.rf4",
+            "metric": "RF_LEVEL",
+            "label": "RF D",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
+          },
+          {
+            "type": "meter",
             "bind": "meters.af",
             "metric": "AUDIO_LEVEL",
             "label": "Audio"
@@ -4547,6 +4845,23 @@
                 "type": "text",
                 "text": "Changing the transmission mode restarts the frame (about 30 seconds off the air) and unpairs its transmitters, which must be IR-synced again. The channel count stays the licensed count.",
                 "tone": "warning"
+              }
+            ]
+          },
+          {
+            "type": "group",
+            "label": "ShowLink",
+            "direction": "column",
+            "children": [
+              {
+                "type": "control",
+                "propertyId": "requireShowlink",
+                "label": "Require ShowLink for changes"
+              },
+              {
+                "type": "text",
+                "text": "While on, a frequency or channel-name change (a coordination push, or one typed here) reaches a channel only when a transmitter is online over ShowLink on it, so no transmitter is left on the old frequency or name. The channels being held are listed in a notice on the device.",
+                "tone": "info"
               }
             ]
           }
@@ -4605,6 +4920,24 @@
           },
           {
             "type": "meter",
+            "bind": "meters.rf3",
+            "metric": "RF_LEVEL",
+            "label": "RF C",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
+          },
+          {
+            "type": "meter",
+            "bind": "meters.rf4",
+            "metric": "RF_LEVEL",
+            "label": "RF D",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
+          },
+          {
+            "type": "meter",
             "bind": "meters.af",
             "metric": "AUDIO_LEVEL",
             "label": "Audio"
@@ -5052,6 +5385,23 @@
                 "type": "text",
                 "text": "Changing the transmission mode restarts the frame (about 30 seconds off the air) and unpairs its transmitters, which must be IR-synced again. The channel count stays the licensed count.",
                 "tone": "warning"
+              }
+            ]
+          },
+          {
+            "type": "group",
+            "label": "ShowLink",
+            "direction": "column",
+            "children": [
+              {
+                "type": "control",
+                "propertyId": "requireShowlink",
+                "label": "Require ShowLink for changes"
+              },
+              {
+                "type": "text",
+                "text": "While on, a frequency or channel-name change (a coordination push, or one typed here) reaches a channel only when a transmitter is online over ShowLink on it, so no transmitter is left on the old frequency or name. The channels being held are listed in a notice on the device.",
+                "tone": "info"
               }
             ]
           }
@@ -5110,6 +5460,24 @@
           },
           {
             "type": "meter",
+            "bind": "meters.rf3",
+            "metric": "RF_LEVEL",
+            "label": "RF C",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
+          },
+          {
+            "type": "meter",
+            "bind": "meters.rf4",
+            "metric": "RF_LEVEL",
+            "label": "RF D",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
+          },
+          {
+            "type": "meter",
             "bind": "meters.af",
             "metric": "AUDIO_LEVEL",
             "label": "Audio"
@@ -5557,6 +5925,23 @@
                 "type": "text",
                 "text": "Changing the transmission mode restarts the frame (about 30 seconds off the air) and unpairs its transmitters, which must be IR-synced again. The channel count stays the licensed count.",
                 "tone": "warning"
+              }
+            ]
+          },
+          {
+            "type": "group",
+            "label": "ShowLink",
+            "direction": "column",
+            "children": [
+              {
+                "type": "control",
+                "propertyId": "requireShowlink",
+                "label": "Require ShowLink for changes"
+              },
+              {
+                "type": "text",
+                "text": "While on, a frequency or channel-name change (a coordination push, or one typed here) reaches a channel only when a transmitter is online over ShowLink on it, so no transmitter is left on the old frequency or name. The channels being held are listed in a notice on the device.",
+                "tone": "info"
               }
             ]
           }
@@ -5615,6 +6000,24 @@
           },
           {
             "type": "meter",
+            "bind": "meters.rf3",
+            "metric": "RF_LEVEL",
+            "label": "RF C",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
+          },
+          {
+            "type": "meter",
+            "bind": "meters.rf4",
+            "metric": "RF_LEVEL",
+            "label": "RF D",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
+          },
+          {
+            "type": "meter",
             "bind": "meters.af",
             "metric": "AUDIO_LEVEL",
             "label": "Audio"
@@ -6062,6 +6465,23 @@
                 "type": "text",
                 "text": "Changing the transmission mode restarts the frame (about 30 seconds off the air) and unpairs its transmitters, which must be IR-synced again. The channel count stays the licensed count.",
                 "tone": "warning"
+              }
+            ]
+          },
+          {
+            "type": "group",
+            "label": "ShowLink",
+            "direction": "column",
+            "children": [
+              {
+                "type": "control",
+                "propertyId": "requireShowlink",
+                "label": "Require ShowLink for changes"
+              },
+              {
+                "type": "text",
+                "text": "While on, a frequency or channel-name change (a coordination push, or one typed here) reaches a channel only when a transmitter is online over ShowLink on it, so no transmitter is left on the old frequency or name. The channels being held are listed in a notice on the device.",
+                "tone": "info"
               }
             ]
           }
@@ -6120,6 +6540,24 @@
           },
           {
             "type": "meter",
+            "bind": "meters.rf3",
+            "metric": "RF_LEVEL",
+            "label": "RF C",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
+          },
+          {
+            "type": "meter",
+            "bind": "meters.rf4",
+            "metric": "RF_LEVEL",
+            "label": "RF D",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
+          },
+          {
+            "type": "meter",
             "bind": "meters.af",
             "metric": "AUDIO_LEVEL",
             "label": "Audio"
@@ -6567,6 +7005,23 @@
                 "type": "text",
                 "text": "Changing the transmission mode restarts the frame (about 30 seconds off the air) and unpairs its transmitters, which must be IR-synced again. The channel count stays the licensed count.",
                 "tone": "warning"
+              }
+            ]
+          },
+          {
+            "type": "group",
+            "label": "ShowLink",
+            "direction": "column",
+            "children": [
+              {
+                "type": "control",
+                "propertyId": "requireShowlink",
+                "label": "Require ShowLink for changes"
+              },
+              {
+                "type": "text",
+                "text": "While on, a frequency or channel-name change (a coordination push, or one typed here) reaches a channel only when a transmitter is online over ShowLink on it, so no transmitter is left on the old frequency or name. The channels being held are listed in a notice on the device.",
+                "tone": "info"
               }
             ]
           }
@@ -6625,6 +7080,24 @@
           },
           {
             "type": "meter",
+            "bind": "meters.rf3",
+            "metric": "RF_LEVEL",
+            "label": "RF C",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
+          },
+          {
+            "type": "meter",
+            "bind": "meters.rf4",
+            "metric": "RF_LEVEL",
+            "label": "RF D",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
+          },
+          {
+            "type": "meter",
             "bind": "meters.af",
             "metric": "AUDIO_LEVEL",
             "label": "Audio"
@@ -7072,6 +7545,23 @@
                 "type": "text",
                 "text": "Changing the transmission mode restarts the frame (about 30 seconds off the air) and unpairs its transmitters, which must be IR-synced again. The channel count stays the licensed count.",
                 "tone": "warning"
+              }
+            ]
+          },
+          {
+            "type": "group",
+            "label": "ShowLink",
+            "direction": "column",
+            "children": [
+              {
+                "type": "control",
+                "propertyId": "requireShowlink",
+                "label": "Require ShowLink for changes"
+              },
+              {
+                "type": "text",
+                "text": "While on, a frequency or channel-name change (a coordination push, or one typed here) reaches a channel only when a transmitter is online over ShowLink on it, so no transmitter is left on the old frequency or name. The channels being held are listed in a notice on the device.",
+                "tone": "info"
               }
             ]
           }
@@ -7130,6 +7620,24 @@
           },
           {
             "type": "meter",
+            "bind": "meters.rf3",
+            "metric": "RF_LEVEL",
+            "label": "RF C",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
+          },
+          {
+            "type": "meter",
+            "bind": "meters.rf4",
+            "metric": "RF_LEVEL",
+            "label": "RF D",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
+          },
+          {
+            "type": "meter",
             "bind": "meters.af",
             "metric": "AUDIO_LEVEL",
             "label": "Audio"
@@ -7577,6 +8085,23 @@
                 "type": "text",
                 "text": "Changing the transmission mode restarts the frame (about 30 seconds off the air) and unpairs its transmitters, which must be IR-synced again. The channel count stays the licensed count.",
                 "tone": "warning"
+              }
+            ]
+          },
+          {
+            "type": "group",
+            "label": "ShowLink",
+            "direction": "column",
+            "children": [
+              {
+                "type": "control",
+                "propertyId": "requireShowlink",
+                "label": "Require ShowLink for changes"
+              },
+              {
+                "type": "text",
+                "text": "While on, a frequency or channel-name change (a coordination push, or one typed here) reaches a channel only when a transmitter is online over ShowLink on it, so no transmitter is left on the old frequency or name. The channels being held are listed in a notice on the device.",
+                "tone": "info"
               }
             ]
           }
@@ -7635,6 +8160,24 @@
           },
           {
             "type": "meter",
+            "bind": "meters.rf3",
+            "metric": "RF_LEVEL",
+            "label": "RF C",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
+          },
+          {
+            "type": "meter",
+            "bind": "meters.rf4",
+            "metric": "RF_LEVEL",
+            "label": "RF D",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
+          },
+          {
+            "type": "meter",
             "bind": "meters.af",
             "metric": "AUDIO_LEVEL",
             "label": "Audio"
@@ -8082,6 +8625,23 @@
                 "type": "text",
                 "text": "Changing the transmission mode restarts the frame (about 30 seconds off the air) and unpairs its transmitters, which must be IR-synced again. The channel count stays the licensed count.",
                 "tone": "warning"
+              }
+            ]
+          },
+          {
+            "type": "group",
+            "label": "ShowLink",
+            "direction": "column",
+            "children": [
+              {
+                "type": "control",
+                "propertyId": "requireShowlink",
+                "label": "Require ShowLink for changes"
+              },
+              {
+                "type": "text",
+                "text": "While on, a frequency or channel-name change (a coordination push, or one typed here) reaches a channel only when a transmitter is online over ShowLink on it, so no transmitter is left on the old frequency or name. The channels being held are listed in a notice on the device.",
+                "tone": "info"
               }
             ]
           }
@@ -8140,6 +8700,24 @@
           },
           {
             "type": "meter",
+            "bind": "meters.rf3",
+            "metric": "RF_LEVEL",
+            "label": "RF C",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
+          },
+          {
+            "type": "meter",
+            "bind": "meters.rf4",
+            "metric": "RF_LEVEL",
+            "label": "RF D",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
+          },
+          {
+            "type": "meter",
             "bind": "meters.af",
             "metric": "AUDIO_LEVEL",
             "label": "Audio"
@@ -8587,6 +9165,23 @@
                 "type": "text",
                 "text": "Changing the transmission mode restarts the frame (about 30 seconds off the air) and unpairs its transmitters, which must be IR-synced again. The channel count stays the licensed count.",
                 "tone": "warning"
+              }
+            ]
+          },
+          {
+            "type": "group",
+            "label": "ShowLink",
+            "direction": "column",
+            "children": [
+              {
+                "type": "control",
+                "propertyId": "requireShowlink",
+                "label": "Require ShowLink for changes"
+              },
+              {
+                "type": "text",
+                "text": "While on, a frequency or channel-name change (a coordination push, or one typed here) reaches a channel only when a transmitter is online over ShowLink on it, so no transmitter is left on the old frequency or name. The channels being held are listed in a notice on the device.",
+                "tone": "info"
               }
             ]
           }
@@ -8645,6 +9240,24 @@
           },
           {
             "type": "meter",
+            "bind": "meters.rf3",
+            "metric": "RF_LEVEL",
+            "label": "RF C",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
+          },
+          {
+            "type": "meter",
+            "bind": "meters.rf4",
+            "metric": "RF_LEVEL",
+            "label": "RF D",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
+          },
+          {
+            "type": "meter",
             "bind": "meters.af",
             "metric": "AUDIO_LEVEL",
             "label": "Audio"
@@ -9092,6 +9705,23 @@
                 "type": "text",
                 "text": "Changing the transmission mode restarts the frame (about 30 seconds off the air) and unpairs its transmitters, which must be IR-synced again. The channel count stays the licensed count.",
                 "tone": "warning"
+              }
+            ]
+          },
+          {
+            "type": "group",
+            "label": "ShowLink",
+            "direction": "column",
+            "children": [
+              {
+                "type": "control",
+                "propertyId": "requireShowlink",
+                "label": "Require ShowLink for changes"
+              },
+              {
+                "type": "text",
+                "text": "While on, a frequency or channel-name change (a coordination push, or one typed here) reaches a channel only when a transmitter is online over ShowLink on it, so no transmitter is left on the old frequency or name. The channels being held are listed in a notice on the device.",
+                "tone": "info"
               }
             ]
           }
@@ -9150,6 +9780,24 @@
           },
           {
             "type": "meter",
+            "bind": "meters.rf3",
+            "metric": "RF_LEVEL",
+            "label": "RF C",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
+          },
+          {
+            "type": "meter",
+            "bind": "meters.rf4",
+            "metric": "RF_LEVEL",
+            "label": "RF D",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
+          },
+          {
+            "type": "meter",
             "bind": "meters.af",
             "metric": "AUDIO_LEVEL",
             "label": "Audio"
@@ -9597,6 +10245,23 @@
                 "type": "text",
                 "text": "Changing the transmission mode restarts the frame (about 30 seconds off the air) and unpairs its transmitters, which must be IR-synced again. The channel count stays the licensed count.",
                 "tone": "warning"
+              }
+            ]
+          },
+          {
+            "type": "group",
+            "label": "ShowLink",
+            "direction": "column",
+            "children": [
+              {
+                "type": "control",
+                "propertyId": "requireShowlink",
+                "label": "Require ShowLink for changes"
+              },
+              {
+                "type": "text",
+                "text": "While on, a frequency or channel-name change (a coordination push, or one typed here) reaches a channel only when a transmitter is online over ShowLink on it, so no transmitter is left on the old frequency or name. The channels being held are listed in a notice on the device.",
+                "tone": "info"
               }
             ]
           }
@@ -9655,6 +10320,24 @@
           },
           {
             "type": "meter",
+            "bind": "meters.rf3",
+            "metric": "RF_LEVEL",
+            "label": "RF C",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
+          },
+          {
+            "type": "meter",
+            "bind": "meters.rf4",
+            "metric": "RF_LEVEL",
+            "label": "RF D",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
+          },
+          {
+            "type": "meter",
             "bind": "meters.af",
             "metric": "AUDIO_LEVEL",
             "label": "Audio"
@@ -10102,6 +10785,23 @@
                 "type": "text",
                 "text": "Changing the transmission mode restarts the frame (about 30 seconds off the air) and unpairs its transmitters, which must be IR-synced again. The channel count stays the licensed count.",
                 "tone": "warning"
+              }
+            ]
+          },
+          {
+            "type": "group",
+            "label": "ShowLink",
+            "direction": "column",
+            "children": [
+              {
+                "type": "control",
+                "propertyId": "requireShowlink",
+                "label": "Require ShowLink for changes"
+              },
+              {
+                "type": "text",
+                "text": "While on, a frequency or channel-name change (a coordination push, or one typed here) reaches a channel only when a transmitter is online over ShowLink on it, so no transmitter is left on the old frequency or name. The channels being held are listed in a notice on the device.",
+                "tone": "info"
               }
             ]
           }
@@ -10160,6 +10860,24 @@
           },
           {
             "type": "meter",
+            "bind": "meters.rf3",
+            "metric": "RF_LEVEL",
+            "label": "RF C",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
+          },
+          {
+            "type": "meter",
+            "bind": "meters.rf4",
+            "metric": "RF_LEVEL",
+            "label": "RF D",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
+          },
+          {
+            "type": "meter",
             "bind": "meters.af",
             "metric": "AUDIO_LEVEL",
             "label": "Audio"
@@ -10607,6 +11325,23 @@
                 "type": "text",
                 "text": "Changing the transmission mode restarts the frame (about 30 seconds off the air) and unpairs its transmitters, which must be IR-synced again. The channel count stays the licensed count.",
                 "tone": "warning"
+              }
+            ]
+          },
+          {
+            "type": "group",
+            "label": "ShowLink",
+            "direction": "column",
+            "children": [
+              {
+                "type": "control",
+                "propertyId": "requireShowlink",
+                "label": "Require ShowLink for changes"
+              },
+              {
+                "type": "text",
+                "text": "While on, a frequency or channel-name change (a coordination push, or one typed here) reaches a channel only when a transmitter is online over ShowLink on it, so no transmitter is left on the old frequency or name. The channels being held are listed in a notice on the device.",
+                "tone": "info"
               }
             ]
           }
@@ -10665,6 +11400,24 @@
           },
           {
             "type": "meter",
+            "bind": "meters.rf3",
+            "metric": "RF_LEVEL",
+            "label": "RF C",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
+          },
+          {
+            "type": "meter",
+            "bind": "meters.rf4",
+            "metric": "RF_LEVEL",
+            "label": "RF D",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
+          },
+          {
+            "type": "meter",
             "bind": "meters.af",
             "metric": "AUDIO_LEVEL",
             "label": "Audio"
@@ -11112,6 +11865,23 @@
                 "type": "text",
                 "text": "Changing the transmission mode restarts the frame (about 30 seconds off the air) and unpairs its transmitters, which must be IR-synced again. The channel count stays the licensed count.",
                 "tone": "warning"
+              }
+            ]
+          },
+          {
+            "type": "group",
+            "label": "ShowLink",
+            "direction": "column",
+            "children": [
+              {
+                "type": "control",
+                "propertyId": "requireShowlink",
+                "label": "Require ShowLink for changes"
+              },
+              {
+                "type": "text",
+                "text": "While on, a frequency or channel-name change (a coordination push, or one typed here) reaches a channel only when a transmitter is online over ShowLink on it, so no transmitter is left on the old frequency or name. The channels being held are listed in a notice on the device.",
+                "tone": "info"
               }
             ]
           }
@@ -11170,6 +11940,24 @@
           },
           {
             "type": "meter",
+            "bind": "meters.rf3",
+            "metric": "RF_LEVEL",
+            "label": "RF C",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
+          },
+          {
+            "type": "meter",
+            "bind": "meters.rf4",
+            "metric": "RF_LEVEL",
+            "label": "RF D",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
+          },
+          {
+            "type": "meter",
             "bind": "meters.af",
             "metric": "AUDIO_LEVEL",
             "label": "Audio"
@@ -11617,6 +12405,23 @@
                 "type": "text",
                 "text": "Changing the transmission mode restarts the frame (about 30 seconds off the air) and unpairs its transmitters, which must be IR-synced again. The channel count stays the licensed count.",
                 "tone": "warning"
+              }
+            ]
+          },
+          {
+            "type": "group",
+            "label": "ShowLink",
+            "direction": "column",
+            "children": [
+              {
+                "type": "control",
+                "propertyId": "requireShowlink",
+                "label": "Require ShowLink for changes"
+              },
+              {
+                "type": "text",
+                "text": "While on, a frequency or channel-name change (a coordination push, or one typed here) reaches a channel only when a transmitter is online over ShowLink on it, so no transmitter is left on the old frequency or name. The channels being held are listed in a notice on the device.",
+                "tone": "info"
               }
             ]
           }
@@ -11675,6 +12480,24 @@
           },
           {
             "type": "meter",
+            "bind": "meters.rf3",
+            "metric": "RF_LEVEL",
+            "label": "RF C",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
+          },
+          {
+            "type": "meter",
+            "bind": "meters.rf4",
+            "metric": "RF_LEVEL",
+            "label": "RF D",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
+          },
+          {
+            "type": "meter",
             "bind": "meters.af",
             "metric": "AUDIO_LEVEL",
             "label": "Audio"
@@ -12122,6 +12945,23 @@
                 "type": "text",
                 "text": "Changing the transmission mode restarts the frame (about 30 seconds off the air) and unpairs its transmitters, which must be IR-synced again. The channel count stays the licensed count.",
                 "tone": "warning"
+              }
+            ]
+          },
+          {
+            "type": "group",
+            "label": "ShowLink",
+            "direction": "column",
+            "children": [
+              {
+                "type": "control",
+                "propertyId": "requireShowlink",
+                "label": "Require ShowLink for changes"
+              },
+              {
+                "type": "text",
+                "text": "While on, a frequency or channel-name change (a coordination push, or one typed here) reaches a channel only when a transmitter is online over ShowLink on it, so no transmitter is left on the old frequency or name. The channels being held are listed in a notice on the device.",
+                "tone": "info"
               }
             ]
           }
@@ -12180,6 +13020,24 @@
           },
           {
             "type": "meter",
+            "bind": "meters.rf3",
+            "metric": "RF_LEVEL",
+            "label": "RF C",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
+          },
+          {
+            "type": "meter",
+            "bind": "meters.rf4",
+            "metric": "RF_LEVEL",
+            "label": "RF D",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
+          },
+          {
+            "type": "meter",
             "bind": "meters.af",
             "metric": "AUDIO_LEVEL",
             "label": "Audio"
@@ -12627,6 +13485,23 @@
                 "type": "text",
                 "text": "Changing the transmission mode restarts the frame (about 30 seconds off the air) and unpairs its transmitters, which must be IR-synced again. The channel count stays the licensed count.",
                 "tone": "warning"
+              }
+            ]
+          },
+          {
+            "type": "group",
+            "label": "ShowLink",
+            "direction": "column",
+            "children": [
+              {
+                "type": "control",
+                "propertyId": "requireShowlink",
+                "label": "Require ShowLink for changes"
+              },
+              {
+                "type": "text",
+                "text": "While on, a frequency or channel-name change (a coordination push, or one typed here) reaches a channel only when a transmitter is online over ShowLink on it, so no transmitter is left on the old frequency or name. The channels being held are listed in a notice on the device.",
+                "tone": "info"
               }
             ]
           }
@@ -12685,6 +13560,24 @@
           },
           {
             "type": "meter",
+            "bind": "meters.rf3",
+            "metric": "RF_LEVEL",
+            "label": "RF C",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
+          },
+          {
+            "type": "meter",
+            "bind": "meters.rf4",
+            "metric": "RF_LEVEL",
+            "label": "RF D",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
+          },
+          {
+            "type": "meter",
             "bind": "meters.af",
             "metric": "AUDIO_LEVEL",
             "label": "Audio"
@@ -13134,6 +14027,23 @@
                 "tone": "warning"
               }
             ]
+          },
+          {
+            "type": "group",
+            "label": "ShowLink",
+            "direction": "column",
+            "children": [
+              {
+                "type": "control",
+                "propertyId": "requireShowlink",
+                "label": "Require ShowLink for changes"
+              },
+              {
+                "type": "text",
+                "text": "While on, a frequency or channel-name change (a coordination push, or one typed here) reaches a channel only when a transmitter is online over ShowLink on it, so no transmitter is left on the old frequency or name. The channels being held are listed in a notice on the device.",
+                "tone": "info"
+              }
+            ]
           }
         ]
       }
@@ -13178,6 +14088,72 @@
       "help": "One-step switches beside the channel settings: Tone generator on (-30 dB) / off. Turn off to hide them."
     },
     {
+      "id": "alertsNote",
+      "type": "static-text",
+      "label": "Alerts",
+      "help": "Conditions the plugin raises as notices on a unit. Each kind can be switched off here; a change applies the next time a unit is opened."
+    },
+    {
+      "id": "alertTxBattery",
+      "type": "checkbox",
+      "label": "Transmitter battery low",
+      "default": true,
+      "help": "The transmitter a channel is receiving is at or below the bars set below."
+    },
+    {
+      "id": "alertTxBatteryBars",
+      "type": "number",
+      "label": "Transmitter battery alert at",
+      "unit": "bars",
+      "default": 1,
+      "min": 0,
+      "max": 4,
+      "step": 1,
+      "help": "Raise the battery alert at this many bars (of 5) or fewer. 1 is the usual setting."
+    },
+    {
+      "id": "alertLinkedOffline",
+      "type": "checkbox",
+      "label": "Linked transmitter offline",
+      "default": true,
+      "help": "A transmitter linked to a channel over ShowLink is not reachable (off, out of range, or on another ShowLink network)."
+    },
+    {
+      "id": "alertUnitFault",
+      "type": "checkbox",
+      "label": "Receiver faults",
+      "default": true,
+      "help": "The receiver's own fault flags: system, self-test, DC module, RF calibration, FPGA and Dante processor."
+    },
+    {
+      "id": "alertExternalPower",
+      "type": "checkbox",
+      "label": "External DC power lost",
+      "default": true,
+      "help": "A DC module is fitted but is not supplying power."
+    },
+    {
+      "id": "alertAudioOverload",
+      "type": "checkbox",
+      "label": "Audio clipping",
+      "default": true,
+      "help": "A channel's audio is clipping, or the transmitter on it is clipping its own input."
+    },
+    {
+      "id": "alertDanteNameConflict",
+      "type": "checkbox",
+      "label": "Dante name conflict",
+      "default": true,
+      "help": "Another Dante device on the network has this unit's Dante name."
+    },
+    {
+      "id": "alertFrequencyNotCompatible",
+      "type": "checkbox",
+      "label": "Frequency not on the compatible list",
+      "default": true,
+      "help": "A channel's frequency is not on the frequency server's compatible list. Silent when there is no frequency server."
+    },
+    {
       "id": "simulate",
       "type": "checkbox",
       "label": "Simulate an AD4Q",
@@ -13190,6 +14166,7 @@
     "connection",
     "channelName",
     "frequency",
+    "fdMode",
     "mute",
     "gain",
     "meters",
@@ -13306,6 +14283,11 @@
     },
     {
       "key": "x.shure-ad4q.activeAntennas",
+      "scope": "channel",
+      "op": "merge"
+    },
+    {
+      "key": "x.shure-ad4q.quadversity",
       "scope": "channel",
       "op": "merge"
     }

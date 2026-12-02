@@ -81,7 +81,8 @@ export class FakeCommandServer {
       if (ms >= 100) {
         this.meterTimers[channel] = setInterval(() => {
           const q = String(this.quality[channel] ?? 0).padStart(3, '0');
-          const ant = this.channel[channel].TX_MODEL === 'UNKNOWN' ? 'XX' : 'BB';
+          // a test may set the antenna flags outright (four characters on a Quadversity unit)
+          const ant = this.channel[channel].antennas ?? (this.channel[channel].TX_MODEL === 'UNKNOWN' ? 'XX' : 'BB');
           socket.write(`< SAMPLE ${channel} ALL ${q} 000 020 020 ${ant} 00 010 00 010 >`);
         }, ms);
         this.meterTimers[channel].unref?.();
