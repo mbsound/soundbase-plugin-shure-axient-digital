@@ -2,7 +2,7 @@
   "manifestVersion": 1,
   "id": "shure-ad4q",
   "name": "Shure Axient Digital Wireless",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "license": "MIT",
   "platforms": [
     "darwin-arm64",
