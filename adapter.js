@@ -1255,7 +1255,10 @@ class Ad4qMonitoringAdapter {
     // a channel out of frequency diversity has no second frequency: published as null, not left out
     emit(KEYS.secondaryFrequency, this.#channelMap((c) => (c.secondaryFrequencyMhz === undefined ? undefined : c.secondaryFrequencyMhz)));
     emit(KEYS.diversity, this.#channelMap((c) => c.diversity));
-    emit(KEYS.diversityCode, this.#channelMap((c) => (c.diversity == null ? undefined : { Off: 'Off', Selection: 'FD-S', Combining: 'FD-C' }[c.diversity] ?? c.diversity)));
+    emit(KEYS.diversityCode, this.#channelMap((c, n) => {
+      const mode = this.#fdLeaderOf(n) ? 'Combining' : c.diversity;
+      return mode == null ? undefined : { Off: 'Off', Selection: 'FD-S', Combining: 'FD-C' }[mode] ?? mode;
+    }));
     emit(KEYS.overloadHold, this.#channelMap((c) => c.overloadHold));
     emit(KEYS.interferenceAvoidance, this.#channelMap((c) => c.interferenceAvoidance));
     emit(KEYS.interferenceSensitivity, this.#channelMap((c) => c.interferenceSensitivity));
@@ -1282,9 +1285,9 @@ class Ad4qMonitoringAdapter {
     }));
     emit(KEYS.status, this.#channelMap((c) => this.#statusOf(c)));
     emit(KEYS.sync, this.#channelMap((c) => Object.fromEntries(SYNC_IDS.map((id) => [id, c[id] ?? null]))));
+    // channel maps merge on the host, so a value that is gone is published as null, not left out
+    emit(KEYS.band, this.#channelMap((c) => (this.anx4 ? c.band ?? null : dev.band === undefined ? undefined : dev.band ?? null)));
     if (this.anx4) {
-      // channel maps merge on the host, so a value that is gone is published as null, not left out
-      emit(KEYS.band, this.#channelMap((c) => c.band ?? null));
       emit(KEYS.antenna, this.#channelMap((c) => c.antenna ?? null));
       emit(KEYS.activeAntennas, this.#channelMap((c) => c.activeAntennas ?? null));
     }
