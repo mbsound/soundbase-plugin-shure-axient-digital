@@ -319,6 +319,7 @@ function stageAnx4(fake) {
   fake.anxKeys.set(KEY.antennaSelection(1), Buffer.from([3]));
   fake.anxKeys.set(KEY.activeAntennas(1), Buffer.from([2]));
   fake.receiveTransmitter(1, { type: 15, name: 'LeadVox', serial: '0048ba2e', battery: 76, bars: 4, minutes: 310, powerMw: 10 });
+  fake.commands.quality[1] = 5;
   fake.linkTransmitter(1, 1, { cid: 'aa000000000000000000000000000101', name: 'LeadVox', online: true });
   fake.linkTransmitter(2, 1, { cid: 'aa000000000000000000000000000201', name: 'Spare BP', online: false });
   fake.setLocal(chanAddr(3, CH.DIVERSITY), Buffer.from([4]));
@@ -333,6 +334,8 @@ async function ensureSimulator(device = null) {
       await ad4q.listen();
       await anx4.listen();
       stageAnx4(anx4);
+      ad4q.receiveTransmitter(1, { type: 15, name: 'Host', serial: '0048ba31', battery: 54, bars: 3, minutes: 190, powerMw: 10 });
+      ad4q.commands.quality[1] = 3;
       log('info', `simulated AD4Q listening on 127.0.0.1:${ad4q.controlPort}, ANX4 on 127.0.0.1:${anx4.controlPort}`);
       simulators = { ad4q, anx4 };
     })().finally(() => {
