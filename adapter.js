@@ -35,6 +35,11 @@ import {
   DEV,
   channelsFor,
   decodeString,
+  encodeString,
+  encodeU32,
+  chanAddr,
+  CH,
+  KEY,
   deviceNameMax,
   NAME_DISALLOWED,
   isReceiverAdvert,
@@ -135,7 +140,11 @@ const channelsOfProduct = (product) => {
   return channelsFor(product === PRODUCT_AD4D ? 'AD4D' : 'AD4Q');
 };
 export const NET_ID_PREFIX = 'net:';
+/** The simulated units: an AD4Q, and a four-channel ANX4 staged with a channel in each mode. */
 export const SIM_DEVICE_ID = 'sim:ad4q';
+export const SIM_ANX4_DEVICE_ID = 'sim:anx4';
+const SIM_ANX4_CHANNELS = 4;
+const isSimulatedDevice = (device) => String(device?.id ?? '').startsWith('sim:') || device?.config?.simulated === true;
 
 // One unit is one device to the host: its product declares both channel monitoring and the
 // spectrum analyzer, and the shell opens an adapter of each kind on it.
@@ -248,7 +257,7 @@ const env = (name) => process.env[name];
 // the simulator
 // ---------------------------------------------------------------------------
 
-let simulator = null;
+let simulators = null; // { ad4q: FakeAd4q, anx4: FakeAd4q }
 let simulatorStarting = null;
 
 const simulateWanted = (pluginConfig) => pluginConfig?.simulate === true || env('SB_AD4Q_SIMULATE') === '1';
@@ -287,27 +296,53 @@ export function layoutFor(product, { quickToggles = true, stringKeys = true } = 
   return { ...layout, channel: prune(layout.channel), device: prune(layout.device) };
 }
 
-/** The running fake, for tests; null until simulation is on. */
-export const getSimulator = () => simulator;
+/** The running simulated AD4Q, for tests; null until simulation is on. */
+export const getSimulator = () => simulators?.ad4q ?? null;
+/** Both simulated units, `{ ad4q, anx4 }`, or null. */
+export const getSimulators = () => simulators;
 
-async function ensureSimulator() {
-  if (simulator) return simulator;
-  simulatorStarting ??= (async () => {
-    const fake = new FakeAd4q({ uacn: 'AD4Q (simulated)' });
-    await fake.listen();
-    log('info', `simulated AD4Q listening on 127.0.0.1:${fake.controlPort}`);
-    simulator = fake;
-    return fake;
-  })().finally(() => {
-    simulatorStarting = null;
-  });
-  return simulatorStarting;
+/**
+ * The simulated ANX4 as a show might have it: channel 1 on all four antennas with a transmitter on
+ * it and one linked over ShowLink, channel 2 plain with a linked transmitter that is off, and
+ * channels 3 and 4 a frequency-diversity combining pair.
+ */
+function stageAnx4(fake) {
+  const name = (c, text) => fake.setLocal(chanAddr(c, CH.NAME), encodeString(text));
+  name(1, 'Quad');
+  name(2, 'Normal');
+  name(3, 'FD lead');
+  name(4, 'FD pair');
+  fake.anxKeys.set(KEY.antennaSelection(1), Buffer.from([3]));
+  fake.anxKeys.set(KEY.activeAntennas(1), Buffer.from([2]));
+  fake.receiveTransmitter(1, { type: 15, name: 'LeadVox', serial: '0048ba2e', battery: 76, bars: 4, minutes: 310, powerMw: 10 });
+  fake.linkTransmitter(1, 1, { cid: 'aa000000000000000000000000000101', name: 'LeadVox', online: true });
+  fake.linkTransmitter(2, 1, { cid: 'aa000000000000000000000000000201', name: 'Spare BP', online: false });
+  fake.setLocal(chanAddr(3, CH.DIVERSITY), Buffer.from([4]));
+  fake.setLocal(chanAddr(3, CH.SECONDARY_FREQ_KHZ), encodeU32(550_000));
+}
+
+async function ensureSimulator(device = null) {
+  if (!simulators) {
+    simulatorStarting ??= (async () => {
+      const ad4q = new FakeAd4q({ uacn: 'AD4Q (simulated)' });
+      const anx4 = new FakeAd4q({ model: 'ANX4', channels: SIM_ANX4_CHANNELS, uacn: 'ANX4 (simulated)' });
+      await ad4q.listen();
+      await anx4.listen();
+      stageAnx4(anx4);
+      log('info', `simulated AD4Q listening on 127.0.0.1:${ad4q.controlPort}, ANX4 on 127.0.0.1:${anx4.controlPort}`);
+      simulators = { ad4q, anx4 };
+    })().finally(() => {
+      simulatorStarting = null;
+    });
+    await simulatorStarting;
+  }
+  return device?.id === SIM_ANX4_DEVICE_ID ? simulators.anx4 : simulators.ad4q;
 }
 
 async function stopSimulator() {
-  const fake = simulator;
-  simulator = null;
-  await fake?.stop();
+  const fakes = simulators;
+  simulators = null;
+  if (fakes) await Promise.all(Object.values(fakes).map((f) => f.stop()));
 }
 
 // ---------------------------------------------------------------------------
@@ -422,15 +457,23 @@ export async function discoverDevices(pluginConfig = {}) {
   lastDiscoverAt = Date.now();
   const found = [];
   if (simulateWanted(pluginConfig)) {
-    const fake = await ensureSimulator();
+    await ensureSimulator();
+    const { ad4q, anx4 } = simulators;
     found.push({
       id: SIM_DEVICE_ID,
       name: 'AD4Q (simulated)',
       product: PRODUCT,
-      transport: { kind: 'simulated', host: '127.0.0.1', port: fake.controlPort },
+      transport: { kind: 'simulated', host: '127.0.0.1', port: ad4q.controlPort },
       config: { host: '127.0.0.1', simulated: true },
     });
-  } else if (simulator) {
+    found.push({
+      id: SIM_ANX4_DEVICE_ID,
+      name: 'ANX4 (simulated)',
+      product: PRODUCT_ANX4(SIM_ANX4_CHANNELS),
+      transport: { kind: 'simulated', host: '127.0.0.1', port: anx4.controlPort },
+      config: { host: '127.0.0.1', simulated: true },
+    });
+  } else if (simulators) {
     await stopSimulator();
   }
   if (env('SB_AD4Q_NO_DISCOVERY') === '1') return found;
@@ -632,7 +675,7 @@ class Ad4qMonitoringAdapter {
     this.commandRetry = null;
     // every condition shown on the device, by id; the host gets the whole set on each change
     this.conditions = new Map();
-    this.simulated = device?.id === SIM_DEVICE_ID || device?.config?.simulated === true;
+    this.simulated = isSimulatedDevice(device);
     this.host = null;
     this.hostError = null;
     if (this.simulated) this.host = '127.0.0.1';
@@ -681,7 +724,7 @@ class Ad4qMonitoringAdapter {
   async #newUnit({ fromAdvert = false } = {}) {
     let options = { host: this.host, channels: this.channels, licensed: this.anx4, log: (l, m) => this.log(l, m) };
     if (this.simulated) {
-      const fake = await ensureSimulator();
+      const fake = await ensureSimulator(this.device);
       options = {
         ...options,
         port: fake.controlPort,
@@ -805,7 +848,7 @@ class Ad4qMonitoringAdapter {
   /** Shure's documented control port, read once and then kept current from the unit's own reports. */
   async #openCommands() {
     if (this.closed || this.commands) return;
-    const port = this.simulated ? (await ensureSimulator()).commandPort : COMMAND_PORT;
+    const port = this.simulated ? (await ensureSimulator(this.device)).commandPort : COMMAND_PORT;
     const client = new CommandClient({ host: this.host, port, log: (l, m) => this.log(l, m) });
     try {
       await client.connect();
@@ -1228,7 +1271,7 @@ class Ad4qMonitoringAdapter {
         quality: d?.quality ?? null,
         percent: d?.quality == null ? 0 : d.quality * 20,
         // the port knows the slots it was asked about; the session's picture fills in what it lacks
-        activeSlots: d?.activeSlots?.length ? d.activeSlots : links.filter((l) => l.online === true).map((l) => l.slot + 1),
+        activeSlots: d?.activeSlots?.length ? d.activeSlots : links.filter((l) => l.online === true).map((l) => l.slot),
         registered: Math.max(d?.registered ?? 0, links.length),
         // the session's own picture: every linked transmitter, online or not, by name
         transmitters: links.map((l) => ({ name: l.name ?? null, online: l.online ?? null })),
@@ -1694,7 +1737,7 @@ class Ad4qSpectrumAdapter {
     this.device = device;
     this.pluginConfig = pluginConfig;
     this.channels = channelsOfProduct(device?.product);
-    this.simulated = device?.id === SIM_DEVICE_ID || device?.config?.simulated === true;
+    this.simulated = isSimulatedDevice(device);
     this.host = null;
     this.hostError = null;
     if (this.simulated) this.host = '127.0.0.1';
@@ -1745,7 +1788,7 @@ class Ad4qSpectrumAdapter {
     if (anx4) throw new Error('the ANX4\'s RF scan is not supported by this plugin yet');
     let options = { host: this.host, channels: this.channels, licensed: anx4, log: (l, m) => this.log(l, m) };
     if (this.simulated) {
-      const fake = await ensureSimulator();
+      const fake = await ensureSimulator(this.device);
       options = {
         ...options,
         port: fake.controlPort,
