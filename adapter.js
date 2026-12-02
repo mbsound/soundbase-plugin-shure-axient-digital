@@ -1301,8 +1301,11 @@ class Ad4qMonitoringAdapter {
     // an ANX4 has no unit-wide band: show the channels' when they agree, else list them
     const channelBands = [...new Set(Object.values(this.state.channels).map((c) => c.band).filter(Boolean))];
     const unitBand = dev.band ?? (channelBands.length ? channelBands.join(', ') : undefined);
-    if (unitBand !== undefined || dev.hdMode !== undefined) {
+    {
+      // `model` is what the host's views pick a card by; for a plugin device the host's own value is
+      // the product's catalog id, and a view that is not told it falls back to a generic card
       emit('deviceProperties', {
+        model: this.device?.product ?? PRODUCT,
         rfBand: unitBand ?? null,
         transmissionMode: dev.transmissionMode ? (/High Density/.test(dev.transmissionMode) ? 'HIGH_DENSITY' : 'STANDARD') : dev.hdMode == null ? null : dev.hdMode ? 'HIGH_DENSITY' : 'STANDARD',
         encryptionMode: this.state.channels[1]?.encryption == null ? null : this.state.channels[1].encryption === 'On' ? 'ON' : 'OFF',
