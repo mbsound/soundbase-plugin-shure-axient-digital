@@ -1472,6 +1472,12 @@
             "type": "value",
             "bind": "x.shure-ad4q.band",
             "label": "Band",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.antenna",
+            "label": "Antennas",
             "format": "text",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity",
@@ -1480,15 +1486,13 @@
           },
           {
             "type": "value",
-            "bind": "x.shure-ad4q.antenna",
-            "label": "Antennas",
-            "format": "text"
-          },
-          {
-            "type": "value",
             "bind": "x.shure-ad4q.activeAntennas",
             "label": "Antennas in use",
-            "format": "text"
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
           },
           {
             "type": "control",
@@ -2023,6 +2027,12 @@
             "type": "value",
             "bind": "x.shure-ad4q.band",
             "label": "Band",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.antenna",
+            "label": "Antennas",
             "format": "text",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity",
@@ -2031,15 +2041,13 @@
           },
           {
             "type": "value",
-            "bind": "x.shure-ad4q.antenna",
-            "label": "Antennas",
-            "format": "text"
-          },
-          {
-            "type": "value",
             "bind": "x.shure-ad4q.activeAntennas",
             "label": "Antennas in use",
-            "format": "text"
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
           },
           {
             "type": "control",
@@ -2574,6 +2582,12 @@
             "type": "value",
             "bind": "x.shure-ad4q.band",
             "label": "Band",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.antenna",
+            "label": "Antennas",
             "format": "text",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity",
@@ -2582,15 +2596,13 @@
           },
           {
             "type": "value",
-            "bind": "x.shure-ad4q.antenna",
-            "label": "Antennas",
-            "format": "text"
-          },
-          {
-            "type": "value",
             "bind": "x.shure-ad4q.activeAntennas",
             "label": "Antennas in use",
-            "format": "text"
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
           },
           {
             "type": "control",
@@ -3125,6 +3137,12 @@
             "type": "value",
             "bind": "x.shure-ad4q.band",
             "label": "Band",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.antenna",
+            "label": "Antennas",
             "format": "text",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity",
@@ -3133,15 +3151,13 @@
           },
           {
             "type": "value",
-            "bind": "x.shure-ad4q.antenna",
-            "label": "Antennas",
-            "format": "text"
-          },
-          {
-            "type": "value",
             "bind": "x.shure-ad4q.activeAntennas",
             "label": "Antennas in use",
-            "format": "text"
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
           },
           {
             "type": "control",
@@ -3676,6 +3692,12 @@
             "type": "value",
             "bind": "x.shure-ad4q.band",
             "label": "Band",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.antenna",
+            "label": "Antennas",
             "format": "text",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity",
@@ -3684,15 +3706,13 @@
           },
           {
             "type": "value",
-            "bind": "x.shure-ad4q.antenna",
-            "label": "Antennas",
-            "format": "text"
-          },
-          {
-            "type": "value",
             "bind": "x.shure-ad4q.activeAntennas",
             "label": "Antennas in use",
-            "format": "text"
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
           },
           {
             "type": "control",
@@ -4227,6 +4247,12 @@
             "type": "value",
             "bind": "x.shure-ad4q.band",
             "label": "Band",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.antenna",
+            "label": "Antennas",
             "format": "text",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity",
@@ -4235,15 +4261,13 @@
           },
           {
             "type": "value",
-            "bind": "x.shure-ad4q.antenna",
-            "label": "Antennas",
-            "format": "text"
-          },
-          {
-            "type": "value",
             "bind": "x.shure-ad4q.activeAntennas",
             "label": "Antennas in use",
-            "format": "text"
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
           },
           {
             "type": "control",
@@ -4778,6 +4802,12 @@
             "type": "value",
             "bind": "x.shure-ad4q.band",
             "label": "Band",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.antenna",
+            "label": "Antennas",
             "format": "text",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity",
@@ -4786,15 +4816,13 @@
           },
           {
             "type": "value",
-            "bind": "x.shure-ad4q.antenna",
-            "label": "Antennas",
-            "format": "text"
-          },
-          {
-            "type": "value",
             "bind": "x.shure-ad4q.activeAntennas",
             "label": "Antennas in use",
-            "format": "text"
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
           },
           {
             "type": "control",
@@ -5329,6 +5357,12 @@
             "type": "value",
             "bind": "x.shure-ad4q.band",
             "label": "Band",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.antenna",
+            "label": "Antennas",
             "format": "text",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity",
@@ -5337,15 +5371,13 @@
           },
           {
             "type": "value",
-            "bind": "x.shure-ad4q.antenna",
-            "label": "Antennas",
-            "format": "text"
-          },
-          {
-            "type": "value",
             "bind": "x.shure-ad4q.activeAntennas",
             "label": "Antennas in use",
-            "format": "text"
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
           },
           {
             "type": "control",
@@ -5880,6 +5912,12 @@
             "type": "value",
             "bind": "x.shure-ad4q.band",
             "label": "Band",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.antenna",
+            "label": "Antennas",
             "format": "text",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity",
@@ -5888,15 +5926,13 @@
           },
           {
             "type": "value",
-            "bind": "x.shure-ad4q.antenna",
-            "label": "Antennas",
-            "format": "text"
-          },
-          {
-            "type": "value",
             "bind": "x.shure-ad4q.activeAntennas",
             "label": "Antennas in use",
-            "format": "text"
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
           },
           {
             "type": "control",
@@ -6431,6 +6467,12 @@
             "type": "value",
             "bind": "x.shure-ad4q.band",
             "label": "Band",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.antenna",
+            "label": "Antennas",
             "format": "text",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity",
@@ -6439,15 +6481,13 @@
           },
           {
             "type": "value",
-            "bind": "x.shure-ad4q.antenna",
-            "label": "Antennas",
-            "format": "text"
-          },
-          {
-            "type": "value",
             "bind": "x.shure-ad4q.activeAntennas",
             "label": "Antennas in use",
-            "format": "text"
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
           },
           {
             "type": "control",
@@ -6982,6 +7022,12 @@
             "type": "value",
             "bind": "x.shure-ad4q.band",
             "label": "Band",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.antenna",
+            "label": "Antennas",
             "format": "text",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity",
@@ -6990,15 +7036,13 @@
           },
           {
             "type": "value",
-            "bind": "x.shure-ad4q.antenna",
-            "label": "Antennas",
-            "format": "text"
-          },
-          {
-            "type": "value",
             "bind": "x.shure-ad4q.activeAntennas",
             "label": "Antennas in use",
-            "format": "text"
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
           },
           {
             "type": "control",
@@ -7533,6 +7577,12 @@
             "type": "value",
             "bind": "x.shure-ad4q.band",
             "label": "Band",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.antenna",
+            "label": "Antennas",
             "format": "text",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity",
@@ -7541,15 +7591,13 @@
           },
           {
             "type": "value",
-            "bind": "x.shure-ad4q.antenna",
-            "label": "Antennas",
-            "format": "text"
-          },
-          {
-            "type": "value",
             "bind": "x.shure-ad4q.activeAntennas",
             "label": "Antennas in use",
-            "format": "text"
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
           },
           {
             "type": "control",
@@ -8084,6 +8132,12 @@
             "type": "value",
             "bind": "x.shure-ad4q.band",
             "label": "Band",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.antenna",
+            "label": "Antennas",
             "format": "text",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity",
@@ -8092,15 +8146,13 @@
           },
           {
             "type": "value",
-            "bind": "x.shure-ad4q.antenna",
-            "label": "Antennas",
-            "format": "text"
-          },
-          {
-            "type": "value",
             "bind": "x.shure-ad4q.activeAntennas",
             "label": "Antennas in use",
-            "format": "text"
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
           },
           {
             "type": "control",
@@ -8635,6 +8687,12 @@
             "type": "value",
             "bind": "x.shure-ad4q.band",
             "label": "Band",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.antenna",
+            "label": "Antennas",
             "format": "text",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity",
@@ -8643,15 +8701,13 @@
           },
           {
             "type": "value",
-            "bind": "x.shure-ad4q.antenna",
-            "label": "Antennas",
-            "format": "text"
-          },
-          {
-            "type": "value",
             "bind": "x.shure-ad4q.activeAntennas",
             "label": "Antennas in use",
-            "format": "text"
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
           },
           {
             "type": "control",
@@ -9186,6 +9242,12 @@
             "type": "value",
             "bind": "x.shure-ad4q.band",
             "label": "Band",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.antenna",
+            "label": "Antennas",
             "format": "text",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity",
@@ -9194,15 +9256,13 @@
           },
           {
             "type": "value",
-            "bind": "x.shure-ad4q.antenna",
-            "label": "Antennas",
-            "format": "text"
-          },
-          {
-            "type": "value",
             "bind": "x.shure-ad4q.activeAntennas",
             "label": "Antennas in use",
-            "format": "text"
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
           },
           {
             "type": "control",
@@ -9737,6 +9797,12 @@
             "type": "value",
             "bind": "x.shure-ad4q.band",
             "label": "Band",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.antenna",
+            "label": "Antennas",
             "format": "text",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity",
@@ -9745,15 +9811,13 @@
           },
           {
             "type": "value",
-            "bind": "x.shure-ad4q.antenna",
-            "label": "Antennas",
-            "format": "text"
-          },
-          {
-            "type": "value",
             "bind": "x.shure-ad4q.activeAntennas",
             "label": "Antennas in use",
-            "format": "text"
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
           },
           {
             "type": "control",
@@ -10288,6 +10352,12 @@
             "type": "value",
             "bind": "x.shure-ad4q.band",
             "label": "Band",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.antenna",
+            "label": "Antennas",
             "format": "text",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity",
@@ -10296,15 +10366,13 @@
           },
           {
             "type": "value",
-            "bind": "x.shure-ad4q.antenna",
-            "label": "Antennas",
-            "format": "text"
-          },
-          {
-            "type": "value",
             "bind": "x.shure-ad4q.activeAntennas",
             "label": "Antennas in use",
-            "format": "text"
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
           },
           {
             "type": "control",
@@ -10839,6 +10907,12 @@
             "type": "value",
             "bind": "x.shure-ad4q.band",
             "label": "Band",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.antenna",
+            "label": "Antennas",
             "format": "text",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity",
@@ -10847,15 +10921,13 @@
           },
           {
             "type": "value",
-            "bind": "x.shure-ad4q.antenna",
-            "label": "Antennas",
-            "format": "text"
-          },
-          {
-            "type": "value",
             "bind": "x.shure-ad4q.activeAntennas",
             "label": "Antennas in use",
-            "format": "text"
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
           },
           {
             "type": "control",
@@ -11390,6 +11462,12 @@
             "type": "value",
             "bind": "x.shure-ad4q.band",
             "label": "Band",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.antenna",
+            "label": "Antennas",
             "format": "text",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity",
@@ -11398,15 +11476,13 @@
           },
           {
             "type": "value",
-            "bind": "x.shure-ad4q.antenna",
-            "label": "Antennas",
-            "format": "text"
-          },
-          {
-            "type": "value",
             "bind": "x.shure-ad4q.activeAntennas",
             "label": "Antennas in use",
-            "format": "text"
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
           },
           {
             "type": "control",
@@ -11941,6 +12017,12 @@
             "type": "value",
             "bind": "x.shure-ad4q.band",
             "label": "Band",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.antenna",
+            "label": "Antennas",
             "format": "text",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity",
@@ -11949,15 +12031,13 @@
           },
           {
             "type": "value",
-            "bind": "x.shure-ad4q.antenna",
-            "label": "Antennas",
-            "format": "text"
-          },
-          {
-            "type": "value",
             "bind": "x.shure-ad4q.activeAntennas",
             "label": "Antennas in use",
-            "format": "text"
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
           },
           {
             "type": "control",
@@ -12492,6 +12572,12 @@
             "type": "value",
             "bind": "x.shure-ad4q.band",
             "label": "Band",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.antenna",
+            "label": "Antennas",
             "format": "text",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity",
@@ -12500,15 +12586,13 @@
           },
           {
             "type": "value",
-            "bind": "x.shure-ad4q.antenna",
-            "label": "Antennas",
-            "format": "text"
-          },
-          {
-            "type": "value",
             "bind": "x.shure-ad4q.activeAntennas",
             "label": "Antennas in use",
-            "format": "text"
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
           },
           {
             "type": "control",
@@ -13043,6 +13127,12 @@
             "type": "value",
             "bind": "x.shure-ad4q.band",
             "label": "Band",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.antenna",
+            "label": "Antennas",
             "format": "text",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity",
@@ -13051,15 +13141,13 @@
           },
           {
             "type": "value",
-            "bind": "x.shure-ad4q.antenna",
-            "label": "Antennas",
-            "format": "text"
-          },
-          {
-            "type": "value",
             "bind": "x.shure-ad4q.activeAntennas",
             "label": "Antennas in use",
-            "format": "text"
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
           },
           {
             "type": "control",
@@ -13594,6 +13682,12 @@
             "type": "value",
             "bind": "x.shure-ad4q.band",
             "label": "Band",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.antenna",
+            "label": "Antennas",
             "format": "text",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity",
@@ -13602,15 +13696,13 @@
           },
           {
             "type": "value",
-            "bind": "x.shure-ad4q.antenna",
-            "label": "Antennas",
-            "format": "text"
-          },
-          {
-            "type": "value",
             "bind": "x.shure-ad4q.activeAntennas",
             "label": "Antennas in use",
-            "format": "text"
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
           },
           {
             "type": "control",
@@ -14145,6 +14237,12 @@
             "type": "value",
             "bind": "x.shure-ad4q.band",
             "label": "Band",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.antenna",
+            "label": "Antennas",
             "format": "text",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity",
@@ -14153,15 +14251,13 @@
           },
           {
             "type": "value",
-            "bind": "x.shure-ad4q.antenna",
-            "label": "Antennas",
-            "format": "text"
-          },
-          {
-            "type": "value",
             "bind": "x.shure-ad4q.activeAntennas",
             "label": "Antennas in use",
-            "format": "text"
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity",
+              "notEquals": true
+            }
           },
           {
             "type": "control",
