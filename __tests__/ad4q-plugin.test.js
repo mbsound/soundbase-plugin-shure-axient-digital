@@ -146,9 +146,10 @@ test('the ANX4 is a product per licensed channel count, 1 to 24, on the AD4Q til
     const base = shared(byId[PRODUCT].layout.channel);
     assert.deepEqual(shared(p.layout.channel).slice(0, base.length), base, 'the AD4Q card');
     assert.deepEqual(shared(p.layout.channel).slice(base.length).map((n) => n.bind ?? n.propertyId), ['x.shure-ad4q.antenna', 'x.shure-ad4q.activeAntennas', 'antenna']);
-    // the same four cells in the same order on every product: transmitter, interference, band, diversity mode
-    const cells = (nodes) => nodes.filter((n) => ['value', 'indicator'].includes(n.type) && (!n.region || n.region === 'cells') && !['mute', 'frequency'].includes(n.bind)).map((n) => n.bind).slice(0, 4);
-    assert.deepEqual(cells(p.layout.channel), ['x.shure-ad4q.transmitter.model', 'x.shure-ad4q.status.interference', 'x.shure-ad4q.band', 'x.shure-ad4q.fdCode']);
+    // the same cells in the same order on every product: transmitter, interference, band, then the quality
+    // (on four antennas, where the footer has no room for its meter) and the diversity mode (in FD)
+    const cells = (nodes) => nodes.filter((n) => ['value', 'indicator'].includes(n.type) && (!n.region || n.region === 'cells') && !['mute', 'frequency'].includes(n.bind)).map((n) => n.bind).slice(0, 5);
+    assert.deepEqual(cells(p.layout.channel), ['x.shure-ad4q.transmitter.model', 'x.shure-ad4q.status.interference', 'x.shure-ad4q.band', KEYS.quality, 'x.shure-ad4q.fdCode']);
     assert.deepEqual(cells(byId[PRODUCT].layout.channel), cells(p.layout.channel));
     const talk = p.layout.channel.find((n) => n.type === 'group' && /Talk switch/.test(n.label));
     assert.deepEqual(talk.children.map((r) => r.children.map((c) => c.propertyId)), [['talkNormalDante', 'talkNormalDanteAlt'], ['talkPressedDante', 'talkPressedDanteAlt']]);
@@ -850,22 +851,30 @@ test('Quadversity shows four RF meters and antenna dots; without it the card kee
   // the control port's antenna flags cover all four
   fake.commands.channel[2].antennas = 'BXBX';
   await waitFor(() => metersOf(2).findLast((m) => 'div3' in m)?.div3 === true, 4000, 'antenna C lit');
+  // the channel quality the unit pushes lights the quality meter and words the card's cell
+  fake.setQuality(2, 4);
+  await waitFor(() => metersOf(2).findLast((m) => m.qual === 4)?.lqi === 80, 3000, 'quality metered');
+  await waitFor(() => latest(stream, KEYS.quality)?.channels?.[2] === 'Q 4', 3000, 'quality cell');
+  fake.setQuality(2, null);
+  await waitFor(() => latest(stream, KEYS.quality)?.channels?.[2] === '', 3000, 'the cell blank without a transmitter');
   fake.setLocal(DEV.QUADVERSITY, Buffer.from([0]));
   await waitFor(() => latest(stream, KEYS.quadversity)?.channels?.[1] === false, 3000, 'Quadversity off');
   const after = await waitFor(() => metersOf(2).findLast((m) => !('rf3' in m)), 3000, 'the meters without C and D');
   assert.ok(!('div3' in after) && !('rf4' in after));
   // the layout draws the extra meters only while the channel receives on four
   const meters = (await deviceRow()).layout.channel.filter((n) => n.type === 'meter');
-  assert.deepEqual(meters.map((n) => n.bind), ['meters.rf1', 'meters.rf2', 'meters.rf3', 'meters.rf4', 'meters.af', 'meters.lqi', 'meters.af', 'meters.lqi']);
+  assert.deepEqual(meters.map((n) => n.bind), ['meters.rf1', 'meters.rf2', 'meters.rf3', 'meters.rf4', 'meters.af', 'meters.af', 'meters.lqi']);
   assert.deepEqual(meters[2].visibleWhen, { bind: KEYS.quadversity });
-  // four vertical columns and the cells fit side by side: on two antennas the audio and quality meters
-  // stand beside the RF meters; on four they lie under them
-  assert.equal(meters[5].metric, 'QUALITY');
-  for (const m of meters.slice(4, 6)) assert.deepEqual(m.visibleWhen, { bind: KEYS.quadversity, notEquals: true });
-  for (const m of meters.slice(6)) {
-    assert.equal(m.region, 'footer');
-    assert.deepEqual(m.visibleWhen, { bind: KEYS.quadversity });
-  }
+  // four vertical columns and the cells fit side by side; on four antennas the audio meter lies under them
+  assert.deepEqual(meters[4].visibleWhen, { bind: KEYS.quadversity, notEquals: true });
+  assert.equal(meters[5].region, 'footer');
+  assert.deepEqual(meters[5].visibleWhen, { bind: KEYS.quadversity });
+  // link quality lies under the meters on two antennas; on four it is a cell, as the footer is full
+  assert.equal(meters[6].metric, 'QUALITY');
+  assert.equal(meters[6].region, 'footer');
+  assert.deepEqual(meters[6].visibleWhen, { bind: KEYS.quadversity, notEquals: true });
+  const qualityCell = (await deviceRow()).layout.channel.find((n) => n.type === 'value' && n.bind === KEYS.quality);
+  assert.deepEqual(qualityCell.visibleWhen, { bind: KEYS.quadversity });
 });
 
 test('frequency diversity combining pairs a channel with the next, as the host\'s merged card expects', async (t) => {

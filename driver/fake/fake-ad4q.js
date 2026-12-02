@@ -278,6 +278,7 @@ export class FakeAd4q {
       put(at(CH.RF_LEVEL_C), i16(-950));
       put(at(CH.RF_LEVEL_D), i16(-970));
       put(at(CH.AUDIO_LEVEL), i32(-115));
+      put(at(CH.QUALITY), u8(255));
       put(at(SCAN_OBJ.CLAIM), u8(0));
       if (!this.anx4) {
         put(at(SCAN_OBJ.START), u8(0));
@@ -306,6 +307,12 @@ export class FakeAd4q {
     write(at(CH.TX_TALK_SWITCH), u8(0xff));
     write(at(CH.TX_ENCRYPTION), u8(0xff));
     write(at(CH.TX_POWER_SOURCE), u8(0xff));
+  }
+
+  /** The channel quality the unit reports (0..5, or null for none received): the ACN property and the SAMPLE line. */
+  setQuality(channel, quality) {
+    this.setLocal(chanAddr(channel, CH.QUALITY), u8(quality ?? 255));
+    this.commands.quality[channel] = quality ?? 255;
   }
 
   /** A transmitter arrives on a channel, as the unit reports it through the transmitter bank. */

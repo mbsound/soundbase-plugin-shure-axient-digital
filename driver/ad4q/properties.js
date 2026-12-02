@@ -131,6 +131,8 @@ export const CH = Object.freeze({
   /** the third and fourth antennas, metered when the channel receives on all four */
   RF_LEVEL_C: 0x0819,
   RF_LEVEL_D: 0x081a,
+  /** the channel quality the unit's own display shows, 0..5; 255 while no transmitter is received */
+  QUALITY: 0x081b,
   DIVERSITY: 0x0860,
   UNREGISTERED_TX: 0x08b0,
   // the channel's tunable range and band; an AD4Q/AD4D keeps one band for the unit
@@ -607,7 +609,8 @@ export const CHANNEL_PROPS = Object.freeze([
 
 /**
  * The live meters, subscribed to rather than polled: the RF level at each antenna
- * (tenths of a dBm on the wire) and the audio level (dB, -115 at silence).
+ * (tenths of a dBm on the wire), the audio level (dB, -115 at silence) and the channel
+ * quality (0..5; null while no transmitter is received).
  */
 export const METER_PROPS = Object.freeze([
   { key: 'rfADbm', obj: CH.RF_LEVEL_A, decode: (v) => (v.length === 2 ? v.readInt16BE(0) / 10 : null) },
@@ -615,6 +618,7 @@ export const METER_PROPS = Object.freeze([
   { key: 'rfCDbm', obj: CH.RF_LEVEL_C, decode: (v) => (v.length === 2 ? v.readInt16BE(0) / 10 : null) },
   { key: 'rfDDbm', obj: CH.RF_LEVEL_D, decode: (v) => (v.length === 2 ? v.readInt16BE(0) / 10 : null) },
   { key: 'audioDb', obj: CH.AUDIO_LEVEL, decode: (v) => (v.length === 4 ? v.readInt32BE(0) : null) },
+  { key: 'quality', obj: CH.QUALITY, decode: (v) => (v.length === 1 && v[0] <= 5 ? v[0] : null) },
 ]);
 
 const decodeFlagByte = (v) => (v && v.length === 1 ? v[0] !== 0 : null);

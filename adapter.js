@@ -160,6 +160,8 @@ export const KEYS = Object.freeze({
   diversity: ns('frequencyDiversity'),
   // the diversity mode in the unit's short form (Off, FD-S, FD-C), for the card's cell
   diversityCode: ns('fdCode'),
+  // the channel quality as the unit's display words it ("Q 5"), for the four-antenna card's cell
+  quality: ns('quality'),
   overloadHold: ns('overloadHold'),
   interferenceAvoidance: ns('interferenceAvoidance'),
   interferenceSensitivity: ns('interferenceSensitivity'),
@@ -198,7 +200,7 @@ const talkPropertyId = (outputId) => {
 const TALK_BY_PROPERTY = new Map([...TALK_OUTPUTS, ...ANX4_TALK_OUTPUTS].map((o) => [talkPropertyId(o.id), o.id]));
 
 // what the unit pushes, by the driver's key, onto the contract's meter fields
-const METER_KEYS = Object.freeze({ rfADbm: 'rf1', rfBDbm: 'rf2', rfCDbm: 'rf3', rfDDbm: 'rf4', audioDb: 'af' });
+const METER_KEYS = Object.freeze({ rfADbm: 'rf1', rfBDbm: 'rf2', rfCDbm: 'rf3', rfDDbm: 'rf4', audioDb: 'af', quality: 'qual' });
 /** the meter fields that belong to antennas C and D: shown only while the channel receives on four */
 const QUAD_METER_FIELDS = Object.freeze(['rf3', 'rf4', 'div3', 'div4']);
 /** the host's word for frequency diversity combining on a channel, which merges it with the next */
@@ -319,7 +321,7 @@ function stageAnx4(fake) {
   fake.anxKeys.set(KEY.antennaSelection(1), Buffer.from([3]));
   fake.anxKeys.set(KEY.activeAntennas(1), Buffer.from([2]));
   fake.receiveTransmitter(1, { type: 15, name: 'LeadVox', serial: '0048ba2e', battery: 76, bars: 4, minutes: 310, powerMw: 10 });
-  fake.commands.quality[1] = 5;
+  fake.setQuality(1, 5);
   fake.linkTransmitter(1, 1, { cid: 'aa000000000000000000000000000101', name: 'LeadVox', online: true });
   fake.linkTransmitter(2, 1, { cid: 'aa000000000000000000000000000201', name: 'Spare BP', online: false });
   fake.setLocal(chanAddr(3, CH.DIVERSITY), Buffer.from([4]));
@@ -335,7 +337,7 @@ async function ensureSimulator(device = null) {
       await anx4.listen();
       stageAnx4(anx4);
       ad4q.receiveTransmitter(1, { type: 15, name: 'Host', serial: '0048ba31', battery: 54, bars: 3, minutes: 190, powerMw: 10 });
-      ad4q.commands.quality[1] = 3;
+      ad4q.setQuality(1, 3);
       log('info', `simulated AD4Q listening on 127.0.0.1:${ad4q.controlPort}, ANX4 on 127.0.0.1:${anx4.controlPort}`);
       simulators = { ad4q, anx4 };
     })().finally(() => {
@@ -934,6 +936,23 @@ class Ad4qMonitoringAdapter {
     await client?.close();
   }
 
+  /**
+   * The channel quality (0..5, null while no transmitter is received) onto the card's meters: `qual`
+   * as the unit's display shows it, and the 0..100 link quality the quality meter draws. Unknown is
+   * published as 0: a reading left out would keep its old value on the host. The unit pushes it over
+   * ACN (`RF:CHANNEL_QUALITY`) and repeats it on each SAMPLE line. It is kept in the channel's state
+   * as well, for the card's cell; true when that changed.
+   */
+  #setQuality(channel, reading, quality) {
+    reading.qual = quality ?? 0;
+    reading.lqi = (quality ?? 0) * 20;
+    const ch = (this.state.channels[channel] ??= {});
+    const value = quality ?? null;
+    if (ch.quality === value) return false;
+    ch.quality = value;
+    return true;
+  }
+
   /** A report the unit sent on its own: a transmitter arriving or leaving, a slot linking, a flag changing. */
   #onCommandReport({ channel, prop, args, sample }) {
     if (channel == null || this.closed) return;
@@ -941,9 +960,7 @@ class Ad4qMonitoringAdapter {
       // the unit's channel quality (0..5: `qual` as the receiver tile draws it, and on the 0..100 link
       // meter), and which antennas are receiving (the tile's A/B dots)
       const reading = (this.meters[channel] ??= {});
-      // unknown (no transmitter) is published as 0: a reading left out would keep its old value on the host
-      reading.qual = sample.quality ?? 0;
-      reading.lqi = (sample.quality ?? 0) * 20;
+      const changed = this.#setQuality(channel, reading, sample.quality);
       if (sample.antennas) {
         reading.div1 = sample.antennas[0] === true;
         reading.div2 = sample.antennas[1] === true;
@@ -953,6 +970,7 @@ class Ad4qMonitoringAdapter {
         }
       }
       if (this.live) this.onState?.('meters', { timestamp: Date.now(), channels: { [channel]: { ...reading } } });
+      if (changed && this.live) this.#emitAll();
       return;
     }
     if (prop.startsWith('SLOT_')) {
@@ -1186,8 +1204,11 @@ class Ad4qMonitoringAdapter {
       const field = METER_KEYS[key];
       if (QUAD_METER_FIELDS.includes(field) && !this.#quadversity(channel)) return;
       const reading = (this.meters[channel] ??= {});
-      reading[field] = value;
+      let changed = false;
+      if (field === 'qual') changed = this.#setQuality(channel, reading, value);
+      else reading[field] = value;
       this.onState?.('meters', { timestamp: Date.now(), channels: { [channel]: { ...reading } } });
+      if (changed) this.#emitAll();
       return;
     }
     if (key === 'rosterId' || key === 'rosterGuid' || key === 'rosterName') {
@@ -1264,6 +1285,9 @@ class Ad4qMonitoringAdapter {
       const mode = this.#fdLeaderOf(n) ? 'Combining' : c.diversity;
       return mode == null ? undefined : { Off: 'Off', Selection: 'FD-S', Combining: 'FD-C' }[mode] ?? mode;
     }));
+    // as the unit's own display words it ("Q 5"); no transmitter received is an explicit blank, since a
+    // value left out would keep the last one on the host
+    emit(KEYS.quality, this.#channelMap((c) => (c.quality === undefined ? undefined : c.quality == null ? '' : `Q ${c.quality}`)));
     emit(KEYS.overloadHold, this.#channelMap((c) => c.overloadHold));
     emit(KEYS.interferenceAvoidance, this.#channelMap((c) => c.interferenceAvoidance));
     emit(KEYS.interferenceSensitivity, this.#channelMap((c) => c.interferenceSensitivity));

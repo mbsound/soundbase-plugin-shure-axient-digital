@@ -617,6 +617,8 @@ export class Ad4qDevice extends EventEmitter {
       ...this.#props(DEVICE_PROPS).map((p) => p.addr),
       ...Array.from({ length: this.channels }, (_, c) => [
         ...this.#props(CHANNEL_PROPS).map((p) => chanAddr(c + 1, p.obj)),
+        // the channel quality: a meter, but one the card's cell shows from the start
+        ...METER_PROPS.filter((p) => p.key === 'quality').map((p) => chanAddr(c + 1, p.obj)),
         // the transmitters linked over ShowLink: id, online flag and name per slot
         ...linkAddrs(c + 1),
       ]).flat(),
