@@ -47,7 +47,11 @@ import {
   syncObj,
   KEY,
   STRING_KEYS_FROM,
-  versionAtLeast,} from '../ad4q/properties.js';
+  versionAtLeast,
+  ANX4_BANDS,
+  BAND_RANGES_KHZ,
+  ENGINES,
+} from '../ad4q/properties.js';
 
 const u8 = (n) => Buffer.from([n & 0xff]);
 const u16 = (n) => {
@@ -132,6 +136,12 @@ export class FakeAd4q {
         this.anxKeys.set(KEY.antennaSelection(c), u8(0));
         this.anxKeys.set(KEY.activeAntennas(c), u8(0));
       }
+      // each antenna pair's band and tuning range, as a unit on G57+ reports them
+      for (const { engine } of ENGINES) {
+        this.anxKeys.set(KEY.engineBand(engine), encodeString('G57+'));
+        this.anxKeys.set(KEY.engineLowKhz(engine), u32(470_000));
+        this.anxKeys.set(KEY.engineHighKhz(engine), u32(608_304));
+      }
     }
     this.host = host;
     this.uacn = uacn ?? `${model} (simulated)`;
@@ -194,6 +204,14 @@ export class FakeAd4q {
     if (this.anx4) for (const addr of [DEV.FAULT_FPGA_AUTH, DEV.FAULT_SYSTEM, DEV.FAULT_RF_CALIBRATION, DEV.FAULT_DC_MODULE, DEV.FAULT_SELF_TEST, DEV.FAULT_SM_OFFLINE]) put(addr, u8(0));
     else put(DEV.SYSTEM_FAULT, u8(0));
     put(DEV.BRIGHTNESS, u8(0), inSet(0, 1, 2, 3));
+    put(DEV.DISPLAY_SLEEP, u8(0), inSet(0, 1, 2, 3));
+    if (this.anx4) put(DEV.SCREEN_THEME, u8(0), inSet(0, 1)); else put(DEV.DISPLAY_INVERT, u8(0), inSet(0, 1));
+    put(DEV.HEADPHONE_MODE, u8(1), inSet(0, 1));
+    if (this.anx4) put(DEV.HEADPHONE_CHANNEL, u8(0), (v) => v.length === 1 && v[0] < this.channels);
+    put(DEV.HEADPHONE_LIMITER_DB, u8(0), (v) => v.length === 1 && v.readInt8(0) >= -30 && v.readInt8(0) <= 0);
+    put(DEV.TV_FORMAT, u8(1), inSet(0, 1, 2, 4, 5));
+    if (this.anx4) put(DEV.ANX4_ANTENNA_BIAS, u8(1), inSet(0, 1));
+    put(DEV.DANTE_NAME, encodeString(this.anx4 ? 'ANX4-sim' : 'AD4Q-sim'), (v) => v.length >= 3 && v.length <= 33 && /^[a-zA-Z0-9][a-zA-Z0-9-]{0,29}[a-zA-Z0-9]$|^[a-zA-Z0-9]$/.test(v.subarray(2).toString('ascii')));
     // identify: an action on the AD4Q/AD4D, a flag on the ANX4
     put(DEV.FLASH, u8(0), inSet(0, 1));
     if (!this.anx4) put(DEV.STOP_FLASH, u8(0), inSet(1));
@@ -222,14 +240,21 @@ export class FakeAd4q {
     for (let c = 1; c <= this.channels; c += 1) {
       const at = (obj) => chanAddr(c, obj);
       put(at(CH.NAME), encodeString(this.anx4 ? `Ch.${String(c).padStart(2, '0')}` : `Channel${c}`), (v) => v.length >= 2 && v.readUInt16BE(0) <= 10);
+      put(at(CH.FD_AUDIO_EVAL), u8(0), inSet(0, 1));
       if (this.anx4) {
-        put(at(CH.BAND), encodeString('G57+'));
+        // the channel's band: one the unit's antenna pairs are set to, else refused
+        put(at(CH.BAND), encodeString('G57+'), (v) => {
+          const name = v.subarray(2).toString('ascii');
+          return ANX4_BANDS.includes(name) && ENGINES.some(({ engine }) => this.anxKeys.get(KEY.engineBand(engine))?.subarray(2).toString('ascii') === name);
+        });
         put(at(CH.BAND_LOW_KHZ), u32(470_125));
         put(at(CH.BAND_HIGH_KHZ), u32(607_875));
         put(at(CH.FLASH), u8(0), inSet(0, 1));
       } else {
         put(at(CH.START_FLASH), u8(0), inSet(1));
         put(at(CH.STOP_FLASH), u8(0), inSet(1));
+        put(at(CH.DANTE_NAME), encodeString(`Ch ${c}`), (v) => v.length >= 3 && v.length <= 33 && /^[^=.@]{1,31}$/.test(v.subarray(2).toString('ascii')));
+        put(at(CH.DANTE_MUTE), u8(0), inSet(0, 1));
       }
       // the sync presets as a fresh unit reads them: every row its "no change" value, and each
       // takes only the bytes its list has
@@ -583,6 +608,14 @@ export class FakeAd4q {
 
   #afterWrite(addr) {
     for (let c = 1; c <= this.channels; c += 1) {
+      if (this.anx4 && addr === chanAddr(c, CH.BAND)) {
+        // the channel's tunable range follows its band, and is pushed
+        const span = BAND_RANGES_KHZ[this.store.get(addr).value.subarray(2).toString('ascii')];
+        if (span) {
+          this.setLocal(chanAddr(c, CH.BAND_LOW_KHZ), u32(span[0]));
+          this.setLocal(chanAddr(c, CH.BAND_HIGH_KHZ), u32(span[1]));
+        }
+      }
       if (addr === chanAddr(c, CH.ENCRYPTION)) {
         // one setting for the unit: every channel follows, and each is pushed
         for (let o = 1; o <= this.channels; o += 1) if (o !== c) this.setLocal(chanAddr(o, CH.ENCRYPTION), this.store.get(addr).value);
@@ -648,6 +681,26 @@ export class FakeAd4q {
           this.anxKeys.set(key, Buffer.from(value));
           this.anxKeys.set(key.replace('ANTENNA_SELECTION_MODE', 'ACTIVE_ANTENNAS'), u8(value[0] === 3 ? 2 : value[0]));
         }, 100);
+        return [];
+      }
+      if (vector === DMP.SET && /FREQ_BAND_NAME\/FREQ_ENG=/.test(key)) {
+        // the pair's band: a name from the unit's list, else refused; its tuning range becomes the band's
+        const name = value.length >= 2 ? value.subarray(2).toString('ascii') : '';
+        const span = BAND_RANGES_KHZ[name];
+        if (!ANX4_BANDS.includes(name) || !span) return [reply(DMP.SET_FAIL, u8(5))];
+        this.anxKeys.set(key, Buffer.from(value));
+        this.anxKeys.set(key.replace('RF:FREQ_BAND_NAME', 'RF_ANTENNA:TUNING_RANGE_LOWER_LIMIT'), u32(span[0]));
+        this.anxKeys.set(key.replace('RF:FREQ_BAND_NAME', 'RF_ANTENNA:TUNING_RANGE_UPPER_LIMIT'), u32(span[1]));
+        return [];
+      }
+      if (vector === DMP.SET && /TUNING_RANGE_LOWER_LIMIT\/FREQ_ENG=/.test(key)) {
+        // the start of the pair's tuning range: held inside its band, 72 MHz wide at most
+        const band = this.anxKeys.get(key.replace('RF_ANTENNA:TUNING_RANGE_LOWER_LIMIT', 'RF:FREQ_BAND_NAME'))?.subarray(2).toString('ascii');
+        const span = BAND_RANGES_KHZ[band];
+        const khz = value.length === 4 ? value.readUInt32BE(0) : -1;
+        if (!span || khz < span[0] || khz > span[1]) return [reply(DMP.SET_FAIL, u8(5))];
+        this.anxKeys.set(key, Buffer.from(value));
+        this.anxKeys.set(key.replace('LOWER', 'UPPER'), u32(Math.min(span[1], khz + 72_000)));
         return [];
       }
       if (vector === DMP.SET && key === KEY.SET_TRANSMISSION_MODE) {

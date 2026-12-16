@@ -15140,6 +15140,21 @@
       "key": "x.shure-ad4q.quality",
       "scope": "channel",
       "op": "merge"
+    },
+    {
+      "key": "x.shure-ad4q.fdAudioEval",
+      "scope": "channel",
+      "op": "merge"
+    },
+    {
+      "key": "x.shure-ad4q.danteName",
+      "scope": "channel",
+      "op": "merge"
+    },
+    {
+      "key": "x.shure-ad4q.danteMute",
+      "scope": "channel",
+      "op": "merge"
     }
   ]
 }

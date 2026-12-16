@@ -22,6 +22,9 @@ import {
   PRODUCT_AD4D,
   PRODUCT_ANX4,
   SIM_DEVICE_ID,
+  SIM_ANX4_DEVICE_ID,
+  BANDS_BY_RANGE,
+  ANX4_BANDS,
   asciiName,
   createMonitoringAdapter,
   discoverDevices,
@@ -227,14 +230,32 @@ test('the settings dialog is laid out in sections: every row named, every sectio
     // the first rows on a channel tab are the ones reached for most, above the sections
     assert.deepEqual(rows.filter((p) => p.scope === 'channel').slice(0, 4).map((p) => p.id), ['channelName', 'frequency', 'gain', 'mute']);
     assert.ok(rows.filter((p) => p.scope === 'channel').slice(0, 4).every((p) => !p.group));
-    // the Device tab opens with the unit's name, the identify button, its band and encryption
-    assert.deepEqual(rows.filter((p) => p.scope === 'device').slice(0, 4).map((p) => p.id), ['deviceName', 'identify', 'band', 'encryption']);
+    // the Device tab opens with the unit's name, the identify button, its band (an AD4Q/AD4D; an ANX4's is
+    // per channel and per antenna pair) and encryption
+    const device = rows.filter((p) => p.scope === 'device').map((p) => p.id);
+    assert.deepEqual(device.slice(0, args.anx4 ? 3 : 4), args.anx4 ? ['deviceName', 'identify', 'encryption'] : ['deviceName', 'identify', 'band', 'encryption']);
     // one section per family of rows
     const under = (group) => rows.filter((p) => p.group === group).map((p) => p.id);
     assert.deepEqual(new Set(under('sync')), new Set(Object.keys(SYNC_PRESETS)), 'every sync preset is in its section');
     assert.ok(under('talk').every((id) => id.startsWith('talk')) && under('talk').length >= 4);
     assert.ok(under('rf').includes('frequencyDiversity') && under('audio').includes('toneLevel') && under('panel').includes('brightness'));
     assert.deepEqual(under('plugin'), ['requireShowlink']);
+    // the new sections: the headphones and Dante on every unit, the antenna pairs on an ANX4 only
+    assert.ok(under('headphones').includes('headphoneSource') && under('headphones').includes('headphoneLimiter'));
+    assert.ok(under('dante').includes('danteDeviceName'));
+    assert.ok(under('receiver').includes('tvFormat') && under('panel').includes('displaySleep'));
+    if (args.anx4) {
+      assert.deepEqual(under('antennas'), ['antennaBandAB', 'tuningStartAB', 'tuningRangeAB', 'antennaBandCD', 'tuningStartCD', 'tuningRangeCD', 'antennaBias']);
+      assert.ok(under('rf').includes('band') && rows.find((p) => p.id === 'band').scope === 'channel', 'an ANX4 chooses the band per channel');
+      assert.ok(under('headphones').includes('headphoneChannel') && under('panel').includes('screenTheme'));
+      assert.ok(!rows.some((p) => p.id === 'displayInvert' || p.id === 'danteChannelName'));
+    } else {
+      assert.deepEqual(under('antennas'), []);
+      assert.ok(under('panel').includes('displayInvert') && under('audio').includes('danteChannelName') && under('audio').includes('danteMute'));
+      assert.ok(!rows.some((p) => p.id === 'headphoneChannel' || p.id === 'screenTheme'));
+    }
+    // the FD-S evaluation is shown only in selection mode
+    assert.deepEqual(rows.find((p) => p.id === 'fdAudioLevelEvaluation').visibleWhen, { property: 'frequencyDiversity', in: ['Selection'] });
     // the second frequency is shown only while the channel is in frequency diversity
     assert.deepEqual(rows.find((p) => p.id === 'secondaryFrequency').visibleWhen, { property: 'frequencyDiversity', in: ['Selection', 'Combining'] });
     // identify is the dialog's header button
@@ -1020,7 +1041,16 @@ test('what a unit offers depends on which unit it is', () => {
   assert.ok(ids('AD4Q-A').includes('quadversity'));
   const band = (model) => propertyDescriptors({ model }).find((p) => p.id === 'band');
   assert.equal(band('AD4D-A').access, 'readWrite');
-  assert.equal(band('AD4Q-B').access, 'readOnly', 'a range whose bands are not listed stays read-only');
+  // each frequency range offers its own bands; a unit whose range is not known keeps its band read-only
+  assert.deepEqual(band('AD4Q-A').value.options, BANDS_BY_RANGE.A);
+  assert.deepEqual(band('AD4Q-B').value.options, BANDS_BY_RANGE.B);
+  assert.deepEqual(band('AD4D-C').value.options, BANDS_BY_RANGE.C);
+  assert.equal(band('AD4Q').access, 'readOnly', 'a range whose bands are not listed stays read-only');
+  // an ANX4 has no unit band: the channel's and each antenna pair's are the settings
+  const anx4 = propertyDescriptors({ model: 'ANX4', anx4: true });
+  assert.ok(!anx4.some((p) => p.id === 'band' && p.scope === 'device'));
+  assert.deepEqual(anx4.find((p) => p.id === 'band').value.options, ANX4_BANDS);
+  assert.deepEqual(anx4.find((p) => p.id === 'antennaBandCD').value.options, ANX4_BANDS);
 });
 
 test('the tone generator quick toggle is -30 dB on and Off off', async () => {
@@ -1229,4 +1259,91 @@ test('stopping a sweep in progress releases the unit', async () => {
   assert.ok(Date.now() - started < 4500, 'the stop did not wait the scan out');
   assert.equal(fake.scanState.timer, null, 'the scan was ended');
   fake.scanChunkMs = 1;
+});
+
+test('the headphones, the TV format, the display and the Dante names are written and read back', async (t) => {
+  const stream = await openEvents();
+  t.after(() => stream.close());
+  const unit = () => latest(stream, KEYS.unit);
+  assert.equal((await command('headphoneSource', 'Audio output')).status, 202);
+  await waitFor(() => unit()?.headphoneSource === 'Audio output', 3000, 'what the headphones hear');
+  assert.equal((await command('headphoneLimiter', -45)).status, 202);
+  await waitFor(() => unit()?.headphoneLimiter === -30, 3000, 'the limiter, clamped to its range');
+  assert.equal((await command('tvFormat', 'EU')).status, 202);
+  await waitFor(() => unit()?.tvFormat === 'EU', 3000, 'the TV format');
+  assert.equal((await command('tvFormat', 'Mars')).status, 400);
+  assert.equal((await command('displaySleep', 'After 30 s')).status, 202);
+  await waitFor(() => unit()?.displaySleep === 'After 30 s', 3000, 'display sleep');
+  assert.equal((await command('displayInvert', true)).status, 202);
+  await waitFor(() => unit()?.displayInvert === true, 3000, 'the inverted display');
+  // a Dante name is held to what Dante allows: letters, digits and hyphens
+  assert.equal((await command('danteDeviceName', 'Stage Left RX!')).status, 202);
+  await waitFor(() => unit()?.danteDeviceName === 'StageLeftRX', 3000, 'the Dante device name');
+  assert.equal((await command('danteChannelName', 'Lead vox', 2)).status, 202);
+  await waitFor(() => latest(stream, KEYS.danteName)?.channels?.[2] === 'Lead vox', 3000, 'the Dante channel name');
+  assert.equal((await command('danteMute', true, 2)).status, 202);
+  await waitFor(() => latest(stream, KEYS.danteMute)?.channels?.[2] === true, 3000, 'the Dante mute');
+  assert.equal((await command('fdAudioLevelEvaluation', true, 1)).status, 202);
+  await waitFor(() => latest(stream, KEYS.fdAudioEval)?.channels?.[1] === true, 3000, 'the FD-S evaluation');
+  // settings the ANX4 has and this unit lacks are refused before they reach it
+  assert.equal((await command('screenTheme', 'Dark')).status, 400);
+  assert.equal((await command('antennaBandAB', 'G57')).status, 400);
+});
+
+test('an ANX4: each antenna pair takes a band and a tuning range start, and each channel a band from those', async (t) => {
+  const stream = await openEvents();
+  t.after(() => stream.close());
+  const path = `/devices/${encodeURIComponent(SIM_ANX4_DEVICE_ID)}`;
+  const row = async () => (await request('GET', '/devices')).body.devices.find((d) => d.id === SIM_ANX4_DEVICE_ID);
+  const anx = (propertyId, value, channelIndex) =>
+    request('POST', `${path}/commands`, { requestId: `a-${propertyId}-${Math.random().toString(36).slice(2, 6)}`, propertyId, ...(channelIndex ? { channelIndex } : {}), value });
+  const state = (key) => stream.records
+    .filter((r) => r.event === SSE_EVENTS.DEVICE_STATE && r.data.deviceId === SIM_ANX4_DEVICE_ID)
+    .flatMap((r) => r.data.patches).filter((p) => p.key === key).at(-1)?.value;
+  const channelValue = (key, ch) => stream.records
+    .filter((r) => r.event === SSE_EVENTS.DEVICE_STATE && r.data.deviceId === SIM_ANX4_DEVICE_ID)
+    .flatMap((r) => r.data.patches).filter((p) => p.key === key).map((p) => p.value.channels?.[ch]).filter((v) => v !== undefined).at(-1);
+
+  const found = await waitFor(row, 3000, 'the simulated ANX4 listed');
+  const added = await request('POST', '/devices', { id: SIM_ANX4_DEVICE_ID, product: found.product, config: {} });
+  assert.ok([200, 201].includes(added.status), JSON.stringify(added.body));
+  const device = await waitFor(async () => { const r = await row(); return r?.status.status === 'ok' ? r : null; }, 10_000, 'the ANX4 to open');
+  const props = new Map(device.properties.map((p) => [p.id, p]));
+  assert.equal(props.get('band').scope, 'channel');
+  assert.deepEqual(props.get('headphoneChannel').value.options, ['Channel 1', 'Channel 2', 'Channel 3', 'Channel 4']);
+  assert.equal(props.get('tuningRangeAB').access, 'readOnly');
+
+  // what the unit reports for its pairs
+  await waitFor(() => state(KEYS.unit)?.antennaBandAB === 'G57+', 5000, 'the pairs read');
+  assert.equal(state(KEYS.unit).tuningRangeAB, '470.000–608.304 MHz');
+  assert.equal(state(KEYS.unit).tuningStartCD, 470);
+  assert.equal(state(KEYS.unit).antennaBias, true);
+  // a channel band the pairs are not set to: the unit refuses it and the channel keeps its band
+  assert.equal((await anx('band', 'K55', 2)).status, 202);
+  await delay(600);
+  assert.equal(channelValue(KEYS.band, 2), 'G57+');
+  assert.equal((await anx('band', 'Z99', 2)).status, 400);
+  // a pair's band: the pair's range follows it
+  assert.equal((await anx('antennaBandAB', 'k55')).status, 202);
+  await waitFor(() => state(KEYS.unit)?.antennaBandAB === 'K55', 5000, 'the pair on K55');
+  assert.equal(state(KEYS.unit).tuningRangeAB, '606.125–693.875 MHz');
+  assert.equal(state(KEYS.unit).antennaBandCD, 'G57+', 'the other pair is untouched');
+  // and now a channel can take it
+  assert.equal((await anx('band', 'K55', 2)).status, 202);
+  await waitFor(() => channelValue(KEYS.band, 2) === 'K55', 5000, 'the channel on K55');
+  // the start of a pair's tuning range: snapped to the raster, held inside the band, 72 MHz wide
+  assert.equal((await anx('tuningStartAB', 620.01)).status, 202);
+  await waitFor(() => state(KEYS.unit)?.tuningStartAB === 620, 5000, 'the range moved');
+  assert.equal(state(KEYS.unit).tuningRangeAB, '620.000–692.000 MHz');
+  // the ANX4's own: the headphone channel, the display theme and its antenna power
+  assert.equal((await anx('headphoneChannel', 'Channel 3')).status, 202);
+  await waitFor(() => state(KEYS.unit)?.headphoneChannel === 'Channel 3', 5000, 'the headphone channel');
+  assert.equal((await anx('headphoneChannel', 'Channel 9')).status, 400);
+  assert.equal((await anx('screenTheme', 'Dark')).status, 202);
+  await waitFor(() => state(KEYS.unit)?.screenTheme === 'Dark', 5000, 'the theme');
+  assert.equal((await anx('antennaBias', false)).status, 202);
+  await waitFor(() => state(KEYS.unit)?.antennaBias === false, 5000, 'antenna power off');
+  // what the AD4Q has and this unit lacks
+  assert.equal((await anx('displayInvert', true)).status, 400);
+  assert.equal((await anx('danteMute', true, 1)).status, 400);
 });

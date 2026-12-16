@@ -46,7 +46,13 @@ export const KEY = Object.freeze({
   SET_TRANSMISSION_MODE: 'RF:TRANSMISSION_MODE', // byte: TRANSMISSION_MODES index
   antennaSelection: (channel) => `RF_ANTENNA:ANTENNA_SELECTION_MODE/CH=${channel - 1}`, // byte: ANTENNA_SELECTIONS index
   activeAntennas: (channel) => `RF_ANTENNA:ACTIVE_ANTENNAS/CH=${channel - 1}`, // byte: 0 AB, 1 CD, 2 ABCD
+  // each antenna pair is a frequency engine (0 = A/B, 1 = C/D) with a band and a tuning range in kHz
+  engineBand: (engine) => `RF:FREQ_BAND_NAME/FREQ_ENG=${engine}`, // string
+  engineLowKhz: (engine) => `RF_ANTENNA:TUNING_RANGE_LOWER_LIMIT/FREQ_ENG=${engine}`, // u32, writable
+  engineHighKhz: (engine) => `RF_ANTENNA:TUNING_RANGE_UPPER_LIMIT/FREQ_ENG=${engine}`, // u32, follows
 });
+/** The ANX4's antenna pairs, by frequency engine. */
+export const ENGINES = Object.freeze([{ engine: 0, pair: 'AB' }, { engine: 1, pair: 'CD' }]);
 /**
  * The ANX4's transmission modes, by the byte `RF:CURRENT_TRANSMISSION_MODE` holds. The unit
  * advertises `MCR_ULXD` in the ULX-D modes and `MCR_AD` in the Axient Digital ones, and restarts
@@ -134,6 +140,8 @@ export const CH = Object.freeze({
   /** the channel quality the unit's own display shows, 0..5; 255 while no transmitter is received */
   QUALITY: 0x081b,
   DIVERSITY: 0x0860,
+  /** in frequency diversity selection: whether the audio level is weighed when choosing the signal */
+  FD_AUDIO_EVAL: 0x0861,
   UNREGISTERED_TX: 0x08b0,
   // the channel's tunable range and band; an AD4Q/AD4D keeps one band for the unit
   BAND_LOW_KHZ: 0x08f1,
@@ -141,6 +149,9 @@ export const CH = Object.freeze({
   BAND: 0x08f3,
   ENCRYPTION: 0x2000,
   ENCRYPTION_ERROR: 0x2002,
+  // the channel's Dante output: its name on the network and its mute (AD4Q/AD4D; an ANX4 numbers its outputs differently)
+  DANTE_NAME: 0x4001,
+  DANTE_MUTE: 0x4004,
   // the transmitter being received: sentinel values (255, 65535, -128) until one is on the channel
   TX_BATT_BARS: 0x1100,
   TX_LOCK: 0x1101,
@@ -221,6 +232,20 @@ export const DEV = Object.freeze({
   ANX4_ANTENNA_FAULT_D: 0x01070483,
   BRIGHTNESS: 0x010c0001,
   PANEL_LOCK: 0x010c0010,
+  // the display: inverted colours (AD4Q/AD4D), a light or dark theme (ANX4), and sleep after a pause
+  DISPLAY_INVERT: 0x010c0002,
+  SCREEN_THEME: 0x010c000b,
+  DISPLAY_SLEEP: 0x010c0004,
+  // the headphone output: what it hears, the channel it follows (ANX4) and its limiter threshold
+  HEADPHONE_MODE: 0x01060011,
+  HEADPHONE_CHANNEL: 0x01060012,
+  HEADPHONE_LIMITER_DB: 0x0106001d,
+  /** the TV channel width the display's TV number assumes */
+  TV_FORMAT: 0x01070005,
+  /** ANX4: DC power on the antenna inputs (the AD4Q's lives at ANTENNA_BIAS) */
+  ANX4_ANTENNA_BIAS: 0x01070470,
+  /** the unit's name on the Dante network */
+  DANTE_NAME: 0x01400112,
   /** an external DC supply: -1 unknown, 0 none fitted, 1 fitted but not supplying, 2 available, 3 in use */
   EXT_DC_STATUS: 0x010f0100,
   /** another Dante device has this unit's Dante name */
@@ -328,6 +353,57 @@ export const UNREGISTERED_ACTIONS = Object.freeze(['Ignore', 'Warn', 'Treat as i
 const UNREGISTERED_ALIASES = Object.freeze({ allow: 'Ignore', warning: 'Warn', block: 'Treat as interference' });
 /** The display brightness. */
 export const BRIGHTNESS_MODES = Object.freeze(['Auto', 'Low', 'Medium', 'High']);
+/** How long the display and panel lights stay on after the last touch, by the byte the unit holds. */
+export const DISPLAY_SLEEP_MODES = Object.freeze(['Never', 'After 10 s', 'After 30 s', 'After 60 s']);
+/** The ANX4's display theme. */
+export const SCREEN_THEMES = Object.freeze(['Light', 'Dark']);
+/** What the headphone output hears: the channel's audio output, or its audio before the mute. */
+export const HEADPHONE_MODES = Object.freeze(['Audio output', 'Before mute']);
+export const HEADPHONE_LIMITER_MIN_DB = -30;
+export const HEADPHONE_LIMITER_MAX_DB = 0;
+/** The TV channel widths the unit can assume, by the byte it holds; 0 is "not set". */
+export const TV_FORMATS = Object.freeze({ 1: 'US TV', 2: 'EU', 4: 'Japan', 5: 'Australia' });
+export const TV_FORMAT_OPTIONS = Object.freeze(Object.values(TV_FORMATS));
+export const tvFormatLabel = (raw) => (raw == null ? null : TV_FORMATS[raw] ?? null);
+export const tvFormatRaw = (label) => {
+  const wanted = String(label).trim().toLowerCase();
+  const hit = Object.entries(TV_FORMATS).find(([, l]) => l.toLowerCase() === wanted);
+  return hit ? Number(hit[0]) : null;
+};
+/** A Dante name: letters, digits and hyphens, not starting or ending with a hyphen, up to 31. */
+export const DANTE_DEVICE_NAME_PATTERN = '^[a-zA-Z0-9][a-zA-Z0-9-]{0,29}[a-zA-Z0-9]$|^[a-zA-Z0-9]$';
+export const DANTE_DEVICE_NAME_MAX = 31;
+/** A Dante channel label: up to 31 characters, none of = . @ */
+export const DANTE_CHANNEL_NAME_PATTERN = '^[^=.@]{1,31}$';
+export const DANTE_CHANNEL_NAME_MAX = 31;
+export const isDanteDeviceName = (s) => new RegExp(DANTE_DEVICE_NAME_PATTERN).test(String(s ?? ''));
+export const isDanteChannelName = (s) => new RegExp(DANTE_CHANNEL_NAME_PATTERN).test(String(s ?? ''));
+
+/**
+ * The Axient Digital bands and their edges in kHz. An AD4Q or AD4D is built for one range of
+ * them (A, B or C); an ANX4 tunes any of them on either antenna pair.
+ */
+export const BAND_RANGES_KHZ = Object.freeze({
+  G53: [470_125, 509_875], G54: [479_125, 564_875], G55: [470_125, 636_000], G56: [470_150, 636_000],
+  G57: [470_125, 607_875], 'G57+': [470_125, 615_875], G62: [510_100, 529_900], G63: [487_125, 635_875],
+  H54: [520_125, 636_000], JB: [806_125, 809_750], K53: [606_000, 697_875], K54: [606_000, 662_875],
+  K55: [606_125, 693_875], K56: [606_000, 713_850], K57: [606_125, 789_875], K58: [622_125, 697_875],
+  L54: [630_125, 786_875], L60: [630_125, 697_875], P55: [694_500, 805_700], R52: [794_125, 805_875],
+  X51: [925_125, 937_375], X55: [941_625, 959_725], X56: [960_125, 1_000_000], Z16: [1_240_125, 1_259_875],
+});
+/** The bands an AD4Q or AD4D of each frequency range offers, in the order the unit lists them. */
+export const BANDS_BY_RANGE = Object.freeze({
+  A: Object.freeze(['G53', 'G54', 'G55', 'G56', 'G57', 'G57+', 'G62', 'G63', 'H54']),
+  B: Object.freeze(['K53', 'K54', 'K55', 'K56', 'K57', 'K58', 'L54', 'L60', 'P55', 'R52', 'JB']),
+  C: Object.freeze(['R52', 'JB', 'X51', 'X55', 'X56']),
+});
+/** The bands an ANX4 offers an antenna pair, and a channel, in an Axient Digital mode. */
+export const ANX4_BANDS = Object.freeze(['G53', 'G54', 'G55', 'G56', 'G57', 'G57+', 'G62', 'G63', 'H54', 'JB', 'K53', 'K54', 'K55', 'K56', 'K57', 'K58', 'L54', 'L60', 'P55', 'R52', 'X51', 'X55', 'X56', 'Z16']);
+/** A band name as the unit spells it, from any case, or null. */
+export const bandNamed = (list, value) => list.find((b) => b.toLowerCase() === String(value ?? '').trim().toLowerCase()) ?? null;
+/** The ANX4 tunes from 174 MHz to 2 GHz; a tuning range start is held inside that. */
+export const ANX4_TUNE_MIN_KHZ = 174_000;
+export const ANX4_TUNE_MAX_KHZ = 2_000_000;
 
 const byIndex = (labels) => (raw) => labels[raw] ?? null;
 const indexOf = (labels, aliases = {}) => (label) => {
@@ -347,6 +423,19 @@ export const unregisteredLabel = byIndex(UNREGISTERED_ACTIONS);
 export const unregisteredIndex = indexOf(UNREGISTERED_ACTIONS, UNREGISTERED_ALIASES);
 export const brightnessLabel = byIndex(BRIGHTNESS_MODES);
 export const brightnessIndex = indexOf(BRIGHTNESS_MODES, { med: 'Medium', hi: 'High' });
+export const displaySleepLabel = byIndex(DISPLAY_SLEEP_MODES);
+export const displaySleepIndex = indexOf(DISPLAY_SLEEP_MODES, { off: 'Never', '10 s': 'After 10 s', '30 s': 'After 30 s', '60 s': 'After 60 s' });
+export const screenThemeLabel = byIndex(SCREEN_THEMES);
+export const screenThemeIndex = indexOf(SCREEN_THEMES);
+export const headphoneModeLabel = byIndex(HEADPHONE_MODES);
+export const headphoneModeIndex = indexOf(HEADPHONE_MODES, { output: 'Audio output', 'pre-mute': 'Before mute', 'pre mute': 'Before mute' });
+/** "Channel 3" for the byte 2, as the unit numbers the headphone source. */
+export const headphoneChannelLabel = (raw) => (raw == null ? null : `Channel ${raw + 1}`);
+export const headphoneChannelRaw = (label, channels) => {
+  const m = /^(?:channel\s*)?(\d+)$/i.exec(String(label).trim());
+  const n = m ? Number(m[1]) : NaN;
+  return Number.isInteger(n) && n >= 1 && n <= channels ? n - 1 : null;
+};
 
 export const khzToMhz = (khz) => Math.round(khz) / 1000;
 export const mhzToKhz = (mhz) => Math.round(mhz * 1000);
@@ -581,12 +670,16 @@ export const CHANNEL_PROPS = Object.freeze([
   { key: 'frequencyMhz', obj: CH.FREQ_KHZ, decode: (v) => (v.length === 4 ? khzToMhz(decodeUint(v)) : null) },
   { key: 'secondaryFrequencyMhz', obj: CH.SECONDARY_FREQ_KHZ, decode: (v) => (v.length === 4 && decodeUint(v) > 0 ? khzToMhz(decodeUint(v)) : null), nullable: true },
   { key: 'diversity', obj: CH.DIVERSITY, decode: (v) => diversityLabel(decodeUint(v)) },
+  { key: 'fdAudioEval', obj: CH.FD_AUDIO_EVAL, decode: decodeBool },
   { key: 'interference', obj: CH.INTERFERENCE, decode: (v) => (v.length === 1 ? INTERFERENCE_STATES[v[0]] ?? null : null) },
   { key: 'interferenceAvoidance', obj: CH.INTERFERENCE_AVOIDANCE, decode: (v) => iaLabel(decodeUint(v)) },
   { key: 'interferenceSensitivity', obj: CH.INTERFERENCE_SENSITIVITY, decode: (v) => sensitivityLabel(decodeUint(v)) },
   { key: 'unregisteredTx', obj: CH.UNREGISTERED_TX, decode: (v) => unregisteredLabel(decodeUint(v)) },
   { key: 'encryption', obj: CH.ENCRYPTION, decode: (v) => (decodeUint(v) ? 'On' : 'Off') },
   { key: 'encryptionError', obj: CH.ENCRYPTION_ERROR, decode: decodeBool },
+  // the channel's Dante output; an ANX4 numbers its outputs differently, so only an AD4Q/AD4D's are modelled
+  { key: 'danteName', obj: CH.DANTE_NAME, decode: decodeString, only: 'ad4q', subscribe: false },
+  { key: 'danteMuted', obj: CH.DANTE_MUTE, decode: decodeBool, only: 'ad4q' },
   // the transmitter being received; absence is a value here
   { key: 'txModel', obj: CH.TX_TYPE, decode: decodeTxType, nullable: true },
   { key: 'txName', obj: CH.TX_NAME, decode: decodeTxName, nullable: true },
@@ -635,6 +728,16 @@ export const DEVICE_PROPS = Object.freeze([
   { key: 'brightness', addr: DEV.BRIGHTNESS, decode: (v) => brightnessLabel(decodeUint(v)) },
   { key: 'panelLock', addr: DEV.PANEL_LOCK, decode: decodeBool },
   { key: 'hdMode', addr: DEV.HD_MODE, decode: decodeBool },
+  { key: 'displaySleep', addr: DEV.DISPLAY_SLEEP, decode: (v) => displaySleepLabel(decodeUint(v)) },
+  { key: 'displayInvert', addr: DEV.DISPLAY_INVERT, decode: (v) => (v.length === 1 ? v[0] === 1 : null), only: 'ad4q' },
+  { key: 'screenTheme', addr: DEV.SCREEN_THEME, decode: (v) => screenThemeLabel(decodeUint(v)), only: 'anx4' },
+  { key: 'headphoneMode', addr: DEV.HEADPHONE_MODE, decode: (v) => headphoneModeLabel(decodeUint(v)) },
+  { key: 'headphoneChannel', addr: DEV.HEADPHONE_CHANNEL, decode: (v) => headphoneChannelLabel(decodeUint(v)), only: 'anx4' },
+  { key: 'headphoneLimiterDb', addr: DEV.HEADPHONE_LIMITER_DB, decode: (v) => (v.length === 1 ? v.readInt8(0) : null) },
+  // 0 is "not set": published as null so the row is blank rather than wrong
+  { key: 'tvFormat', addr: DEV.TV_FORMAT, decode: (v) => tvFormatLabel(decodeUint(v)), nullable: true },
+  { key: 'danteName', addr: DEV.DANTE_NAME, decode: decodeString },
+  { key: 'antennaBias', addr: DEV.ANX4_ANTENNA_BIAS, decode: decodeBool, only: 'anx4' },
   { key: 'extDc', addr: DEV.EXT_DC_STATUS, decode: (v) => (v.length === 1 ? v.readInt8(0) : null) },
   { key: 'danteNameConflict', addr: DEV.DANTE_NAME_CONFLICT, decode: decodeFlagByte },
   { key: 'faultDante', addr: DEV.FAULT_DANTE, decode: decodeBool },

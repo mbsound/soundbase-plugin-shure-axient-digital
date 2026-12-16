@@ -62,7 +62,27 @@ import {
   syncOptions,
   ANTENNA_SELECTIONS,
   TRANSMISSION_MODES,
-  STRING_KEYS_FROM,} from './driver/ad4q/properties.js';
+  STRING_KEYS_FROM,
+  BANDS_BY_RANGE,
+  ANX4_BANDS,
+  ANX4_TUNE_MIN_KHZ,
+  ANX4_TUNE_MAX_KHZ,
+  bandNamed,
+  ENGINES,
+  DISPLAY_SLEEP_MODES,
+  SCREEN_THEMES,
+  HEADPHONE_MODES,
+  HEADPHONE_LIMITER_MIN_DB,
+  HEADPHONE_LIMITER_MAX_DB,
+  TV_FORMAT_OPTIONS,
+  DANTE_DEVICE_NAME_PATTERN,
+  DANTE_DEVICE_NAME_MAX,
+  DANTE_CHANNEL_NAME_PATTERN,
+  DANTE_CHANNEL_NAME_MAX,
+  isDanteDeviceName,
+  isDanteChannelName,
+  headphoneChannelRaw,} from './driver/ad4q/properties.js';
+export { BANDS_BY_RANGE, ANX4_BANDS };
 import { SCAN_LIMITS, defaultSpan, peakOf, planScan, scanDurationMs } from './driver/ad4q/scan.js';
 import { SlpBrowser } from './driver/acn/slp.js';
 import { COMMAND_PORT, CommandClient, STATUS_PROPS, TX_PROPS, decodeShowLink, decodeTransmitter } from './driver/cmdstrings/client.js';
@@ -178,6 +198,11 @@ export const KEYS = Object.freeze({
   status: ns('status'),
   // ANX4: the channel's own band
   band: ns('band'),
+  // in frequency diversity selection: whether the audio level is weighed when choosing the signal
+  fdAudioEval: ns('fdAudioEval'),
+  // AD4Q/AD4D: the channel's Dante output, its name and its mute
+  danteName: ns('danteName'),
+  danteMute: ns('danteMute'),
   // ANX4: the sync presets, one object per channel with a label per row
   sync: ns('sync'),
   // ANX4: the antenna selection each channel is set to, and the antennas it is receiving on
@@ -188,8 +213,8 @@ export const KEYS = Object.freeze({
 });
 const SYNC_IDS = Object.keys(SYNC_PRESETS);
 /** Properties only an ANX4 has, and the AD4Q/AD4D ones an ANX4 lacks (its HD mode is one of four transmission modes, it has no Quadversity, and its antenna power lives elsewhere). */
-const ANX4_ONLY = new Set(['antenna', 'transmissionMode']);
-const ANX4_LACKS = new Set(['highDensityMode', 'quadversity', 'antennaBias']);
+const ANX4_ONLY = new Set(['antenna', 'transmissionMode', 'antennaBandAB', 'antennaBandCD', 'tuningStartAB', 'tuningStartCD', 'headphoneChannel', 'screenTheme']);
+const ANX4_LACKS = new Set(['highDensityMode', 'quadversity', 'displayInvert', 'danteChannelName', 'danteMute']);
 
 const SLOT_OPTIONS = ['None', ...Array.from({ length: ROSTER_SLOTS }, (_, i) => `Slot ${i + 1}`)];
 // `xlrNormal` -> `talkNormalXlr`: switch position first, then the output
@@ -523,10 +548,6 @@ export function resolveHost(device) {
 
 const TONE_OPTIONS = ['Off', ...TONE_LEVELS_DB];
 const FAN_MODES = Object.freeze(['Automatic', 'Always on']);
-/** The bands a unit of each frequency range can be set to; a range not listed keeps its band read-only. */
-export const BANDS_BY_RANGE = Object.freeze({
-  A: Object.freeze(['G53', 'G54', 'G55', 'G56', 'G57', 'G57+', 'G62', 'G63', 'H54']),
-});
 /** `A`, `B` or `C` from a model such as `AD4D-A`, or null. */
 const rangeOf = (model) => /-([ABC])$/i.exec(String(model ?? '').trim())?.[1]?.toUpperCase() ?? null;
 const isAd4d = (model) => /^AD4D/i.test(String(model ?? ''));
@@ -544,8 +565,11 @@ export const PROPERTY_GROUPS = Object.freeze([
   { id: 'transmitters', label: 'Transmitters' },
   { id: 'sync', label: 'Sync presets', collapsed: true },
   { id: 'talk', label: 'Talk switch: output routing', collapsed: true },
+  { id: 'antennas', label: 'Antennas' },
   { id: 'receiver', label: 'Receiver' },
+  { id: 'headphones', label: 'Headphones' },
   { id: 'panel', label: 'Front panel' },
+  { id: 'dante', label: 'Dante' },
   { id: 'plugin', label: 'Plugin' },
 ]);
 
@@ -580,8 +604,9 @@ const talkLabel = (outputId) => {
  * The order is the dialog's: on each channel's tab the four settings people reach for most, then
  * the sections; on the Device tab the unit's name and identity, then its sections.
  */
-export const propertyDescriptors = ({ model, anx4 = isAnx4(model), quickToggles = true, stringKeys = true } = {}) => {
+export const propertyDescriptors = ({ model, anx4 = isAnx4(model), quickToggles = true, stringKeys = true, channels = channelsFor(model) } = {}) => {
   const bands = BANDS_BY_RANGE[rangeOf(model)];
+  const tuningStart = { type: 'number', min: ANX4_TUNE_MIN_KHZ / 1000, max: ANX4_TUNE_MAX_KHZ / 1000, step: FREQ_RASTER_KHZ / 1000, unit: 'MHz' };
   const frequencyValue = {
     type: 'number',
     min: FREQ_MIN_KHZ / 1000,
@@ -610,8 +635,11 @@ export const propertyDescriptors = ({ model, anx4 = isAnx4(model), quickToggles 
   const rf = { group: 'rf' };
   const audio = { group: 'audio' };
   const transmitters = { group: 'transmitters' };
+  const antennas = { group: 'antennas' };
   const receiver = { group: 'receiver' };
+  const headphones = { group: 'headphones' };
   const panel = { group: 'panel' };
+  const dante = { group: 'dante' };
   return [
     channel('channelName', 'Channel name', { type: 'string', maxLength: CHANNEL_NAME_MAX }),
     channel('frequency', 'Frequency', frequencyValue),
@@ -626,7 +654,13 @@ export const propertyDescriptors = ({ model, anx4 = isAnx4(model), quickToggles 
     }),
     // the IR preset's RF power on its own row: the same setting as the syncRfPower preset below
     channel('transmitterPower', 'Transmitter RF power', { type: 'enum', options: [...RF_POWER_MODES] }, KEYS.rfPower, rf),
-    // ANX4: which antennas the channel listens on
+    // in selection mode: whether the audio level is weighed when choosing between the two signals
+    channel('fdAudioLevelEvaluation', 'FD-S audio level evaluation', { type: 'boolean' }, KEYS.fdAudioEval, {
+      ...rf,
+      visibleWhen: { property: 'frequencyDiversity', in: ['Selection'] },
+    }),
+    // ANX4: the channel's own band (one of those its antenna pairs are set to), and which antennas it listens on
+    ...(anx4 ? [channel('band', 'RF band', { type: 'enum', options: [...ANX4_BANDS] }, KEYS.band, rf)] : []),
     ...(anx4 && stringKeys ? [channel('antenna', 'Antennas', { type: 'enum', options: [...ANTENNA_SELECTIONS] }, KEYS.antenna, rf)] : []),
     channel('interferenceAvoidance', 'Interference avoidance', { type: 'enum', options: [...IA_MODES] }, KEYS.interferenceAvoidance, rf),
     channel('interferenceSensitivity', 'Interference sensitivity', { type: 'enum', options: [...INTERFERENCE_SENSITIVITIES] }, KEYS.interferenceSensitivity, rf),
@@ -645,6 +679,11 @@ export const propertyDescriptors = ({ model, anx4 = isAnx4(model), quickToggles 
     channel('overloadHold', 'Overload hold', { type: 'boolean' }, KEYS.overloadHold, audio),
     // the overload hold's light; switching it off clears a caught peak
     channel('peakHold', 'Overload caught (off clears)', { type: 'boolean' }, KEYS.peakHold, audio),
+    // AD4Q/AD4D: the channel's Dante output
+    ...(anx4 ? [] : [
+      channel('danteChannelName', 'Dante channel name', { type: 'string', maxLength: DANTE_CHANNEL_NAME_MAX, pattern: DANTE_CHANNEL_NAME_PATTERN }, KEYS.danteName, audio),
+      channel('danteMute', 'Dante mute', { type: 'boolean' }, KEYS.danteMute, audio),
+    ]),
     // Transmitters
     channel('unregisteredTransmitter', 'Unregistered transmitter', { type: 'enum', options: [...UNREGISTERED_ACTIONS] }, KEYS.unregisteredTx, transmitters),
     // clearing a registered-transmitter slot is an action; the control rests on "None"
@@ -674,9 +713,9 @@ export const propertyDescriptors = ({ model, anx4 = isAnx4(model), quickToggles 
     // identify: the unit flashes its display (a channel index flashes that channel's). A 1.1 host
     // shows it as a button in the dialog's header
     { id: 'identify', label: 'Identify', role: 'identify', scope: 'device', access: 'readWrite', value: { type: 'boolean' } },
-    // the band is a choice when this unit's range is known; it applies live and the channels retune.
-    // An ANX4's band is per channel (shown on the channel) and not changed here
-    bands ? unitProp('band', 'Band', { type: 'enum', options: [...bands] }) : unitProp('band', 'Band', { type: 'string' }, { access: 'readOnly' }),
+    // AD4Q/AD4D: the band is a choice when this unit's range is known; it applies live and the channels
+    // retune. An ANX4's band is per channel and per antenna pair, each on its own row
+    ...(anx4 ? [] : [bands ? unitProp('band', 'Band', { type: 'enum', options: [...bands] }) : unitProp('band', 'Band', { type: 'string' }, { access: 'readOnly' })]),
     // one setting for the whole unit (the wire carries it per channel, but a write to one changes every channel);
     // switching it changes the key, so the transmitters need an IR sync afterwards
     unitProp('encryption', 'Encryption', { type: 'enum', options: ['Off', 'On'] }),
@@ -689,13 +728,31 @@ export const propertyDescriptors = ({ model, anx4 = isAnx4(model), quickToggles 
     // the AD4D has no Quadversity; on an AD4Q it is shown, and only the front panel can change it.
     // The ANX4 has neither Quadversity nor the antenna-bias flag at the AD4Q's address
     ...(isAd4d(model) || anx4 ? [] : [unitProp('quadversity', 'Quadversity', { type: 'string' }, { ...receiver, access: 'readOnly' })]),
-    ...(anx4 ? [] : [unitProp('antennaBias', 'Antenna bias', { type: 'boolean' }, receiver)]),
-    // the unit's fan setting
+    // Antennas (ANX4): each antenna pair's band and where its tuning range starts; the range it
+    // ends up with is shown beside them. DC power on the inputs sits here too
+    ...(anx4 ? ENGINES.flatMap(({ pair }) => [
+      unitProp(`antennaBand${pair}`, `Antennas ${pair[0]}/${pair[1]}: band`, { type: 'enum', options: [...ANX4_BANDS] }, antennas),
+      unitProp(`tuningStart${pair}`, `Antennas ${pair[0]}/${pair[1]}: tuning range start`, tuningStart, antennas),
+      unitProp(`tuningRange${pair}`, `Antennas ${pair[0]}/${pair[1]}: tuning range`, { type: 'string' }, { ...antennas, access: 'readOnly' }),
+    ]) : []),
+    unitProp('antennaBias', 'Antenna bias', { type: 'boolean' }, anx4 ? antennas : receiver),
+    // the unit's fan setting, and the TV channel width its display's TV number assumes
     unitProp('fanMode', 'Fan', { type: 'enum', options: [...FAN_MODES] }, receiver),
+    unitProp('tvFormat', 'TV format', { type: 'enum', options: [...TV_FORMAT_OPTIONS] }, receiver),
+    // Headphones
+    ...(anx4 ? [unitProp('headphoneChannel', 'Headphone channel', { type: 'enum', options: Array.from({ length: channels }, (_, i) => `Channel ${i + 1}`) }, headphones)] : []),
+    unitProp('headphoneSource', 'Headphones hear', { type: 'enum', options: [...HEADPHONE_MODES] }, headphones),
+    unitProp('headphoneLimiter', 'Headphone limiter threshold', { type: 'number', min: HEADPHONE_LIMITER_MIN_DB, max: HEADPHONE_LIMITER_MAX_DB, step: 1, unit: 'dB' }, headphones),
     // Front panel
     unitProp('brightness', 'Display brightness', { type: 'enum', options: [...BRIGHTNESS_MODES] }, panel),
+    unitProp('displaySleep', 'Display sleep', { type: 'enum', options: [...DISPLAY_SLEEP_MODES] }, panel),
+    ...(anx4
+      ? [unitProp('screenTheme', 'Display theme', { type: 'enum', options: [...SCREEN_THEMES] }, panel)]
+      : [unitProp('displayInvert', 'Invert display', { type: 'boolean' }, panel)]),
     unitProp('panelLock', 'Panel lock', { type: 'boolean' }, panel),
     unitProp('powerLock', 'Power lock', { type: 'boolean' }, panel),
+    // Dante
+    unitProp('danteDeviceName', 'Dante device name', { type: 'string', maxLength: DANTE_DEVICE_NAME_MAX, pattern: DANTE_DEVICE_NAME_PATTERN }, dante),
     // Plugin
     // the plugin's own: while on, no frequency or name change (SoundBase's or a typed one) reaches a
     // channel whose transmitter has no ShowLink, so a change cannot leave a transmitter behind
@@ -858,7 +915,7 @@ class Ad4qMonitoringAdapter {
     const stringKeys = !this.anx4 || unit.stringKeys;
     return {
       channelCount: this.channels,
-      properties: propertyDescriptors({ model: this.state.device.model, anx4: this.anx4, quickToggles: this.quickToggles, stringKeys }),
+      properties: propertyDescriptors({ model: this.state.device.model, anx4: this.anx4, quickToggles: this.quickToggles, stringKeys, channels: this.channels }),
       propertyGroups: [...PROPERTY_GROUPS],
       layout: layoutFor(this.device?.product, { quickToggles: this.quickToggles, stringKeys }),
       identity: {
@@ -1385,6 +1442,11 @@ class Ad4qMonitoringAdapter {
     emit(KEYS.sync, this.#channelMap((c) => Object.fromEntries(SYNC_IDS.map((id) => [id, c[id] ?? null]))));
     // channel maps merge on the host, so a value that is gone is published as null, not left out
     emit(KEYS.band, this.#channelMap((c) => (this.anx4 ? c.band ?? null : dev.band === undefined ? undefined : dev.band ?? null)));
+    emit(KEYS.fdAudioEval, this.#channelMap((c) => c.fdAudioEval));
+    if (!this.anx4) {
+      emit(KEYS.danteName, this.#channelMap((c) => c.danteName));
+      emit(KEYS.danteMute, this.#channelMap((c) => c.danteMuted));
+    }
     if (this.anx4) {
       emit(KEYS.antenna, this.#channelMap((c) => c.antenna ?? null));
       emit(KEYS.activeAntennas, this.#channelMap((c) => c.activeAntennas ?? null));
@@ -1436,6 +1498,21 @@ class Ad4qMonitoringAdapter {
       antennas: [dev.antennaA, dev.antennaB, dev.antennaC, dev.antennaD].filter(Boolean).join(', ') || undefined,
       quadversity: dev.quadversity == null ? undefined : dev.quadversity ? 'On' : 'Off',
       antennaBias: dev.antennaBias,
+      // ANX4: each antenna pair's band and tuning range, as "470.000–608.304 MHz"
+      ...Object.fromEntries(ENGINES.flatMap(({ pair }) => {
+        const e = dev.engines?.[pair];
+        if (!e) return [];
+        const range = e.lowKhz != null && e.highKhz != null ? `${khzToMhz(e.lowKhz).toFixed(3)}–${khzToMhz(e.highKhz).toFixed(3)} MHz` : null;
+        return [[`antennaBand${pair}`, e.band], [`tuningStart${pair}`, e.lowKhz == null ? null : khzToMhz(e.lowKhz)], [`tuningRange${pair}`, range]];
+      })),
+      headphoneSource: dev.headphoneMode,
+      headphoneChannel: dev.headphoneChannel,
+      headphoneLimiter: dev.headphoneLimiterDb,
+      tvFormat: dev.tvFormat,
+      displaySleep: dev.displaySleep,
+      displayInvert: dev.displayInvert,
+      screenTheme: dev.screenTheme,
+      danteDeviceName: dev.danteName,
       encryption: this.state.channels[1]?.encryption,
       [SHOWLINK_LOCK]: this.settings[SHOWLINK_LOCK] === true,
       powerLock: dev.powerLock,
@@ -1565,7 +1642,8 @@ class Ad4qMonitoringAdapter {
     const channelScoped = new Set([
       'mute', 'gain', 'frequency', 'secondaryFrequency', 'channelName', 'toneLevel', 'toneFrequency',
       'frequencyDiversity', 'overloadHold', 'peakHold', 'interferenceAvoidance', 'interferenceSensitivity', 'unregisteredTransmitter', 'toneGenerator',
-      'transmitterPower', 'unlinkTransmitter', 'antenna', ...SYNC_IDS, ...TALK_BY_PROPERTY.keys(),
+      'transmitterPower', 'unlinkTransmitter', 'antenna', 'fdAudioLevelEvaluation', 'danteChannelName', 'danteMute',
+      ...(this.anx4 ? ['band'] : []), ...SYNC_IDS, ...TALK_BY_PROPERTY.keys(),
     ]);
     if (channelScoped.has(propertyId) && (!Number.isInteger(channelIndex) || channelIndex < 1 || channelIndex > this.channels)) {
       throw new HttpError(400, 'unknown_channel', `${propertyId} is per channel; channelIndex must be 1..${this.channels}`);
@@ -1739,13 +1817,96 @@ class Ad4qMonitoringAdapter {
         // the unit refuses this write over the network (SET_FAIL reason 4) and the panel toggle restarts it
         throw new HttpError(400, 'read_only', 'Quadversity can only be switched on the unit\'s front panel; the receiver refuses it over the network');
       case 'band': {
+        if (this.anx4) {
+          // the channel's own band, a plain string the unit takes live. In a ULX-D mode the object
+          // holds the antenna pair instead, so a band means nothing there
+          if (/^ULX-D/i.test(String(this.state.device.transmissionMode ?? ''))) throw new HttpError(400, 'read_only', 'the band is per channel only in an Axient Digital mode');
+          const band = bandNamed(ANX4_BANDS, value);
+          if (!band) throw badValue(propertyId, `one of ${ANX4_BANDS.join(', ')}`);
+          target = ['channel', 'band', band];
+          break;
+        }
         const bands = BANDS_BY_RANGE[rangeOf(this.state.device.model)];
         if (!bands) throw new HttpError(400, 'read_only', 'the band of this unit\'s frequency range is not changeable from this plugin yet');
-        const band = bands.find((b) => b.toLowerCase() === String(value).trim().toLowerCase());
+        const band = bandNamed(bands, value);
         if (!band) throw badValue(propertyId, `one of ${bands.join(', ')}`);
         target = ['device', 'band', band];
         break;
       }
+      case 'antennaBandAB':
+      case 'antennaBandCD': {
+        const band = bandNamed(ANX4_BANDS, value);
+        if (!band) throw badValue(propertyId, `one of ${ANX4_BANDS.join(', ')}`);
+        target = ['engine', propertyId.slice(-2), { band }];
+        break;
+      }
+      case 'tuningStartAB':
+      case 'tuningStartCD': {
+        if (!isNum(value)) throw badValue(propertyId, 'a number in MHz');
+        const khz = clamp(quantizeKhz(mhzToKhz(value)), ANX4_TUNE_MIN_KHZ, ANX4_TUNE_MAX_KHZ);
+        target = ['engine', propertyId.slice(-2), { lowKhz: khz }];
+        break;
+      }
+      case 'fdAudioLevelEvaluation':
+        if (typeof value !== 'boolean') throw badValue(propertyId, 'true or false');
+        target = ['channel', 'fdAudioEval', value];
+        break;
+      case 'danteMute':
+        if (typeof value !== 'boolean') throw badValue(propertyId, 'true or false');
+        target = ['channel', 'danteMuted', value];
+        break;
+      case 'danteChannelName': {
+        if (typeof value !== 'string') throw badValue(propertyId, 'text');
+        const name = asciiName(value, DANTE_CHANNEL_NAME_MAX).replace(/[=.@]/g, '');
+        if (!isDanteChannelName(name)) throw badValue(propertyId, 'up to 31 characters, none of = . @');
+        target = ['channel', 'danteName', name];
+        break;
+      }
+      case 'danteDeviceName': {
+        if (typeof value !== 'string') throw badValue(propertyId, 'text');
+        const name = asciiName(value, DANTE_DEVICE_NAME_MAX).replace(/[^a-zA-Z0-9-]/g, '').replace(/^-+|-+$/g, '');
+        if (!isDanteDeviceName(name)) throw badValue(propertyId, 'letters, digits and hyphens, up to 31');
+        target = ['device', 'danteName', name];
+        break;
+      }
+      case 'headphoneSource': {
+        const mode = oneOf(value, HEADPHONE_MODES);
+        if (!mode) throw badValue(propertyId, `one of ${HEADPHONE_MODES.join(', ')}`);
+        target = ['device', 'headphoneMode', mode];
+        break;
+      }
+      case 'headphoneChannel': {
+        const raw = headphoneChannelRaw(value, this.channels);
+        if (raw === null) throw badValue(propertyId, `Channel 1 to Channel ${this.channels}`);
+        target = ['device', 'headphoneChannel', raw];
+        break;
+      }
+      case 'headphoneLimiter':
+        if (!isNum(value)) throw badValue(propertyId, 'a number in dB');
+        target = ['device', 'headphoneLimiterDb', clamp(Math.round(value), HEADPHONE_LIMITER_MIN_DB, HEADPHONE_LIMITER_MAX_DB)];
+        break;
+      case 'tvFormat': {
+        const mode = oneOf(value, TV_FORMAT_OPTIONS);
+        if (!mode) throw badValue(propertyId, `one of ${TV_FORMAT_OPTIONS.join(', ')}`);
+        target = ['device', 'tvFormat', mode];
+        break;
+      }
+      case 'displaySleep': {
+        const mode = oneOf(value, DISPLAY_SLEEP_MODES) ?? oneOf(value, ['Off', '10 s', '30 s', '60 s']);
+        if (!mode) throw badValue(propertyId, `one of ${DISPLAY_SLEEP_MODES.join(', ')}`);
+        target = ['device', 'displaySleep', mode];
+        break;
+      }
+      case 'screenTheme': {
+        const mode = oneOf(value, SCREEN_THEMES);
+        if (!mode) throw badValue(propertyId, `one of ${SCREEN_THEMES.join(', ')}`);
+        target = ['device', 'screenTheme', mode];
+        break;
+      }
+      case 'displayInvert':
+        if (typeof value !== 'boolean') throw badValue(propertyId, 'true or false');
+        target = ['device', 'displayInvert', value];
+        break;
       case 'encryption': {
         const mode = oneOf(value, ['Off', 'On']);
         if (!mode) throw badValue(propertyId, 'Off or On');
@@ -1778,6 +1939,12 @@ class Ad4qMonitoringAdapter {
       else if (scope === 'talk') held = await unit.setTalkOutput(channelIndex, key, encoded);
       else if (scope === 'encryption') held = await unit.setChannel(1, 'encryption', key);
       else if (scope === 'antenna') held = await unit.setAntenna(channelIndex, encoded);
+      else if (scope === 'engine') {
+        // an antenna pair's band or tuning range start; the pair's whole record is read again afterwards,
+        // since the range follows the band and the channels on the pair may retune
+        if (encoded.band !== undefined) held = await unit.setEngineBand(key, encoded.band);
+        else held = await unit.setEngineLowKhz(key, encoded.lowKhz);
+      }
       else if (scope === 'transmissionMode') {
         // the frame restarts into the new mode; what it answers before going is the read-back, else the request stands
         held = (await unit.setTransmissionMode(encoded)) ?? encoded;
@@ -1814,6 +1981,12 @@ class Ad4qMonitoringAdapter {
     if (scope === 'talk') ((this.state.channels[channelIndex] ??= {}).talk ??= {})[key] = held;
     else if (scope === 'channel' || scope === 'antenna') (this.state.channels[writeChannel] ??= {})[key] = held;
     else if (scope === 'transmissionMode') this.state.device.transmissionMode = held;
+    else if (scope === 'engine') {
+      const engines = await unit.readEngines().catch(() => null);
+      if (engines) this.state.device.engines = engines;
+      // the channels on the pair retune with it
+      await this.#refresh().catch(() => {});
+    }
     else if (scope === 'encryption') {
       // one setting for the unit: every channel now holds what channel 1 read back
       for (let c = 1; c <= this.channels; c += 1) (this.state.channels[c] ??= {}).encryption = held;

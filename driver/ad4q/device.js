@@ -52,7 +52,21 @@ import {
   transmissionModeRaw,
   STRING_KEYS_FROM,
   versionAtLeast,
-  decodeString,} from './properties.js';
+  decodeString,
+  ENGINES,
+  ANX4_BANDS,
+  ANX4_TUNE_MIN_KHZ,
+  ANX4_TUNE_MAX_KHZ,
+  TV_FORMAT_OPTIONS,
+  tvFormatRaw,
+  displaySleepIndex,
+  screenThemeIndex,
+  headphoneModeIndex,
+  headphoneChannelRaw,
+  HEADPHONE_LIMITER_MIN_DB,
+  HEADPHONE_LIMITER_MAX_DB,
+  bandNamed,
+  decodeUint,} from './properties.js';
 import {
   ANTENNAS,
   SCAN_OBJ,
@@ -96,6 +110,12 @@ const WRITES = Object.freeze({
   frequencyMhz: { obj: CH.FREQ_KHZ, encode: (v) => encodeU32(mhzToKhz(v)) },
   secondaryFrequencyMhz: { obj: CH.SECONDARY_FREQ_KHZ, encode: (v) => encodeU32(mhzToKhz(v)) },
   diversity: { obj: CH.DIVERSITY, encode: (v) => encodeU8(diversityRaw(v)) },
+  fdAudioEval: { obj: CH.FD_AUDIO_EVAL, encode: (v) => encodeBool(v) },
+  // ANX4: the channel's own band, a plain string; the unit refuses one its antenna pairs are not set to
+  band: { obj: CH.BAND, encode: (v) => encodeString(v), only: 'anx4' },
+  // AD4Q/AD4D: the channel's Dante output
+  danteName: { obj: CH.DANTE_NAME, encode: (v) => encodeString(v), only: 'ad4q' },
+  danteMuted: { obj: CH.DANTE_MUTE, encode: (v) => encodeBool(v), only: 'ad4q' },
   interferenceAvoidance: { obj: CH.INTERFERENCE_AVOIDANCE, encode: (v) => encodeU8(iaIndex(v)) },
   interferenceSensitivity: { obj: CH.INTERFERENCE_SENSITIVITY, encode: (v) => enumByte('interferenceSensitivity', sensitivityIndex(v), ['Conservative', 'Aggressive']) },
   unregisteredTx: { obj: CH.UNREGISTERED_TX, encode: (v) => encodeU8(unregisteredIndex(v)) },
@@ -105,7 +125,7 @@ const WRITES = Object.freeze({
 
 /** The write for a channel setting on a model: the fixed table, or a sync preset at the model's base. */
 function channelWrite(key, anx4) {
-  if (WRITES[key]) return WRITES[key];
+  if (WRITES[key]) return WRITES[key].only && WRITES[key].only !== (anx4 ? 'anx4' : 'ad4q') ? null : WRITES[key];
   if (SYNC_PRESETS[key]) {
     return {
       obj: syncObj(key, anx4),
@@ -126,8 +146,23 @@ const DEVICE_WRITES = Object.freeze({
   hdMode: { addr: DEV.HD_MODE, encode: (v) => encodeBool(v) },
   // a plain string; applies live, and the channels retune to the new band
   band: { addr: DEV.BAND, encode: (v) => encodeString(v) },
-  antennaBias: { addr: DEV.ANTENNA_BIAS, encode: (v) => encodeBool(v) },
+  // antenna DC power lives at one address on an AD4Q/AD4D and another on an ANX4
+  antennaBias: { addr: DEV.ANTENNA_BIAS, anx4Addr: DEV.ANX4_ANTENNA_BIAS, encode: (v) => encodeBool(v) },
+  displaySleep: { addr: DEV.DISPLAY_SLEEP, encode: (v) => enumByte('displaySleep', displaySleepIndex(v), ['Never', 'After 10 s', 'After 30 s', 'After 60 s']) },
+  displayInvert: { addr: DEV.DISPLAY_INVERT, encode: (v) => encodeBool(v), only: 'ad4q' },
+  screenTheme: { addr: DEV.SCREEN_THEME, encode: (v) => enumByte('screenTheme', screenThemeIndex(v), ['Light', 'Dark']), only: 'anx4' },
+  headphoneMode: { addr: DEV.HEADPHONE_MODE, encode: (v) => enumByte('headphoneMode', headphoneModeIndex(v), ['Audio output', 'Before mute']) },
+  // the byte is the channel number less one; the caller has checked it is a channel the unit has
+  headphoneChannel: { addr: DEV.HEADPHONE_CHANNEL, encode: (v) => encodeU8(v), only: 'anx4' },
+  headphoneLimiterDb: { addr: DEV.HEADPHONE_LIMITER_DB, encode: (v) => signedByte(Math.min(HEADPHONE_LIMITER_MAX_DB, Math.max(HEADPHONE_LIMITER_MIN_DB, Math.round(v)))) },
+  tvFormat: { addr: DEV.TV_FORMAT, encode: (v) => enumByte('tvFormat', tvFormatRaw(v), TV_FORMAT_OPTIONS) },
+  danteName: { addr: DEV.DANTE_NAME, encode: (v) => encodeString(v) },
 });
+/** The address a device write goes to on this model, or null where the model lacks the setting. */
+const deviceWriteAddr = (write, anx4) => {
+  if (write.only && write.only !== (anx4 ? 'anx4' : 'ad4q')) return null;
+  return anx4 && write.anx4Addr ? write.anx4Addr : write.addr;
+};
 
 /** A GET the unit answered with GET_FAIL: it has no value there. Final, unlike a timeout. */
 export class ReadRefused extends Error {
@@ -652,6 +687,7 @@ export class Ad4qDevice extends EventEmitter {
         state.channels[c].activeAntennas = active && active.length === 1 ? (ACTIVE_ANTENNAS[active[0]] ?? `#${active[0]}`) : null;
       }
       state.device.transmissionMode = transmissionModeLabel(got.get(KEY.TRANSMISSION_MODE));
+      state.device.engines = await this.readEngines();
     }
     return state;
   }
@@ -882,9 +918,51 @@ export class Ad4qDevice extends EventEmitter {
 
   async setDevice(key, value) {
     const write = DEVICE_WRITES[key];
-    if (!write) throw new RangeError(`${key} is not a writable device setting`);
-    await this.set(write.addr, write.encode(value));
-    return this.#readBack(write.addr);
+    const addr = write ? deviceWriteAddr(write, this.licensed) : null;
+    if (!addr) throw new RangeError(`${key} is not a writable device setting on this unit`);
+    await this.set(addr, write.encode(value));
+    return this.#readBack(addr);
+  }
+
+  /**
+   * ANX4: each antenna pair's band and tuning range, `{ AB: { band, lowKhz, highKhz }, CD: {…} }`,
+   * for the pairs that answered. A value the unit did not give is null.
+   */
+  async readEngines() {
+    const keys = ENGINES.flatMap(({ engine }) => [KEY.engineBand(engine), KEY.engineLowKhz(engine), KEY.engineHighKhz(engine)]);
+    const got = await this.getKeys(keys);
+    const out = {};
+    for (const { engine, pair } of ENGINES) {
+      const band = got.get(KEY.engineBand(engine));
+      const low = got.get(KEY.engineLowKhz(engine));
+      const high = got.get(KEY.engineHighKhz(engine));
+      if (band === undefined && low === undefined && high === undefined) continue;
+      out[pair] = {
+        band: band ? decodeString(band) : null,
+        lowKhz: low && low.length === 4 ? decodeUint(low) : null,
+        highKhz: high && high.length === 4 ? decodeUint(high) : null,
+      };
+    }
+    return out;
+  }
+
+  /** ANX4: set an antenna pair's band. Returns the band the unit now holds for it. */
+  async setEngineBand(pair, band) {
+    const eng = ENGINES.find((e) => e.pair === pair);
+    if (!eng) throw new RangeError(`pair must be one of ${ENGINES.map((e) => e.pair).join(', ')}`);
+    const name = bandNamed(ANX4_BANDS, band);
+    if (!name) throw new RangeError(`band must be one of ${ANX4_BANDS.join(', ')}`);
+    const held = await this.setKey(KEY.engineBand(eng.engine), encodeString(name));
+    return held ? decodeString(held) : null;
+  }
+
+  /** ANX4: move an antenna pair's tuning range to start at `khz`. Returns the start the unit now holds, in kHz. */
+  async setEngineLowKhz(pair, khz) {
+    const eng = ENGINES.find((e) => e.pair === pair);
+    if (!eng) throw new RangeError(`pair must be one of ${ENGINES.map((e) => e.pair).join(', ')}`);
+    if (!Number.isInteger(khz) || khz < ANX4_TUNE_MIN_KHZ || khz > ANX4_TUNE_MAX_KHZ) throw new RangeError(`the tuning range must start between ${ANX4_TUNE_MIN_KHZ} and ${ANX4_TUNE_MAX_KHZ} kHz`);
+    const held = await this.setKey(KEY.engineLowKhz(eng.engine), encodeU32(khz));
+    return held && held.length === 4 ? decodeUint(held) : null;
   }
 
   /**

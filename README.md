@@ -37,6 +37,9 @@ choose.
 | Tone generator frequency | list view | yes (400 or 1000 Hz; a request lands on the nearer) |
 | Tone generator quick toggle | channel settings | yes: one switch, on = -30 dB, off = off. Hidden by the "Quick toggles" plugin setting |
 | Diversity mode | channel card | yes (Off, Selection, Combining) |
+| FD-S audio level evaluation | channel settings | yes; shown while the channel is in selection mode |
+| RF band (ANX4) | channel settings | yes: one of the Axient Digital bands. The unit takes only a band one of its antenna pairs is set to, and refuses the rest |
+| Dante channel name and mute (AD4Q/AD4D) | channel settings | yes (up to 31 characters, none of = . @) |
 | Overload hold, and its light | list view | yes; switching the light off clears a caught peak |
 | Interference avoidance, and its sensitivity | list view | yes (Off, Manual, Automatic; Conservative, Aggressive) |
 | Unregistered transmitter action | list view | yes (Ignore, Warn, Treat as interference) |
@@ -46,7 +49,12 @@ choose.
 | Identify | device and channel | yes: the unit's or the channel's display flashes |
 | Unit name | device settings | yes (8 characters on an AD4Q/AD4D, 31 on an ANX4) |
 | Encryption | device settings | yes (Off/On), one setting for the whole unit; the transmitters need an IR sync afterwards |
-| Antenna bias | device settings | yes (AD4Q/AD4D) |
+| Antenna bias | device settings | yes |
+| Antenna pairs A/B and C/D (ANX4): band, tuning range start | device settings | yes: each pair takes a band, and where its 72 MHz tuning range starts inside it; the range the unit settles on is shown beside them |
+| Headphones: what they hear (audio output or before the mute), limiter threshold, channel (ANX4) | device settings | yes |
+| TV format | device settings | yes (US TV, EU, Japan, Australia) |
+| Display sleep; inverted display (AD4Q/AD4D) or display theme (ANX4) | device settings | yes |
+| Dante device name | device settings | yes (letters, digits and hyphens, up to 31) |
 | Require ShowLink for changes | device settings | yes, per device: while on, a frequency or channel-name change (a coordination push, or one typed here) is refused on a channel with no transmitter online over ShowLink, and a notice names the channels being held |
 | Fan mode, power-switch lock, front-panel lock, display brightness | device settings | yes |
 | HD mode (AD4Q/AD4D), transmission mode (ANX4) | device settings | yes; the unit restarts itself (about 30 s off the air) and unpairs its transmitters, which need an IR sync again. The plugin reconnects on its own |
@@ -58,16 +66,25 @@ choose.
 | Transmitters linked over ShowLink: name and whether each is online | list view | read-only |
 | Quadversity: four RF meters and antenna dots | channel card | read-only; shown while the channel receives on four antennas |
 | Frequency diversity combining: one merged card for the pair | channel card | the host draws channels 1+2 or 3+4 as one card; the even channel's frequency is the pair's second frequency |
-| Band, temperature, firmware, Quadversity | device settings | read-only |
+| Band (AD4Q/AD4D) | device settings | yes on a unit whose range is known (AD4Q-A, -B or -C); it applies live and the channels retune |
+| Temperature, firmware, Quadversity | device settings | read-only |
 | Over-temperature, fans needing service, antenna power faults, RF overload | device notices | read-only |
 
 **The settings dialog.** Each channel's tab opens with its name, frequency,
 gain and mute, then sections for RF, audio, transmitters, the sync presets and
 the talk-switch routing; the last two start folded. The Device tab opens with
-the unit's name, an Identify button, its band and encryption, then sections for
-the receiver, the front panel and the plugin's own setting. The second
-frequency appears only while the channel is in frequency diversity. A SoundBase
-older than PropertyControl 1.1 shows the same rows in one list.
+the unit's name, an Identify button, its band (AD4Q/AD4D) and encryption, then
+sections for the antenna pairs (ANX4), the receiver, the headphones, the front
+panel, Dante and the plugin's own setting. The second frequency appears only
+while the channel is in frequency diversity, and the FD-S audio level
+evaluation only in selection mode. A SoundBase older than PropertyControl 1.1
+shows the same rows in one list.
+
+**Settings not offered.** The unit's IP, DNS and Dante network addressing,
+its FTP, Telnet and CLI services, the frequency server and the custom groups
+are left to the front panel and to Shure's own software: a wrong value there
+can take the unit off the network or is a long list this dialog has no row
+for.
 
 **Transmitters and the roster.** The receiver reports the transmitter it is
 receiving (model, name, battery and runtime, power, audio state, lock, talk
@@ -247,8 +264,13 @@ the same device settings. The differences this plugin handles:
   ANX4 is offered as `anx4-1` … `anx4-24` and discovery lists the one that
   matches.
 - **The band is per channel**, where an AD4Q has one for the unit. Each
-  channel's band is a cell on its card (`x.shure-ad4q.band`); the unit cell
-  shows the channels' bands, and the band is not changed from here.
+  channel's band is a cell on its card (`x.shure-ad4q.band`) and a choice in
+  its settings; the unit cell shows the channels' bands. Each antenna pair
+  (A/B, C/D) is a frequency engine with its own band and a 72 MHz tuning range
+  inside it, both settable on the Device tab; a channel can only take a band
+  one of its pairs is set to, and the unit refuses any other. In a ULX-D mode
+  the band object holds the antenna pair instead, so the band is not changed
+  there.
 - **Four named antennas** (A–D) are shown with the unit's settings, each with a
   power-fault notice. There is no Quadversity flag and no antenna-bias flag at
   the AD4Q's addresses.
