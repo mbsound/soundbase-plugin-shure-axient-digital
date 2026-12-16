@@ -534,104 +534,172 @@ const isAnx4 = (model) => /^ANX4/i.test(String(model ?? ''));
 const fanModeOf = (alwaysOn) => (alwaysOn == null ? undefined : alwaysOn ? FAN_MODES[1] : FAN_MODES[0]);
 
 /**
+ * The settings dialog's sections, in the order they are shown (PropertyControl 1.1). A row names
+ * its section by `group`; rows with none sit above the sections. The two long lists start folded.
+ * A host on PropertyControl 1.0 shows every row flat, in the order the descriptors come.
+ */
+export const PROPERTY_GROUPS = Object.freeze([
+  { id: 'rf', label: 'RF' },
+  { id: 'audio', label: 'Audio' },
+  { id: 'transmitters', label: 'Transmitters' },
+  { id: 'sync', label: 'Sync presets', collapsed: true },
+  { id: 'talk', label: 'Talk switch: output routing', collapsed: true },
+  { id: 'receiver', label: 'Receiver' },
+  { id: 'panel', label: 'Front panel' },
+  { id: 'plugin', label: 'Plugin' },
+]);
+
+/** The sync presets' rows, in the order the dialog lists them, with their names. */
+const SYNC_LABELS = Object.freeze({
+  syncRfPower: 'RF power level',
+  syncBodypackPad: 'Bodypack pad',
+  syncBodypackOffset: 'Bodypack offset',
+  syncHandheldOffset: 'Handheld offset',
+  syncPlugOnPhantom: 'Plug-on phantom power',
+  syncPlugOnPad: 'Plug-on input pad / boost',
+  syncPlugOnOffset: 'Plug-on offset',
+  syncPlugOnHpf: 'Plug-on high pass filter',
+  syncPolarity: 'Polarity',
+  syncMuteMode: 'Mute mode',
+  syncLocks: 'Locks',
+  syncBattery: 'Battery type',
+  syncCustomGroups: 'Sync custom groups',
+});
+const TALK_OUTPUT_NAMES = Object.freeze({ xlr: 'XLR', trs: 'TRS', aes3: 'AES3', dante: 'Dante', danteAlt: 'Dante alt' });
+/** `xlrNormal` -> "Normal: XLR": which switch position the row routes, then the output. */
+const talkLabel = (outputId) => {
+  const [, output, position] = /^([a-zA-Z0-9]+)(Normal|Pressed)$/.exec(outputId);
+  return `${position}: ${TALK_OUTPUT_NAMES[output] ?? output}`;
+};
+
+/**
  * The properties a unit offers: a few depend on which unit it is. `anx4` is the product the device
  * was added as (what the adapter writes to and publishes for), not the model string the unit gives,
  * so the two never disagree; it defaults to the model for callers that have only that.
+ *
+ * The order is the dialog's: on each channel's tab the four settings people reach for most, then
+ * the sections; on the Device tab the unit's name and identity, then its sections.
  */
 export const propertyDescriptors = ({ model, anx4 = isAnx4(model), quickToggles = true, stringKeys = true } = {}) => {
   const bands = BANDS_BY_RANGE[rangeOf(model)];
-  const channel = (id, value, key, extra = {}) => ({
+  const frequencyValue = {
+    type: 'number',
+    min: FREQ_MIN_KHZ / 1000,
+    max: FREQ_MAX_KHZ / 1000,
+    step: FREQ_RASTER_KHZ / 1000,
+    unit: 'MHz',
+  };
+  const channel = (id, label, value, key, extra = {}) => ({
     id,
+    label,
     scope: 'channel',
     access: 'readWrite',
     stateBinding: { key: key ?? id },
     value,
     ...extra,
   });
-  const unitProp = (id, value, access = 'readWrite') => ({
+  const unitProp = (id, label, value, { access = 'readWrite', ...extra } = {}) => ({
     id,
+    label,
     scope: 'device',
     access,
     stateBinding: { key: KEYS.unit, path: [id] },
     value,
+    ...extra,
   });
+  const rf = { group: 'rf' };
+  const audio = { group: 'audio' };
+  const transmitters = { group: 'transmitters' };
+  const receiver = { group: 'receiver' };
+  const panel = { group: 'panel' };
   return [
-    channel('mute', { type: 'boolean' }),
-    channel('gain', { type: 'number', min: GAIN_MIN_DB, max: GAIN_MAX_DB, step: 1, unit: 'dB' }),
-    channel('frequency', {
-      type: 'number',
-      min: FREQ_MIN_KHZ / 1000,
-      max: FREQ_MAX_KHZ / 1000,
-      step: FREQ_RASTER_KHZ / 1000,
-      unit: 'MHz',
+    channel('channelName', 'Channel name', { type: 'string', maxLength: CHANNEL_NAME_MAX }),
+    channel('frequency', 'Frequency', frequencyValue),
+    channel('gain', 'Gain', { type: 'number', min: GAIN_MIN_DB, max: GAIN_MAX_DB, step: 1, unit: 'dB' }),
+    channel('mute', 'Mute', { type: 'boolean' }),
+    // RF
+    channel('frequencyDiversity', 'Frequency diversity', { type: 'enum', options: [...DIVERSITY_MODES] }, KEYS.diversity, rf),
+    // the second frequency of a channel in frequency diversity: shown only while it is in one
+    channel('secondaryFrequency', 'Frequency 2', frequencyValue, KEYS.secondaryFrequency, {
+      ...rf,
+      visibleWhen: { property: 'frequencyDiversity', in: DIVERSITY_MODES.filter((m) => m !== 'Off') },
     }),
-    channel('channelName', { type: 'string', maxLength: CHANNEL_NAME_MAX }),
-    channel('toneLevel', { type: 'enum', options: TONE_OPTIONS, unit: 'dB' }, KEYS.toneLevel),
+    // the IR preset's RF power on its own row: the same setting as the syncRfPower preset below
+    channel('transmitterPower', 'Transmitter RF power', { type: 'enum', options: [...RF_POWER_MODES] }, KEYS.rfPower, rf),
+    // ANX4: which antennas the channel listens on
+    ...(anx4 && stringKeys ? [channel('antenna', 'Antennas', { type: 'enum', options: [...ANTENNA_SELECTIONS] }, KEYS.antenna, rf)] : []),
+    channel('interferenceAvoidance', 'Interference avoidance', { type: 'enum', options: [...IA_MODES] }, KEYS.interferenceAvoidance, rf),
+    channel('interferenceSensitivity', 'Interference sensitivity', { type: 'enum', options: [...INTERFERENCE_SENSITIVITIES] }, KEYS.interferenceSensitivity, rf),
+    // Audio
     // the one-step tone switch: on is the tone at -30 dB, off is the tone off
-    ...(quickToggles ? [channel('toneGenerator', { type: 'boolean' }, KEYS.toneGen)] : []),
+    ...(quickToggles ? [channel('toneGenerator', 'Tone generator −30 dB', { type: 'boolean' }, KEYS.toneGen, audio)] : []),
+    channel('toneLevel', 'Tone level', { type: 'enum', options: TONE_OPTIONS, unit: 'dB' }, KEYS.toneLevel, audio),
     // the tone generator offers two frequencies; a request lands on the nearer
     channel(
       'toneFrequency',
+      'Tone frequency',
       { type: 'number', min: TONE_FREQS_HZ[0], max: TONE_FREQS_HZ.at(-1), step: TONE_FREQS_HZ[1] - TONE_FREQS_HZ[0], unit: 'Hz' },
-      KEYS.toneFreq
+      KEYS.toneFreq,
+      audio
     ),
-    // the second frequency of a channel in frequency diversity
-    channel('secondaryFrequency', {
-      type: 'number',
-      min: FREQ_MIN_KHZ / 1000,
-      max: FREQ_MAX_KHZ / 1000,
-      step: FREQ_RASTER_KHZ / 1000,
-      unit: 'MHz',
-    }, KEYS.secondaryFrequency),
-    channel('frequencyDiversity', { type: 'enum', options: [...DIVERSITY_MODES] }, KEYS.diversity),
-    channel('overloadHold', { type: 'boolean' }, KEYS.overloadHold),
+    channel('overloadHold', 'Overload hold', { type: 'boolean' }, KEYS.overloadHold, audio),
     // the overload hold's light; switching it off clears a caught peak
-    channel('peakHold', { type: 'boolean' }, KEYS.peakHold),
-    channel('interferenceAvoidance', { type: 'enum', options: [...IA_MODES] }, KEYS.interferenceAvoidance),
-    channel('interferenceSensitivity', { type: 'enum', options: [...INTERFERENCE_SENSITIVITIES] }, KEYS.interferenceSensitivity),
-    channel('unregisteredTransmitter', { type: 'enum', options: [...UNREGISTERED_ACTIONS] }, KEYS.unregisteredTx),
-    // the IR preset's RF power on its own row: the same setting as the syncRfPower preset below
-    channel('transmitterPower', { type: 'enum', options: [...RF_POWER_MODES] }, KEYS.rfPower),
-    // ANX4: which antennas the channel listens on
-    ...(anx4 && stringKeys ? [channel('antenna', { type: 'enum', options: [...ANTENNA_SELECTIONS] }, KEYS.antenna)] : []),
+    channel('peakHold', 'Overload caught (off clears)', { type: 'boolean' }, KEYS.peakHold, audio),
+    // Transmitters
+    channel('unregisteredTransmitter', 'Unregistered transmitter', { type: 'enum', options: [...UNREGISTERED_ACTIONS] }, KEYS.unregisteredTx, transmitters),
+    // clearing a registered-transmitter slot is an action; the control rests on "None"
+    channel('unlinkTransmitter', 'Unlink registered transmitter', { type: 'enum', options: SLOT_OPTIONS }, KEYS.unlink, transmitters),
     // the sync presets: what the next IR sync sends to the transmitter
-    ...SYNC_IDS.map((id) => ({ id, scope: 'channel', access: 'readWrite', stateBinding: { key: KEYS.sync, path: [id] }, value: { type: 'enum', options: syncOptions(id) } })),
+    ...Object.entries(SYNC_LABELS).map(([id, label]) => ({
+      id,
+      label,
+      scope: 'channel',
+      access: 'readWrite',
+      stateBinding: { key: KEYS.sync, path: [id] },
+      value: { type: 'enum', options: syncOptions(id) },
+      group: 'sync',
+    })),
     // each routing of the talk switch is its own switch; true means that output is on
     ...talkOutputsFor(anx4).map((o) => ({
       id: talkPropertyId(o.id),
+      label: talkLabel(o.id),
       scope: 'channel',
       access: 'readWrite',
       stateBinding: { key: KEYS.talk, path: [o.id] },
       value: { type: 'boolean' },
+      group: 'talk',
     })),
-    // clearing a registered-transmitter slot is an action; the control rests on "None"
-    channel('unlinkTransmitter', { type: 'enum', options: SLOT_OPTIONS }, KEYS.unlink),
-    { id: 'deviceName', scope: 'device', access: 'readWrite', stateBinding: { key: 'deviceName' }, value: { type: 'string', maxLength: deviceNameMax(anx4) } },
-    // the unit's fan setting
-    unitProp('fanMode', { type: 'enum', options: [...FAN_MODES] }),
-    unitProp('powerLock', { type: 'boolean' }),
-    unitProp('panelLock', { type: 'boolean' }),
-    unitProp('brightness', { type: 'enum', options: [...BRIGHTNESS_MODES] }),
+    // Device
+    { id: 'deviceName', label: 'Device name', scope: 'device', access: 'readWrite', stateBinding: { key: 'deviceName' }, value: { type: 'string', maxLength: deviceNameMax(anx4) } },
+    // identify: the unit flashes its display (a channel index flashes that channel's). A 1.1 host
+    // shows it as a button in the dialog's header
+    { id: 'identify', label: 'Identify', role: 'identify', scope: 'device', access: 'readWrite', value: { type: 'boolean' } },
     // the band is a choice when this unit's range is known; it applies live and the channels retune.
     // An ANX4's band is per channel (shown on the channel) and not changed here
-    bands ? unitProp('band', { type: 'enum', options: [...bands] }) : unitProp('band', { type: 'string' }, 'readOnly'),
+    bands ? unitProp('band', 'Band', { type: 'enum', options: [...bands] }) : unitProp('band', 'Band', { type: 'string' }, { access: 'readOnly' }),
+    // one setting for the whole unit (the wire carries it per channel, but a write to one changes every channel);
+    // switching it changes the key, so the transmitters need an IR sync afterwards
+    unitProp('encryption', 'Encryption', { type: 'enum', options: ['Off', 'On'] }),
+    // Receiver
     // writable by decision: the unit restarts itself after the change, which the adapter rides out.
     // The AD4Q/AD4D have an HD flag; an ANX4 has four transmission modes instead
     ...(anx4
-      ? (stringKeys ? [{ ...unitProp('transmissionMode', { type: 'enum', options: [...TRANSMISSION_MODES] }), effects: ['deviceRestart'] }] : [])
-      : [{ ...unitProp('highDensityMode', { type: 'boolean' }), effects: ['deviceRestart'] }]),
+      ? (stringKeys ? [unitProp('transmissionMode', 'Transmission mode', { type: 'enum', options: [...TRANSMISSION_MODES] }, { ...receiver, effects: ['deviceRestart'] })] : [])
+      : [unitProp('highDensityMode', 'High density mode', { type: 'boolean' }, { ...receiver, effects: ['deviceRestart'] })]),
     // the AD4D has no Quadversity; on an AD4Q it is shown, and only the front panel can change it.
     // The ANX4 has neither Quadversity nor the antenna-bias flag at the AD4Q's address
-    ...(isAd4d(model) || anx4 ? [] : [unitProp('quadversity', { type: 'string' }, 'readOnly')]),
-    ...(anx4 ? [] : [unitProp('antennaBias', { type: 'boolean' })]),
+    ...(isAd4d(model) || anx4 ? [] : [unitProp('quadversity', 'Quadversity', { type: 'string' }, { ...receiver, access: 'readOnly' })]),
+    ...(anx4 ? [] : [unitProp('antennaBias', 'Antenna bias', { type: 'boolean' }, receiver)]),
+    // the unit's fan setting
+    unitProp('fanMode', 'Fan', { type: 'enum', options: [...FAN_MODES] }, receiver),
+    // Front panel
+    unitProp('brightness', 'Display brightness', { type: 'enum', options: [...BRIGHTNESS_MODES] }, panel),
+    unitProp('panelLock', 'Panel lock', { type: 'boolean' }, panel),
+    unitProp('powerLock', 'Power lock', { type: 'boolean' }, panel),
+    // Plugin
     // the plugin's own: while on, no frequency or name change (SoundBase's or a typed one) reaches a
     // channel whose transmitter has no ShowLink, so a change cannot leave a transmitter behind
-    unitProp(SHOWLINK_LOCK, { type: 'boolean' }),
-    // identify: the unit flashes its display (a channel index flashes that channel's)
-    { id: 'identify', scope: 'device', access: 'readWrite', value: { type: 'boolean' } },
-    // one setting for the whole unit (the wire carries it per channel, but a write to one changes every channel);
-    // switching it changes the key, so the transmitters need an IR sync afterwards
-    unitProp('encryption', { type: 'enum', options: ['Off', 'On'] }),
+    unitProp(SHOWLINK_LOCK, 'Require ShowLink for changes', { type: 'boolean' }, { group: 'plugin' }),
   ];
 };
 
@@ -791,6 +859,7 @@ class Ad4qMonitoringAdapter {
     return {
       channelCount: this.channels,
       properties: propertyDescriptors({ model: this.state.device.model, anx4: this.anx4, quickToggles: this.quickToggles, stringKeys }),
+      propertyGroups: [...PROPERTY_GROUPS],
       layout: layoutFor(this.device?.product, { quickToggles: this.quickToggles, stringKeys }),
       identity: {
         model: this.state.device.model ?? 'AD4Q',

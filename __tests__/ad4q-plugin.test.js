@@ -18,6 +18,7 @@ import { HANDSHAKE_PREFIX, SSE_EVENTS } from '@soundbase/plugin-contract';
 import {
   KEYS,
   PRODUCT,
+  PROPERTY_GROUPS,
   PRODUCT_AD4D,
   PRODUCT_ANX4,
   SIM_DEVICE_ID,
@@ -30,7 +31,7 @@ import {
   resolveHost,
   shutdownDiscovery,
 } from '../adapter.js';
-import { CH, DEV, chanAddr } from '../driver/ad4q/properties.js';
+import { CH, DEV, SYNC_PRESETS, chanAddr } from '../driver/ad4q/properties.js';
 
 const manifest = JSON.parse(readFileSync(new URL('../soundbase-plugin.json', import.meta.url), 'utf8'));
 const DEVICE_PATH = `/devices/${encodeURIComponent(SIM_DEVICE_ID)}`;
@@ -211,6 +212,42 @@ test('the descriptors follow the product the device was added as, not the model 
   assert.ok(ids(propertyDescriptors({ model: 'ANX4' })).includes('antenna'));
 });
 
+test('the settings dialog is laid out in sections: every row named, every section declared, the long lists folded', () => {
+  const groupIds = PROPERTY_GROUPS.map((g) => g.id);
+  assert.equal(new Set(groupIds).size, groupIds.length, 'section ids are unique');
+  for (const g of PROPERTY_GROUPS) assert.ok(g.label, `${g.id} has a title`);
+  assert.deepEqual(PROPERTY_GROUPS.filter((g) => g.collapsed).map((g) => g.id), ['sync', 'talk']);
+  for (const args of [{ model: 'AD4Q-A' }, { model: 'AD4D-A' }, { model: 'ANX4', anx4: true }, { model: 'ANX4', anx4: true, stringKeys: false, quickToggles: false }]) {
+    const rows = propertyDescriptors(args);
+    assert.equal(new Set(rows.map((p) => p.id)).size, rows.length, 'row ids are unique');
+    for (const p of rows) {
+      assert.ok(typeof p.label === 'string' && p.label.length > 0, `${p.id} is named`);
+      if (p.group) assert.ok(groupIds.includes(p.group), `${p.id} is filed under a declared section (${p.group})`);
+    }
+    // the first rows on a channel tab are the ones reached for most, above the sections
+    assert.deepEqual(rows.filter((p) => p.scope === 'channel').slice(0, 4).map((p) => p.id), ['channelName', 'frequency', 'gain', 'mute']);
+    assert.ok(rows.filter((p) => p.scope === 'channel').slice(0, 4).every((p) => !p.group));
+    // the Device tab opens with the unit's name, the identify button, its band and encryption
+    assert.deepEqual(rows.filter((p) => p.scope === 'device').slice(0, 4).map((p) => p.id), ['deviceName', 'identify', 'band', 'encryption']);
+    // one section per family of rows
+    const under = (group) => rows.filter((p) => p.group === group).map((p) => p.id);
+    assert.deepEqual(new Set(under('sync')), new Set(Object.keys(SYNC_PRESETS)), 'every sync preset is in its section');
+    assert.ok(under('talk').every((id) => id.startsWith('talk')) && under('talk').length >= 4);
+    assert.ok(under('rf').includes('frequencyDiversity') && under('audio').includes('toneLevel') && under('panel').includes('brightness'));
+    assert.deepEqual(under('plugin'), ['requireShowlink']);
+    // the second frequency is shown only while the channel is in frequency diversity
+    assert.deepEqual(rows.find((p) => p.id === 'secondaryFrequency').visibleWhen, { property: 'frequencyDiversity', in: ['Selection', 'Combining'] });
+    // identify is the dialog's header button
+    assert.equal(rows.find((p) => p.id === 'identify').role, 'identify');
+    // a property on the Device tab names a section that also exists for channels: the host files by tab
+    for (const p of rows) if (p.visibleWhen) assert.ok(rows.some((q) => q.id === p.visibleWhen.property && (q.scope === p.scope || q.scope === 'device')), `${p.id} is shown by a row of its scope`);
+  }
+  // the talk rows say which switch position they route
+  const talk = propertyDescriptors({ model: 'AD4Q-A' }).filter((p) => p.group === 'talk');
+  assert.deepEqual(talk.map((p) => p.label), ['Normal: XLR', 'Normal: TRS', 'Normal: AES3', 'Normal: Dante', 'Pressed: XLR', 'Pressed: TRS', 'Pressed: AES3', 'Pressed: Dante']);
+  assert.deepEqual(propertyDescriptors({ model: 'ANX4', anx4: true }).filter((p) => p.group === 'talk').map((p) => p.label), ['Normal: Dante', 'Normal: Dante alt', 'Pressed: Dante', 'Pressed: Dante alt']);
+});
+
 test('an ANX4 whose firmware is not sent string-keyed requests shows neither the antenna nor the transmission mode', () => {
   const full = layoutFor(PRODUCT_ANX4(8));
   const flat = (nodes) => nodes.flatMap((n) => (n.type === 'group' ? flat(n.children) : [n]));
@@ -310,6 +347,8 @@ test('the simulated unit is discovered, then owned and opened by the host', asyn
   assert.equal(device.channelCount, 4);
 
   const props = new Map(device.properties.map((p) => [p.id, p]));
+  // the dialog's sections reach the host, in order
+  assert.deepEqual(device.propertyGroups.map((g) => g.id), PROPERTY_GROUPS.map((g) => g.id));
   for (const id of ['mute', 'gain', 'frequency', 'channelName', 'toneLevel', 'toneFrequency', 'frequencyDiversity', 'overloadHold', 'interferenceAvoidance', 'unregisteredTransmitter', 'transmitterPower', 'unlinkTransmitter', 'talkNormalXlr', 'talkPressedDante', 'deviceName', 'fanMode', 'powerLock', 'panelLock', 'highDensityMode', 'band', 'toneGenerator', 'encryption', 'antennaBias', 'requireShowlink', 'secondaryFrequency', 'interferenceSensitivity', 'peakHold', 'brightness', 'syncLocks']) {
   assert.equal(props.get('encryption').scope, 'device', 'encryption is one setting for the unit');
     assert.equal(props.get(id)?.access, 'readWrite', `${id} is writable`);

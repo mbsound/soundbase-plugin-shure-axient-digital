@@ -61,6 +61,14 @@ choose.
 | Band, temperature, firmware, Quadversity | device settings | read-only |
 | Over-temperature, fans needing service, antenna power faults, RF overload | device notices | read-only |
 
+**The settings dialog.** Each channel's tab opens with its name, frequency,
+gain and mute, then sections for RF, audio, transmitters, the sync presets and
+the talk-switch routing; the last two start folded. The Device tab opens with
+the unit's name, an Identify button, its band and encryption, then sections for
+the receiver, the front panel and the plugin's own setting. The second
+frequency appears only while the channel is in frequency diversity. A SoundBase
+older than PropertyControl 1.1 shows the same rows in one list.
+
 **Transmitters and the roster.** The receiver reports the transmitter it is
 receiving (model, name, battery and runtime, power, audio state, lock, talk
 switch) as soon as one is on the channel, and clears them when it leaves. Its

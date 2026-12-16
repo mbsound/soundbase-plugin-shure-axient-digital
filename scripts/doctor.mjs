@@ -41,7 +41,7 @@ const contentHash = (buf) =>
 // Stamped by scripts/build-template-repo.mjs when this repository is
 // assembled, so it always matches the main.js shipped beside it. Do not edit.
 const MAIN_JS_SHA256 =
-  '1bb36816dcfa1d8f748ceb40b5a655bd01ce357ab9a597e25bf9f33295dd84ca';
+  '56ce64379bf91b48d9f4bfbfcc03961ac76dadc0ba98e916de13112a31b798cb';
 
 let failures = 0;
 let warnings = 0;
@@ -239,13 +239,15 @@ if (!has('adapter.js')) {
     const factories = [
       'createSpectrumAnalyzerAdapter',
       'createMonitoringAdapter',
+      'createIntercomAdapter',
     ].filter((fn) => typeof adapter[fn] === 'function');
     if (factories.length) ok(`exports ${factories.join(', ')}`);
     else
       bad(
         'adapter.js exports no adapter factory',
         'export createSpectrumAnalyzerAdapter() for a spectrum source, ' +
-          'createMonitoringAdapter() for a receiver or IEM transmitter'
+          'createMonitoringAdapter() for a receiver or IEM transmitter, ' +
+          'createIntercomAdapter() for an intercom system'
       );
 
     // the rename trap, checked without booting anything
@@ -263,9 +265,9 @@ if (!has('adapter.js')) {
   }
 }
 
-// -- licence -----------------------------------------------------------------
+// -- license -----------------------------------------------------------------
 
-section('licence');
+section('license');
 
 if (!has('LICENSE')) {
   bad(
@@ -275,7 +277,7 @@ if (!has('LICENSE')) {
 } else if (read('LICENSE').includes('<<<PLACEHOLDER:')) {
   warn(
     'LICENSE still contains placeholders',
-    'fill them in, or replace the file with your own licence, before publishing'
+    'fill them in, or replace the file with your own license, before publishing'
   );
 } else {
   ok('LICENSE present');
