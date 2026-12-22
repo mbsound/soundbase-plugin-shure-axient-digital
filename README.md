@@ -46,6 +46,7 @@ choose.
 | Sync presets: what the next IR sync sends to the transmitter | channel settings | yes: RF power, locks, bodypack pad and offset, handheld offset, plug-on phantom power, pad, offset and high-pass filter, polarity, mute mode, battery type, custom groups |
 | Talk-switch routing, for each switch position | channel settings | yes (one switch per output: XLR, TRS, AES3 and Dante on an AD4Q/AD4D; Dante and Dante alt on an ANX4) |
 | Unlink a registered transmitter | channel settings | yes (pick a slot; it returns to None) |
+| Linked transmitters, the eight ShowLink slots | channel settings | read-only: the transmitter in each slot (model and name) and whether it is online; an ANX4 shows them in its Axient Digital modes |
 | Identify | device and channel | yes: the unit's or the channel's display flashes |
 | Unit name | device settings | yes (8 characters on an AD4Q/AD4D, 31 on an ANX4) |
 | Encryption | device settings | yes (Off/On), one setting for the whole unit; the transmitters need an IR sync afterwards |

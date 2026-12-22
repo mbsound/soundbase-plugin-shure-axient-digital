@@ -138,12 +138,10 @@
             "type": "meter",
             "bind": "meters.af",
             "metric": "AUDIO_LEVEL",
-            "label": "AF",
             "region": "footer",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
-            },
-            "caption": "AF"
+            }
           },
           {
             "type": "meter",
@@ -284,14 +282,6 @@
             "label": "Encryption",
             "format": "text",
             "region": "detail"
-          },
-          {
-            "type": "text",
-            "text": "    ",
-            "region": "footer",
-            "visibleWhen": {
-              "bind": "x.shure-ad4q.quadversity"
-            }
           },
           {
             "type": "battery",
@@ -737,12 +727,10 @@
             "type": "meter",
             "bind": "meters.af",
             "metric": "AUDIO_LEVEL",
-            "label": "AF",
             "region": "footer",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
-            },
-            "caption": "AF"
+            }
           },
           {
             "type": "meter",
@@ -883,14 +871,6 @@
             "label": "Encryption",
             "format": "text",
             "region": "detail"
-          },
-          {
-            "type": "text",
-            "text": "    ",
-            "region": "footer",
-            "visibleWhen": {
-              "bind": "x.shure-ad4q.quadversity"
-            }
           },
           {
             "type": "battery",
@@ -1335,12 +1315,10 @@
             "type": "meter",
             "bind": "meters.af",
             "metric": "AUDIO_LEVEL",
-            "label": "AF",
             "region": "footer",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
-            },
-            "caption": "AF"
+            }
           },
           {
             "type": "meter",
@@ -1481,14 +1459,6 @@
             "label": "Encryption",
             "format": "text",
             "region": "detail"
-          },
-          {
-            "type": "text",
-            "text": "    ",
-            "region": "footer",
-            "visibleWhen": {
-              "bind": "x.shure-ad4q.quadversity"
-            }
           },
           {
             "type": "battery",
@@ -1944,12 +1914,10 @@
             "type": "meter",
             "bind": "meters.af",
             "metric": "AUDIO_LEVEL",
-            "label": "AF",
             "region": "footer",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
-            },
-            "caption": "AF"
+            }
           },
           {
             "type": "meter",
@@ -2090,14 +2058,6 @@
             "label": "Encryption",
             "format": "text",
             "region": "detail"
-          },
-          {
-            "type": "text",
-            "text": "    ",
-            "region": "footer",
-            "visibleWhen": {
-              "bind": "x.shure-ad4q.quadversity"
-            }
           },
           {
             "type": "battery",
@@ -2553,12 +2513,10 @@
             "type": "meter",
             "bind": "meters.af",
             "metric": "AUDIO_LEVEL",
-            "label": "AF",
             "region": "footer",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
-            },
-            "caption": "AF"
+            }
           },
           {
             "type": "meter",
@@ -2699,14 +2657,6 @@
             "label": "Encryption",
             "format": "text",
             "region": "detail"
-          },
-          {
-            "type": "text",
-            "text": "    ",
-            "region": "footer",
-            "visibleWhen": {
-              "bind": "x.shure-ad4q.quadversity"
-            }
           },
           {
             "type": "battery",
@@ -3162,12 +3112,10 @@
             "type": "meter",
             "bind": "meters.af",
             "metric": "AUDIO_LEVEL",
-            "label": "AF",
             "region": "footer",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
-            },
-            "caption": "AF"
+            }
           },
           {
             "type": "meter",
@@ -3308,14 +3256,6 @@
             "label": "Encryption",
             "format": "text",
             "region": "detail"
-          },
-          {
-            "type": "text",
-            "text": "    ",
-            "region": "footer",
-            "visibleWhen": {
-              "bind": "x.shure-ad4q.quadversity"
-            }
           },
           {
             "type": "battery",
@@ -3771,12 +3711,10 @@
             "type": "meter",
             "bind": "meters.af",
             "metric": "AUDIO_LEVEL",
-            "label": "AF",
             "region": "footer",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
-            },
-            "caption": "AF"
+            }
           },
           {
             "type": "meter",
@@ -3917,14 +3855,6 @@
             "label": "Encryption",
             "format": "text",
             "region": "detail"
-          },
-          {
-            "type": "text",
-            "text": "    ",
-            "region": "footer",
-            "visibleWhen": {
-              "bind": "x.shure-ad4q.quadversity"
-            }
           },
           {
             "type": "battery",
@@ -4380,12 +4310,10 @@
             "type": "meter",
             "bind": "meters.af",
             "metric": "AUDIO_LEVEL",
-            "label": "AF",
             "region": "footer",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
-            },
-            "caption": "AF"
+            }
           },
           {
             "type": "meter",
@@ -4526,14 +4454,6 @@
             "label": "Encryption",
             "format": "text",
             "region": "detail"
-          },
-          {
-            "type": "text",
-            "text": "    ",
-            "region": "footer",
-            "visibleWhen": {
-              "bind": "x.shure-ad4q.quadversity"
-            }
           },
           {
             "type": "battery",
@@ -4989,12 +4909,10 @@
             "type": "meter",
             "bind": "meters.af",
             "metric": "AUDIO_LEVEL",
-            "label": "AF",
             "region": "footer",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
-            },
-            "caption": "AF"
+            }
           },
           {
             "type": "meter",
@@ -5135,14 +5053,6 @@
             "label": "Encryption",
             "format": "text",
             "region": "detail"
-          },
-          {
-            "type": "text",
-            "text": "    ",
-            "region": "footer",
-            "visibleWhen": {
-              "bind": "x.shure-ad4q.quadversity"
-            }
           },
           {
             "type": "battery",
@@ -5598,12 +5508,10 @@
             "type": "meter",
             "bind": "meters.af",
             "metric": "AUDIO_LEVEL",
-            "label": "AF",
             "region": "footer",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
-            },
-            "caption": "AF"
+            }
           },
           {
             "type": "meter",
@@ -5744,14 +5652,6 @@
             "label": "Encryption",
             "format": "text",
             "region": "detail"
-          },
-          {
-            "type": "text",
-            "text": "    ",
-            "region": "footer",
-            "visibleWhen": {
-              "bind": "x.shure-ad4q.quadversity"
-            }
           },
           {
             "type": "battery",
@@ -6207,12 +6107,10 @@
             "type": "meter",
             "bind": "meters.af",
             "metric": "AUDIO_LEVEL",
-            "label": "AF",
             "region": "footer",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
-            },
-            "caption": "AF"
+            }
           },
           {
             "type": "meter",
@@ -6353,14 +6251,6 @@
             "label": "Encryption",
             "format": "text",
             "region": "detail"
-          },
-          {
-            "type": "text",
-            "text": "    ",
-            "region": "footer",
-            "visibleWhen": {
-              "bind": "x.shure-ad4q.quadversity"
-            }
           },
           {
             "type": "battery",
@@ -6816,12 +6706,10 @@
             "type": "meter",
             "bind": "meters.af",
             "metric": "AUDIO_LEVEL",
-            "label": "AF",
             "region": "footer",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
-            },
-            "caption": "AF"
+            }
           },
           {
             "type": "meter",
@@ -6962,14 +6850,6 @@
             "label": "Encryption",
             "format": "text",
             "region": "detail"
-          },
-          {
-            "type": "text",
-            "text": "    ",
-            "region": "footer",
-            "visibleWhen": {
-              "bind": "x.shure-ad4q.quadversity"
-            }
           },
           {
             "type": "battery",
@@ -7425,12 +7305,10 @@
             "type": "meter",
             "bind": "meters.af",
             "metric": "AUDIO_LEVEL",
-            "label": "AF",
             "region": "footer",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
-            },
-            "caption": "AF"
+            }
           },
           {
             "type": "meter",
@@ -7571,14 +7449,6 @@
             "label": "Encryption",
             "format": "text",
             "region": "detail"
-          },
-          {
-            "type": "text",
-            "text": "    ",
-            "region": "footer",
-            "visibleWhen": {
-              "bind": "x.shure-ad4q.quadversity"
-            }
           },
           {
             "type": "battery",
@@ -8034,12 +7904,10 @@
             "type": "meter",
             "bind": "meters.af",
             "metric": "AUDIO_LEVEL",
-            "label": "AF",
             "region": "footer",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
-            },
-            "caption": "AF"
+            }
           },
           {
             "type": "meter",
@@ -8180,14 +8048,6 @@
             "label": "Encryption",
             "format": "text",
             "region": "detail"
-          },
-          {
-            "type": "text",
-            "text": "    ",
-            "region": "footer",
-            "visibleWhen": {
-              "bind": "x.shure-ad4q.quadversity"
-            }
           },
           {
             "type": "battery",
@@ -8643,12 +8503,10 @@
             "type": "meter",
             "bind": "meters.af",
             "metric": "AUDIO_LEVEL",
-            "label": "AF",
             "region": "footer",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
-            },
-            "caption": "AF"
+            }
           },
           {
             "type": "meter",
@@ -8789,14 +8647,6 @@
             "label": "Encryption",
             "format": "text",
             "region": "detail"
-          },
-          {
-            "type": "text",
-            "text": "    ",
-            "region": "footer",
-            "visibleWhen": {
-              "bind": "x.shure-ad4q.quadversity"
-            }
           },
           {
             "type": "battery",
@@ -9252,12 +9102,10 @@
             "type": "meter",
             "bind": "meters.af",
             "metric": "AUDIO_LEVEL",
-            "label": "AF",
             "region": "footer",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
-            },
-            "caption": "AF"
+            }
           },
           {
             "type": "meter",
@@ -9398,14 +9246,6 @@
             "label": "Encryption",
             "format": "text",
             "region": "detail"
-          },
-          {
-            "type": "text",
-            "text": "    ",
-            "region": "footer",
-            "visibleWhen": {
-              "bind": "x.shure-ad4q.quadversity"
-            }
           },
           {
             "type": "battery",
@@ -9861,12 +9701,10 @@
             "type": "meter",
             "bind": "meters.af",
             "metric": "AUDIO_LEVEL",
-            "label": "AF",
             "region": "footer",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
-            },
-            "caption": "AF"
+            }
           },
           {
             "type": "meter",
@@ -10007,14 +9845,6 @@
             "label": "Encryption",
             "format": "text",
             "region": "detail"
-          },
-          {
-            "type": "text",
-            "text": "    ",
-            "region": "footer",
-            "visibleWhen": {
-              "bind": "x.shure-ad4q.quadversity"
-            }
           },
           {
             "type": "battery",
@@ -10470,12 +10300,10 @@
             "type": "meter",
             "bind": "meters.af",
             "metric": "AUDIO_LEVEL",
-            "label": "AF",
             "region": "footer",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
-            },
-            "caption": "AF"
+            }
           },
           {
             "type": "meter",
@@ -10616,14 +10444,6 @@
             "label": "Encryption",
             "format": "text",
             "region": "detail"
-          },
-          {
-            "type": "text",
-            "text": "    ",
-            "region": "footer",
-            "visibleWhen": {
-              "bind": "x.shure-ad4q.quadversity"
-            }
           },
           {
             "type": "battery",
@@ -11079,12 +10899,10 @@
             "type": "meter",
             "bind": "meters.af",
             "metric": "AUDIO_LEVEL",
-            "label": "AF",
             "region": "footer",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
-            },
-            "caption": "AF"
+            }
           },
           {
             "type": "meter",
@@ -11225,14 +11043,6 @@
             "label": "Encryption",
             "format": "text",
             "region": "detail"
-          },
-          {
-            "type": "text",
-            "text": "    ",
-            "region": "footer",
-            "visibleWhen": {
-              "bind": "x.shure-ad4q.quadversity"
-            }
           },
           {
             "type": "battery",
@@ -11688,12 +11498,10 @@
             "type": "meter",
             "bind": "meters.af",
             "metric": "AUDIO_LEVEL",
-            "label": "AF",
             "region": "footer",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
-            },
-            "caption": "AF"
+            }
           },
           {
             "type": "meter",
@@ -11834,14 +11642,6 @@
             "label": "Encryption",
             "format": "text",
             "region": "detail"
-          },
-          {
-            "type": "text",
-            "text": "    ",
-            "region": "footer",
-            "visibleWhen": {
-              "bind": "x.shure-ad4q.quadversity"
-            }
           },
           {
             "type": "battery",
@@ -12297,12 +12097,10 @@
             "type": "meter",
             "bind": "meters.af",
             "metric": "AUDIO_LEVEL",
-            "label": "AF",
             "region": "footer",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
-            },
-            "caption": "AF"
+            }
           },
           {
             "type": "meter",
@@ -12443,14 +12241,6 @@
             "label": "Encryption",
             "format": "text",
             "region": "detail"
-          },
-          {
-            "type": "text",
-            "text": "    ",
-            "region": "footer",
-            "visibleWhen": {
-              "bind": "x.shure-ad4q.quadversity"
-            }
           },
           {
             "type": "battery",
@@ -12906,12 +12696,10 @@
             "type": "meter",
             "bind": "meters.af",
             "metric": "AUDIO_LEVEL",
-            "label": "AF",
             "region": "footer",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
-            },
-            "caption": "AF"
+            }
           },
           {
             "type": "meter",
@@ -13052,14 +12840,6 @@
             "label": "Encryption",
             "format": "text",
             "region": "detail"
-          },
-          {
-            "type": "text",
-            "text": "    ",
-            "region": "footer",
-            "visibleWhen": {
-              "bind": "x.shure-ad4q.quadversity"
-            }
           },
           {
             "type": "battery",
@@ -13515,12 +13295,10 @@
             "type": "meter",
             "bind": "meters.af",
             "metric": "AUDIO_LEVEL",
-            "label": "AF",
             "region": "footer",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
-            },
-            "caption": "AF"
+            }
           },
           {
             "type": "meter",
@@ -13661,14 +13439,6 @@
             "label": "Encryption",
             "format": "text",
             "region": "detail"
-          },
-          {
-            "type": "text",
-            "text": "    ",
-            "region": "footer",
-            "visibleWhen": {
-              "bind": "x.shure-ad4q.quadversity"
-            }
           },
           {
             "type": "battery",
@@ -14124,12 +13894,10 @@
             "type": "meter",
             "bind": "meters.af",
             "metric": "AUDIO_LEVEL",
-            "label": "AF",
             "region": "footer",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
-            },
-            "caption": "AF"
+            }
           },
           {
             "type": "meter",
@@ -14270,14 +14038,6 @@
             "label": "Encryption",
             "format": "text",
             "region": "detail"
-          },
-          {
-            "type": "text",
-            "text": "    ",
-            "region": "footer",
-            "visibleWhen": {
-              "bind": "x.shure-ad4q.quadversity"
-            }
           },
           {
             "type": "battery",
@@ -14733,12 +14493,10 @@
             "type": "meter",
             "bind": "meters.af",
             "metric": "AUDIO_LEVEL",
-            "label": "AF",
             "region": "footer",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
-            },
-            "caption": "AF"
+            }
           },
           {
             "type": "meter",
@@ -14879,14 +14637,6 @@
             "label": "Encryption",
             "format": "text",
             "region": "detail"
-          },
-          {
-            "type": "text",
-            "text": "    ",
-            "region": "footer",
-            "visibleWhen": {
-              "bind": "x.shure-ad4q.quadversity"
-            }
           },
           {
             "type": "battery",
@@ -15342,12 +15092,10 @@
             "type": "meter",
             "bind": "meters.af",
             "metric": "AUDIO_LEVEL",
-            "label": "AF",
             "region": "footer",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
-            },
-            "caption": "AF"
+            }
           },
           {
             "type": "meter",
@@ -15488,14 +15236,6 @@
             "label": "Encryption",
             "format": "text",
             "region": "detail"
-          },
-          {
-            "type": "text",
-            "text": "    ",
-            "region": "footer",
-            "visibleWhen": {
-              "bind": "x.shure-ad4q.quadversity"
-            }
           },
           {
             "type": "battery",

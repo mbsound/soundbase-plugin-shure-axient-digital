@@ -157,14 +157,13 @@ test('the ANX4 is a product per licensed channel count, 1 to 24, on the AD4Q til
     // the ShowLink cell is for Axient Digital transmitters: it goes with the unit's mode
     const showLinkCell = p.layout.channel.find((n) => n.bind === KEYS.showLinkStatus);
     assert.deepEqual(showLinkCell.visibleWhen, { bind: `${KEYS.status}.axientMode` });
-    // on four antennas the audio bar shares the footer with the battery: a spacer keeps them apart
+    // on four antennas the audio bar shares the footer with the battery, which leaves no room for a label
     const footer = p.layout.channel.filter((n) => n.region === 'footer' || n.type === 'battery');
-    assert.deepEqual(footer.map((n) => n.type), ['meter', 'text', 'battery']);
-    assert.equal(footer[1].text.trim(), '', 'the spacer is blank');
-    assert.deepEqual(footer[1].visibleWhen, { bind: KEYS.quadversity });
+    assert.deepEqual(footer.map((n) => n.type), ['meter', 'battery']);
+    assert.equal(footer[0].label, undefined);
     // interference is a lamp over the meters, captioned RF bars, and the quality meter in the strip on two antennas
     const meters = p.layout.channel.filter((n) => n.type === 'meter');
-    assert.deepEqual(meters.map((n) => [n.metric, n.caption ?? null]), [['RF_LEVEL', 'A'], ['RF_LEVEL', 'B'], ['RF_LEVEL', 'C'], ['RF_LEVEL', 'D'], ['INTERFERENCE', ''], ['AUDIO_LEVEL', 'AF'], ['AUDIO_LEVEL', 'AF'], ['QUALITY', 'Q']]);
+    assert.deepEqual(meters.map((n) => [n.metric, n.caption ?? null]), [['RF_LEVEL', 'A'], ['RF_LEVEL', 'B'], ['RF_LEVEL', 'C'], ['RF_LEVEL', 'D'], ['INTERFERENCE', ''], ['AUDIO_LEVEL', 'AF'], ['AUDIO_LEVEL', null], ['QUALITY', 'Q']]);
     assert.deepEqual(meters.find((n) => n.metric === 'INTERFERENCE').scale, { min: 0, max: 1, steps: 1, warnAt: 1 });
     assert.equal(meters.find((n) => n.metric === 'QUALITY').region, undefined, 'the quality meter sits in the strip, not the footer');
     assert.deepEqual(cells(byId[PRODUCT].layout.channel), cells(p.layout.channel));
@@ -233,6 +232,12 @@ test('the descriptors follow the product the device was added as, not the model 
   assert.equal(toneLevel.labels.Off, 'Off');
   assert.equal(toneLevel.labels['-24'], '\u221224 dB');
   assert.equal(toneLevel.unit, undefined);
+  // the eight ShowLink slots are read-only rows under Transmitters; on an ANX4 they go with the mode
+  const slotRows = propertyDescriptors({ model: 'AD4Q-A' }).filter((p) => /^linkedTransmitter\d$/.test(p.id));
+  assert.equal(slotRows.length, 8);
+  assert.deepEqual(slotRows[0], { id: 'linkedTransmitter1', label: 'Linked transmitter 1', scope: 'channel', access: 'readOnly', stateBinding: { key: KEYS.showLink, path: ['slots', '1'] }, value: { type: 'string' }, group: 'transmitters' });
+  assert.equal(slotRows[0].visibleWhen, undefined);
+  assert.deepEqual(propertyDescriptors({ model: 'ANX4', anx4: true }).find((p) => p.id === 'linkedTransmitter8').visibleWhen, { property: 'transmissionMode', in: ['Axient Digital Standard', 'Axient Digital High Density'] });
   // ShowLink serves Axient Digital transmitters: an ANX4 in a ULX-D mode shows no ShowLink cell
   assert.equal(axientModeOf({ anx4: false, transmissionMode: null }), true);
   assert.equal(axientModeOf({ anx4: true, transmissionMode: null }), null);
@@ -423,7 +428,7 @@ test('the simulated unit is discovered, then owned and opened by the host', asyn
   assert.equal(fd.children[0].propertyId, 'frequencyDiversity');
   assert.equal(fd.children[1].propertyId, 'secondaryFrequency');
   const texts = (nodes) => nodes.flatMap((n) => (n.type === 'text' ? [n] : n.children ? texts(n.children) : []));
-  assert.equal(texts(device.layout.channel).filter((n) => n.text.trim()).length, 0, 'no paragraph is drawn over the card (the footer spacer is blank)');
+  assert.equal(texts(device.layout.channel).length, 0, 'no paragraph is drawn over the card');
   // HD mode, a device setting, carries its warning in the device slot
   const hd = device.layout.device.find((n) => n.type === 'group' && /hd mode/i.test(n.label));
   assert.deepEqual(hd.children.map((n) => n.type), ['control', 'text']);
@@ -862,6 +867,9 @@ test('ShowLink comes from the slots, and lets the frequency lock through on a li
     assert.equal(latest(stream, KEYS.showLink).channels[2].quality, 4);
     assert.equal(latest(stream, KEYS.showLink).channels[2].percent, 80, 'on the quality meter scale');
     await waitFor(() => latest(stream, KEYS.showLinkStatus)?.channels?.[2] === 'SL 4', 3000, 'the card cell words it');
+    // the settings rows name the slot's transmitter and whether it is online; the other slots stay empty
+    assert.equal(latest(stream, KEYS.showLink).channels[2].slots['1'], 'ADX2 \u00b7 online');
+    assert.equal(latest(stream, KEYS.showLink).channels[2].slots['2'], '');
     // the cell is drawn while the unit runs Axient Digital transmitters, which an AD4Q always does
     fake.commands.setStatus(2, 'INTERFERENCE_STATUS', 'DETECTED');
     await waitFor(() => latest(stream, KEYS.status)?.channels?.[2]?.axientMode === true, 3000, 'the status carries the mode');
@@ -874,6 +882,7 @@ test('ShowLink comes from the slots, and lets the frequency lock through on a li
     fake.commands.setSlot(2, 1, { status: 'LINKED.INACTIVE', showLink: 255 });
     await waitFor(() => latest(stream, KEYS.showLink)?.channels?.[2]?.linked === false, 3000, 'ShowLink down');
     await waitFor(() => latest(stream, KEYS.showLinkStatus)?.channels?.[2] === '', 3000, 'the cell blank again');
+    assert.equal(latest(stream, KEYS.showLink).channels[2].slots['1'], 'ADX2 \u00b7 offline');
     assert.equal((await command('frequency', 506, 2)).status, 409, 'blocked again');
     assert.equal((await command('requireShowlink', false)).status, 202);
   } finally {

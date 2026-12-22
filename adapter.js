@@ -566,6 +566,8 @@ const TONE_OPTIONS = ['Off', ...TONE_LEVELS_DB];
 const TONE_LABELS = Object.freeze(Object.fromEntries(TONE_OPTIONS.map((o) => [String(o), o === 'Off' ? 'Off' : `${String(o).replace('-', '\u2212')} dB`])));
 /** How the tone frequencies read: "400 Hz", "1 kHz". */
 const TONE_FREQ_LABELS = Object.freeze(Object.fromEntries(TONE_FREQS_HZ.map((hz) => [String(hz), hz >= 1000 ? `${hz / 1000} kHz` : `${hz} Hz`])));
+/** The ANX4's transmission modes that run Axient Digital transmitters. */
+const AXIENT_MODES = Object.freeze(TRANSMISSION_MODES.filter((m) => /^Axient/.test(m)));
 /**
  * Whether a unit runs Axient Digital transmitters, which is what ShowLink serves: always on an
  * AD4Q or AD4D; on an ANX4 only in its Axient Digital modes, and unknown (null) until its mode is read.
@@ -707,6 +709,15 @@ export const propertyDescriptors = ({ model, anx4 = isAnx4(model), quickToggles 
     channel('unregisteredTransmitter', 'Unregistered transmitter', { type: 'enum', options: [...UNREGISTERED_ACTIONS] }, KEYS.unregisteredTx, transmitters),
     // clearing a registered-transmitter slot is an action; the control rests on "None"
     channel('unlinkTransmitter', 'Unlink registered transmitter', { type: 'enum', options: SLOT_OPTIONS }, KEYS.unlink, transmitters),
+    // the eight ShowLink slots, read-only: the transmitter linked in each and whether it is online.
+    // ShowLink serves Axient Digital transmitters, so an ANX4 shows them only in its Axient Digital modes
+    // (its mode is a string-key row: without those keys the mode is unknown and the rows stay)
+    ...Array.from({ length: ROSTER_SLOTS }, (_, i) => channel(`linkedTransmitter${i + 1}`, `Linked transmitter ${i + 1}`, { type: 'string' }, KEYS.showLink, {
+      ...transmitters,
+      access: 'readOnly',
+      stateBinding: { key: KEYS.showLink, path: ['slots', String(i + 1)] },
+      ...(anx4 && stringKeys ? { visibleWhen: { property: 'transmissionMode', in: AXIENT_MODES } } : {}),
+    })),
     // the sync presets: what the next IR sync sends to the transmitter
     ...Object.entries(SYNC_LABELS).map(([id, label]) => ({
       id,
@@ -1469,6 +1480,8 @@ class Ad4qMonitoringAdapter {
         registered: Math.max(d?.registered ?? 0, links.length),
         // the session's own picture: every linked transmitter, online or not, by name
         transmitters: links.map((l) => ({ name: l.name ?? null, online: l.online ?? null })),
+        // each of the eight slots as the settings rows word it: model and name, then online or offline
+        slots: Object.fromEntries(Array.from({ length: ROSTER_SLOTS }, (_, i) => [String(i + 1), this.#slotText(n, i + 1)])),
       };
     }));
     emit(KEYS.status, this.#channelMap((c) => this.#statusOf(c)));
@@ -1622,6 +1635,22 @@ class Ad4qMonitoringAdapter {
   /** The ShowLink slots of a channel the session has read, as a list. */
   #linksOf(channelIndex) {
     return Object.values(this.links[channelIndex] ?? {}).filter((l) => l?.cid);
+  }
+
+  /**
+   * A ShowLink slot in words: the transmitter's model (from the control port) and name (from the
+   * session), then whether it is online; empty for an empty slot. The session's online flag wins;
+   * the port's slot status stands in where the session has not said.
+   */
+  #slotText(channelIndex, slot) {
+    const link = this.links[channelIndex]?.[slot];
+    const port = this.commandSlots[channelIndex] ?? {};
+    const model = port.SLOT_TX_MODEL?.[slot];
+    const status = port.SLOT_STATUS?.[slot];
+    const who = [model && model !== 'UNKNOWN' ? model : null, link?.cid ? link.name ?? null : null].filter(Boolean).join(' ');
+    if (!who && !(status && status !== 'EMPTY')) return '';
+    const online = link?.cid && typeof link.online === 'boolean' ? link.online : status === 'LINKED.ACTIVE' ? true : status?.startsWith('LINKED') ? false : null;
+    return [who || 'Transmitter', online == null ? null : online ? 'online' : 'offline'].filter(Boolean).join(' \u00b7 ');
   }
 
   /**
