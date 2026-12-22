@@ -153,7 +153,12 @@ test('the ANX4 is a product per licensed channel count, 1 to 24, on the AD4Q til
     // the same cells in the same order on every product: transmitter, interference, band, then the quality
     // (on four antennas, where the footer has no room for its meter) and the diversity mode (in FD)
     const cells = (nodes) => nodes.filter((n) => ['value', 'indicator'].includes(n.type) && (!n.region || n.region === 'cells') && !['mute', 'frequency'].includes(n.bind)).map((n) => n.bind).slice(0, 5);
-    assert.deepEqual(cells(p.layout.channel), ['x.shure-ad4q.transmitter.model', 'x.shure-ad4q.status.interference', 'x.shure-ad4q.band', KEYS.quality, 'x.shure-ad4q.fdCode']);
+    assert.deepEqual(cells(p.layout.channel), ['x.shure-ad4q.transmitter.model', 'x.shure-ad4q.band', KEYS.quality, 'x.shure-ad4q.fdCode']);
+    // interference is a lamp over the meters, captioned RF bars, and the quality meter in the strip on two antennas
+    const meters = p.layout.channel.filter((n) => n.type === 'meter');
+    assert.deepEqual(meters.map((n) => [n.metric, n.caption ?? null]), [['RF_LEVEL', 'A'], ['RF_LEVEL', 'B'], ['RF_LEVEL', 'C'], ['RF_LEVEL', 'D'], ['INTERFERENCE', ''], ['AUDIO_LEVEL', 'AF'], ['AUDIO_LEVEL', 'AF'], ['QUALITY', 'Q']]);
+    assert.deepEqual(meters.find((n) => n.metric === 'INTERFERENCE').scale, { min: 0, max: 1, steps: 1, warnAt: 1 });
+    assert.equal(meters.find((n) => n.metric === 'QUALITY').region, undefined, 'the quality meter sits in the strip, not the footer');
     assert.deepEqual(cells(byId[PRODUCT].layout.channel), cells(p.layout.channel));
     const talk = p.layout.channel.find((n) => n.type === 'group' && /Talk switch/.test(n.label));
     assert.deepEqual(talk.children.map((r) => r.children.map((c) => c.propertyId)), [['talkNormalDante', 'talkNormalDanteAlt'], ['talkPressedDante', 'talkPressedDanteAlt']]);
@@ -219,7 +224,7 @@ test('the settings dialog is laid out in sections: every row named, every sectio
   const groupIds = PROPERTY_GROUPS.map((g) => g.id);
   assert.equal(new Set(groupIds).size, groupIds.length, 'section ids are unique');
   for (const g of PROPERTY_GROUPS) assert.ok(g.label, `${g.id} has a title`);
-  assert.deepEqual(PROPERTY_GROUPS.filter((g) => g.collapsed).map((g) => g.id), ['sync', 'talk']);
+  assert.ok(PROPERTY_GROUPS.every((g) => g.collapsed === true), 'every section starts folded');
   for (const args of [{ model: 'AD4Q-A' }, { model: 'AD4D-A' }, { model: 'ANX4', anx4: true }, { model: 'ANX4', anx4: true, stringKeys: false, quickToggles: false }]) {
     const rows = propertyDescriptors(args);
     assert.equal(new Set(rows.map((p) => p.id)).size, rows.length, 'row ids are unique');
@@ -781,6 +786,24 @@ test('"Require ShowLink for changes" blocks frequency and name changes while on,
   }
 });
 
+test('a transmitter on primary cells shows its bars as a gauge, low at the last bar', async (t) => {
+  const stream = await openEvents();
+  t.after(() => stream.close());
+  const fake = getSimulator();
+  fake.receiveTransmitter(3, { type: 13, name: 'Host HH', serial: '0048ba40', battery: 0xff, bars: 3, minutes: 0xffff, batteryType: 1 });
+  const battery = (ch) => stateFor(stream.records, 'battery').map((p) => p.value.channels?.[ch]).filter((v) => v !== undefined).at(-1);
+  await waitFor(() => battery(3)?.bars === 3, 3000, 'the gauge');
+  assert.deepEqual(battery(3), { bars: 3, barCount: 5, low: false });
+  fake.receiveTransmitter(3, { type: 13, name: 'Host HH', serial: '0048ba40', battery: 0xff, bars: 1, minutes: 0xffff, batteryType: 1 });
+  await waitFor(() => battery(3)?.bars === 1, 3000, 'the last bar');
+  assert.equal(battery(3).low, true);
+  // a measured charge takes precedence over the bars
+  fake.receiveTransmitter(3, { type: 15, name: 'LeadVox', serial: '0048ba2e', battery: 61, bars: 3, minutes: 200 });
+  await waitFor(() => battery(3)?.percent === 61, 3000, 'the percentage');
+  assert.deepEqual(battery(3), { percent: 61, lifetimeInMinutes: 200 });
+  fake.removeTransmitter(3);
+});
+
 test('the transmitter being received is shown, with its battery, and goes away cleanly', async () => {
   const stream = await openEvents();
   try {
@@ -926,16 +949,20 @@ test('Quadversity shows four RF meters and antenna dots; without it the card kee
   assert.ok(!('div3' in after) && !('rf4' in after));
   // the layout draws the extra meters only while the channel receives on four
   const meters = (await deviceRow()).layout.channel.filter((n) => n.type === 'meter');
-  assert.deepEqual(meters.map((n) => n.bind), ['meters.rf1', 'meters.rf2', 'meters.rf3', 'meters.rf4', 'meters.af', 'meters.af', 'meters.lqi']);
+  assert.deepEqual(meters.map((n) => n.bind), ['meters.rf1', 'meters.rf2', 'meters.rf3', 'meters.rf4', 'x.shure-ad4q.status.interferenceOn', 'meters.af', 'meters.af', 'meters.lqi']);
   assert.deepEqual(meters[2].visibleWhen, { bind: KEYS.quadversity });
   // four vertical columns and the cells fit side by side; on four antennas the audio meter lies under them
-  assert.deepEqual(meters[4].visibleWhen, { bind: KEYS.quadversity, notEquals: true });
-  assert.equal(meters[5].region, 'footer');
-  assert.deepEqual(meters[5].visibleWhen, { bind: KEYS.quadversity });
-  // link quality lies under the meters on two antennas; on four it is a cell, as the footer is full
-  assert.equal(meters[6].metric, 'QUALITY');
+  // the interference lamp heads the RF bars on every card
+  assert.equal(meters[4].metric, 'INTERFERENCE');
+  assert.equal(meters[4].shape, 'strip');
+  assert.deepEqual(meters[5].visibleWhen, { bind: KEYS.quadversity, notEquals: true });
   assert.equal(meters[6].region, 'footer');
-  assert.deepEqual(meters[6].visibleWhen, { bind: KEYS.quadversity, notEquals: true });
+  assert.deepEqual(meters[6].visibleWhen, { bind: KEYS.quadversity });
+  // link quality is a column beside the audio on two antennas, leaving the footer to the battery; on
+  // four it is a cell, as the footer holds the audio
+  assert.equal(meters[7].metric, 'QUALITY');
+  assert.equal(meters[7].region, undefined);
+  assert.deepEqual(meters[7].visibleWhen, { bind: KEYS.quadversity, notEquals: true });
   const qualityCell = (await deviceRow()).layout.channel.find((n) => n.type === 'value' && n.bind === KEYS.quality);
   assert.deepEqual(qualityCell.visibleWhen, { bind: KEYS.quadversity });
 });

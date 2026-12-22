@@ -218,6 +218,8 @@ const SYNC_IDS = Object.keys(SYNC_PRESETS);
 const ANX4_ONLY = new Set(['antenna', 'transmissionMode', 'antennaBandAB', 'antennaBandCD', 'tuningStartAB', 'tuningStartCD', 'headphoneChannel', 'screenTheme']);
 const ANX4_LACKS = new Set(['highDensityMode', 'quadversity', 'displayInvert', 'danteChannelName', 'danteMute']);
 
+/** The transmitters' battery display: five bars. */
+const TX_BATTERY_BARS = 5;
 const SLOT_OPTIONS = ['None', ...Array.from({ length: ROSTER_SLOTS }, (_, i) => `Slot ${i + 1}`)];
 // `xlrNormal` -> `talkNormalXlr`: switch position first, then the output
 const talkPropertyId = (outputId) => {
@@ -349,6 +351,9 @@ function stageAnx4(fake) {
   fake.anxKeys.set(KEY.activeAntennas(1), Buffer.from([2]));
   fake.receiveTransmitter(1, { type: 15, name: 'LeadVox', serial: '0048ba2e', battery: 76, bars: 4, minutes: 310, powerMw: 10 });
   fake.setQuality(1, 5);
+  // a handheld on primary cells: the unit knows its bars and nothing else about its charge
+  fake.receiveTransmitter(2, { type: 13, name: 'Host HH', serial: '0048ba40', battery: 0xff, bars: 3, minutes: 0xffff, batteryType: 1, powerMw: 10 });
+  fake.setQuality(2, 4);
   fake.linkTransmitter(1, 1, { cid: 'aa000000000000000000000000000101', name: 'LeadVox', online: true });
   fake.linkTransmitter(2, 1, { cid: 'aa000000000000000000000000000201', name: 'Spare BP', online: false });
   fake.setLocal(chanAddr(3, CH.DIVERSITY), Buffer.from([4]));
@@ -560,21 +565,22 @@ const fanModeOf = (alwaysOn) => (alwaysOn == null ? undefined : alwaysOn ? FAN_M
 
 /**
  * The settings dialog's sections, in the order they are shown (PropertyControl 1.1). A row names
- * its section by `group`; rows with none sit above the sections. The two long lists start folded.
+ * its section by `group`; rows with none sit above the sections. Every section starts folded, so a
+ * tab opens on the few rows above them.
  * A host on PropertyControl 1.0 shows every row flat, in the order the descriptors come.
  */
 export const PROPERTY_GROUPS = Object.freeze([
-  { id: 'rf', label: 'RF' },
-  { id: 'audio', label: 'Audio' },
-  { id: 'transmitters', label: 'Transmitters' },
+  { id: 'rf', label: 'RF', collapsed: true },
+  { id: 'audio', label: 'Audio', collapsed: true },
+  { id: 'transmitters', label: 'Transmitters', collapsed: true },
   { id: 'sync', label: 'Sync presets', collapsed: true },
   { id: 'talk', label: 'Talk switch: output routing', collapsed: true },
-  { id: 'antennas', label: 'Antennas' },
-  { id: 'receiver', label: 'Receiver' },
-  { id: 'headphones', label: 'Headphones' },
-  { id: 'panel', label: 'Front panel' },
-  { id: 'dante', label: 'Dante' },
-  { id: 'plugin', label: 'Plugin' },
+  { id: 'antennas', label: 'Antennas', collapsed: true },
+  { id: 'receiver', label: 'Receiver', collapsed: true },
+  { id: 'headphones', label: 'Headphones', collapsed: true },
+  { id: 'panel', label: 'Front panel', collapsed: true },
+  { id: 'dante', label: 'Dante', collapsed: true },
+  { id: 'plugin', label: 'Plugin', collapsed: true },
 ]);
 
 /** The sync presets' rows, in the order the dialog lists them, with their names. */
@@ -1146,7 +1152,8 @@ class Ad4qMonitoringAdapter {
     const encryption = fromPort.encryption ?? (c.encryptionError == null ? null : c.encryptionError ? 'ERROR' : 'OK');
     const unregisteredTx = fromPort.unregisteredTx ?? null;
     if (interference == null && encryption == null && unregisteredTx == null) return undefined;
-    return { encryption, interference, unregisteredTx };
+    // `interferenceOn` lights the card's lamp (a meter reads a number or a boolean, not the word)
+    return { encryption, interference, unregisteredTx, interferenceOn: interference === 'DETECTED' };
   }
 
   /**
@@ -1179,6 +1186,10 @@ class Ad4qMonitoringAdapter {
   #batteryOf(c) {
     if (isNum(c.tx?.batteryPercent)) return { percent: c.tx.batteryPercent, ...(isNum(c.tx.batteryMinutes) ? { lifetimeInMinutes: c.tx.batteryMinutes } : {}) };
     if (isNum(c.txBattery)) return { percent: c.txBattery, ...(isNum(c.txBatteryMinutes) ? { lifetimeInMinutes: c.txBatteryMinutes } : {}) };
+    // a transmitter on primary cells reports no charge, only the five bars its own display shows:
+    // a bar gauge, low at the last bar, as the receiver's display words it
+    const bars = isNum(c.tx?.batteryBars) ? c.tx.batteryBars : c.txBatteryBars;
+    if (isNum(bars) && bars >= 0 && bars <= TX_BATTERY_BARS) return { bars, barCount: TX_BATTERY_BARS, low: bars <= 1 };
     return undefined;
   }
 

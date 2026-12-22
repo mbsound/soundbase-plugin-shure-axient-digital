@@ -17,10 +17,10 @@
     }
   ],
   "contract": {
-    "core": "1.5",
+    "core": "1.6",
     "modules": {
-      "ChannelMonitoring": "1.1",
-      "PropertyControl": "1.1",
+      "ChannelMonitoring": "1.3",
+      "PropertyControl": "1.2",
       "SpectrumAnalyzer": "1.2"
     }
   },
@@ -33,7 +33,7 @@
   ],
   "template": {
     "name": "soundbase-plugin-template",
-    "version": "1.0.22"
+    "version": "1.0.25"
   },
   "products": [
     {
@@ -79,13 +79,15 @@
             "type": "meter",
             "bind": "meters.rf1",
             "metric": "RF_LEVEL",
-            "label": "RF A"
+            "label": "RF A",
+            "caption": "A"
           },
           {
             "type": "meter",
             "bind": "meters.rf2",
             "metric": "RF_LEVEL",
-            "label": "RF B"
+            "label": "RF B",
+            "caption": "B"
           },
           {
             "type": "meter",
@@ -94,7 +96,8 @@
             "label": "RF C",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
-            }
+            },
+            "caption": "C"
           },
           {
             "type": "meter",
@@ -103,6 +106,21 @@
             "label": "RF D",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
+            },
+            "caption": "D"
+          },
+          {
+            "type": "meter",
+            "bind": "x.shure-ad4q.status.interferenceOn",
+            "metric": "INTERFERENCE",
+            "label": "Interference",
+            "caption": "",
+            "shape": "strip",
+            "scale": {
+              "min": 0,
+              "max": 1,
+              "steps": 1,
+              "warnAt": 1
             }
           },
           {
@@ -113,7 +131,8 @@
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity",
               "notEquals": true
-            }
+            },
+            "caption": "AF"
           },
           {
             "type": "meter",
@@ -123,18 +142,19 @@
             "region": "footer",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
-            }
+            },
+            "caption": "AF"
           },
           {
             "type": "meter",
             "bind": "meters.lqi",
             "metric": "QUALITY",
-            "label": "Q",
-            "region": "footer",
+            "label": "Quality",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity",
               "notEquals": true
-            }
+            },
+            "caption": "Q"
           },
           {
             "type": "value",
@@ -149,7 +169,7 @@
             "label": "Interf.",
             "tone": "warning",
             "on": "DETECTED",
-            "region": "cells"
+            "region": "detail"
           },
           {
             "type": "value",
@@ -641,13 +661,15 @@
             "type": "meter",
             "bind": "meters.rf1",
             "metric": "RF_LEVEL",
-            "label": "RF A"
+            "label": "RF A",
+            "caption": "A"
           },
           {
             "type": "meter",
             "bind": "meters.rf2",
             "metric": "RF_LEVEL",
-            "label": "RF B"
+            "label": "RF B",
+            "caption": "B"
           },
           {
             "type": "meter",
@@ -656,7 +678,8 @@
             "label": "RF C",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
-            }
+            },
+            "caption": "C"
           },
           {
             "type": "meter",
@@ -665,6 +688,21 @@
             "label": "RF D",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
+            },
+            "caption": "D"
+          },
+          {
+            "type": "meter",
+            "bind": "x.shure-ad4q.status.interferenceOn",
+            "metric": "INTERFERENCE",
+            "label": "Interference",
+            "caption": "",
+            "shape": "strip",
+            "scale": {
+              "min": 0,
+              "max": 1,
+              "steps": 1,
+              "warnAt": 1
             }
           },
           {
@@ -675,7 +713,8 @@
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity",
               "notEquals": true
-            }
+            },
+            "caption": "AF"
           },
           {
             "type": "meter",
@@ -685,18 +724,19 @@
             "region": "footer",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
-            }
+            },
+            "caption": "AF"
           },
           {
             "type": "meter",
             "bind": "meters.lqi",
             "metric": "QUALITY",
-            "label": "Q",
-            "region": "footer",
+            "label": "Quality",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity",
               "notEquals": true
-            }
+            },
+            "caption": "Q"
           },
           {
             "type": "value",
@@ -711,7 +751,7 @@
             "label": "Interf.",
             "tone": "warning",
             "on": "DETECTED",
-            "region": "cells"
+            "region": "detail"
           },
           {
             "type": "value",
@@ -1202,13 +1242,15 @@
             "type": "meter",
             "bind": "meters.rf1",
             "metric": "RF_LEVEL",
-            "label": "RF A"
+            "label": "RF A",
+            "caption": "A"
           },
           {
             "type": "meter",
             "bind": "meters.rf2",
             "metric": "RF_LEVEL",
-            "label": "RF B"
+            "label": "RF B",
+            "caption": "B"
           },
           {
             "type": "meter",
@@ -1217,7 +1259,8 @@
             "label": "RF C",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
-            }
+            },
+            "caption": "C"
           },
           {
             "type": "meter",
@@ -1226,6 +1269,21 @@
             "label": "RF D",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
+            },
+            "caption": "D"
+          },
+          {
+            "type": "meter",
+            "bind": "x.shure-ad4q.status.interferenceOn",
+            "metric": "INTERFERENCE",
+            "label": "Interference",
+            "caption": "",
+            "shape": "strip",
+            "scale": {
+              "min": 0,
+              "max": 1,
+              "steps": 1,
+              "warnAt": 1
             }
           },
           {
@@ -1236,7 +1294,8 @@
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity",
               "notEquals": true
-            }
+            },
+            "caption": "AF"
           },
           {
             "type": "meter",
@@ -1246,18 +1305,19 @@
             "region": "footer",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
-            }
+            },
+            "caption": "AF"
           },
           {
             "type": "meter",
             "bind": "meters.lqi",
             "metric": "QUALITY",
-            "label": "Q",
-            "region": "footer",
+            "label": "Quality",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity",
               "notEquals": true
-            }
+            },
+            "caption": "Q"
           },
           {
             "type": "value",
@@ -1272,7 +1332,7 @@
             "label": "Interf.",
             "tone": "warning",
             "on": "DETECTED",
-            "region": "cells"
+            "region": "detail"
           },
           {
             "type": "value",
@@ -1774,13 +1834,15 @@
             "type": "meter",
             "bind": "meters.rf1",
             "metric": "RF_LEVEL",
-            "label": "RF A"
+            "label": "RF A",
+            "caption": "A"
           },
           {
             "type": "meter",
             "bind": "meters.rf2",
             "metric": "RF_LEVEL",
-            "label": "RF B"
+            "label": "RF B",
+            "caption": "B"
           },
           {
             "type": "meter",
@@ -1789,7 +1851,8 @@
             "label": "RF C",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
-            }
+            },
+            "caption": "C"
           },
           {
             "type": "meter",
@@ -1798,6 +1861,21 @@
             "label": "RF D",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
+            },
+            "caption": "D"
+          },
+          {
+            "type": "meter",
+            "bind": "x.shure-ad4q.status.interferenceOn",
+            "metric": "INTERFERENCE",
+            "label": "Interference",
+            "caption": "",
+            "shape": "strip",
+            "scale": {
+              "min": 0,
+              "max": 1,
+              "steps": 1,
+              "warnAt": 1
             }
           },
           {
@@ -1808,7 +1886,8 @@
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity",
               "notEquals": true
-            }
+            },
+            "caption": "AF"
           },
           {
             "type": "meter",
@@ -1818,18 +1897,19 @@
             "region": "footer",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
-            }
+            },
+            "caption": "AF"
           },
           {
             "type": "meter",
             "bind": "meters.lqi",
             "metric": "QUALITY",
-            "label": "Q",
-            "region": "footer",
+            "label": "Quality",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity",
               "notEquals": true
-            }
+            },
+            "caption": "Q"
           },
           {
             "type": "value",
@@ -1844,7 +1924,7 @@
             "label": "Interf.",
             "tone": "warning",
             "on": "DETECTED",
-            "region": "cells"
+            "region": "detail"
           },
           {
             "type": "value",
@@ -2346,13 +2426,15 @@
             "type": "meter",
             "bind": "meters.rf1",
             "metric": "RF_LEVEL",
-            "label": "RF A"
+            "label": "RF A",
+            "caption": "A"
           },
           {
             "type": "meter",
             "bind": "meters.rf2",
             "metric": "RF_LEVEL",
-            "label": "RF B"
+            "label": "RF B",
+            "caption": "B"
           },
           {
             "type": "meter",
@@ -2361,7 +2443,8 @@
             "label": "RF C",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
-            }
+            },
+            "caption": "C"
           },
           {
             "type": "meter",
@@ -2370,6 +2453,21 @@
             "label": "RF D",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
+            },
+            "caption": "D"
+          },
+          {
+            "type": "meter",
+            "bind": "x.shure-ad4q.status.interferenceOn",
+            "metric": "INTERFERENCE",
+            "label": "Interference",
+            "caption": "",
+            "shape": "strip",
+            "scale": {
+              "min": 0,
+              "max": 1,
+              "steps": 1,
+              "warnAt": 1
             }
           },
           {
@@ -2380,7 +2478,8 @@
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity",
               "notEquals": true
-            }
+            },
+            "caption": "AF"
           },
           {
             "type": "meter",
@@ -2390,18 +2489,19 @@
             "region": "footer",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
-            }
+            },
+            "caption": "AF"
           },
           {
             "type": "meter",
             "bind": "meters.lqi",
             "metric": "QUALITY",
-            "label": "Q",
-            "region": "footer",
+            "label": "Quality",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity",
               "notEquals": true
-            }
+            },
+            "caption": "Q"
           },
           {
             "type": "value",
@@ -2416,7 +2516,7 @@
             "label": "Interf.",
             "tone": "warning",
             "on": "DETECTED",
-            "region": "cells"
+            "region": "detail"
           },
           {
             "type": "value",
@@ -2918,13 +3018,15 @@
             "type": "meter",
             "bind": "meters.rf1",
             "metric": "RF_LEVEL",
-            "label": "RF A"
+            "label": "RF A",
+            "caption": "A"
           },
           {
             "type": "meter",
             "bind": "meters.rf2",
             "metric": "RF_LEVEL",
-            "label": "RF B"
+            "label": "RF B",
+            "caption": "B"
           },
           {
             "type": "meter",
@@ -2933,7 +3035,8 @@
             "label": "RF C",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
-            }
+            },
+            "caption": "C"
           },
           {
             "type": "meter",
@@ -2942,6 +3045,21 @@
             "label": "RF D",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
+            },
+            "caption": "D"
+          },
+          {
+            "type": "meter",
+            "bind": "x.shure-ad4q.status.interferenceOn",
+            "metric": "INTERFERENCE",
+            "label": "Interference",
+            "caption": "",
+            "shape": "strip",
+            "scale": {
+              "min": 0,
+              "max": 1,
+              "steps": 1,
+              "warnAt": 1
             }
           },
           {
@@ -2952,7 +3070,8 @@
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity",
               "notEquals": true
-            }
+            },
+            "caption": "AF"
           },
           {
             "type": "meter",
@@ -2962,18 +3081,19 @@
             "region": "footer",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
-            }
+            },
+            "caption": "AF"
           },
           {
             "type": "meter",
             "bind": "meters.lqi",
             "metric": "QUALITY",
-            "label": "Q",
-            "region": "footer",
+            "label": "Quality",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity",
               "notEquals": true
-            }
+            },
+            "caption": "Q"
           },
           {
             "type": "value",
@@ -2988,7 +3108,7 @@
             "label": "Interf.",
             "tone": "warning",
             "on": "DETECTED",
-            "region": "cells"
+            "region": "detail"
           },
           {
             "type": "value",
@@ -3490,13 +3610,15 @@
             "type": "meter",
             "bind": "meters.rf1",
             "metric": "RF_LEVEL",
-            "label": "RF A"
+            "label": "RF A",
+            "caption": "A"
           },
           {
             "type": "meter",
             "bind": "meters.rf2",
             "metric": "RF_LEVEL",
-            "label": "RF B"
+            "label": "RF B",
+            "caption": "B"
           },
           {
             "type": "meter",
@@ -3505,7 +3627,8 @@
             "label": "RF C",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
-            }
+            },
+            "caption": "C"
           },
           {
             "type": "meter",
@@ -3514,6 +3637,21 @@
             "label": "RF D",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
+            },
+            "caption": "D"
+          },
+          {
+            "type": "meter",
+            "bind": "x.shure-ad4q.status.interferenceOn",
+            "metric": "INTERFERENCE",
+            "label": "Interference",
+            "caption": "",
+            "shape": "strip",
+            "scale": {
+              "min": 0,
+              "max": 1,
+              "steps": 1,
+              "warnAt": 1
             }
           },
           {
@@ -3524,7 +3662,8 @@
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity",
               "notEquals": true
-            }
+            },
+            "caption": "AF"
           },
           {
             "type": "meter",
@@ -3534,18 +3673,19 @@
             "region": "footer",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
-            }
+            },
+            "caption": "AF"
           },
           {
             "type": "meter",
             "bind": "meters.lqi",
             "metric": "QUALITY",
-            "label": "Q",
-            "region": "footer",
+            "label": "Quality",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity",
               "notEquals": true
-            }
+            },
+            "caption": "Q"
           },
           {
             "type": "value",
@@ -3560,7 +3700,7 @@
             "label": "Interf.",
             "tone": "warning",
             "on": "DETECTED",
-            "region": "cells"
+            "region": "detail"
           },
           {
             "type": "value",
@@ -4062,13 +4202,15 @@
             "type": "meter",
             "bind": "meters.rf1",
             "metric": "RF_LEVEL",
-            "label": "RF A"
+            "label": "RF A",
+            "caption": "A"
           },
           {
             "type": "meter",
             "bind": "meters.rf2",
             "metric": "RF_LEVEL",
-            "label": "RF B"
+            "label": "RF B",
+            "caption": "B"
           },
           {
             "type": "meter",
@@ -4077,7 +4219,8 @@
             "label": "RF C",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
-            }
+            },
+            "caption": "C"
           },
           {
             "type": "meter",
@@ -4086,6 +4229,21 @@
             "label": "RF D",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
+            },
+            "caption": "D"
+          },
+          {
+            "type": "meter",
+            "bind": "x.shure-ad4q.status.interferenceOn",
+            "metric": "INTERFERENCE",
+            "label": "Interference",
+            "caption": "",
+            "shape": "strip",
+            "scale": {
+              "min": 0,
+              "max": 1,
+              "steps": 1,
+              "warnAt": 1
             }
           },
           {
@@ -4096,7 +4254,8 @@
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity",
               "notEquals": true
-            }
+            },
+            "caption": "AF"
           },
           {
             "type": "meter",
@@ -4106,18 +4265,19 @@
             "region": "footer",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
-            }
+            },
+            "caption": "AF"
           },
           {
             "type": "meter",
             "bind": "meters.lqi",
             "metric": "QUALITY",
-            "label": "Q",
-            "region": "footer",
+            "label": "Quality",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity",
               "notEquals": true
-            }
+            },
+            "caption": "Q"
           },
           {
             "type": "value",
@@ -4132,7 +4292,7 @@
             "label": "Interf.",
             "tone": "warning",
             "on": "DETECTED",
-            "region": "cells"
+            "region": "detail"
           },
           {
             "type": "value",
@@ -4634,13 +4794,15 @@
             "type": "meter",
             "bind": "meters.rf1",
             "metric": "RF_LEVEL",
-            "label": "RF A"
+            "label": "RF A",
+            "caption": "A"
           },
           {
             "type": "meter",
             "bind": "meters.rf2",
             "metric": "RF_LEVEL",
-            "label": "RF B"
+            "label": "RF B",
+            "caption": "B"
           },
           {
             "type": "meter",
@@ -4649,7 +4811,8 @@
             "label": "RF C",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
-            }
+            },
+            "caption": "C"
           },
           {
             "type": "meter",
@@ -4658,6 +4821,21 @@
             "label": "RF D",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
+            },
+            "caption": "D"
+          },
+          {
+            "type": "meter",
+            "bind": "x.shure-ad4q.status.interferenceOn",
+            "metric": "INTERFERENCE",
+            "label": "Interference",
+            "caption": "",
+            "shape": "strip",
+            "scale": {
+              "min": 0,
+              "max": 1,
+              "steps": 1,
+              "warnAt": 1
             }
           },
           {
@@ -4668,7 +4846,8 @@
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity",
               "notEquals": true
-            }
+            },
+            "caption": "AF"
           },
           {
             "type": "meter",
@@ -4678,18 +4857,19 @@
             "region": "footer",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
-            }
+            },
+            "caption": "AF"
           },
           {
             "type": "meter",
             "bind": "meters.lqi",
             "metric": "QUALITY",
-            "label": "Q",
-            "region": "footer",
+            "label": "Quality",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity",
               "notEquals": true
-            }
+            },
+            "caption": "Q"
           },
           {
             "type": "value",
@@ -4704,7 +4884,7 @@
             "label": "Interf.",
             "tone": "warning",
             "on": "DETECTED",
-            "region": "cells"
+            "region": "detail"
           },
           {
             "type": "value",
@@ -5206,13 +5386,15 @@
             "type": "meter",
             "bind": "meters.rf1",
             "metric": "RF_LEVEL",
-            "label": "RF A"
+            "label": "RF A",
+            "caption": "A"
           },
           {
             "type": "meter",
             "bind": "meters.rf2",
             "metric": "RF_LEVEL",
-            "label": "RF B"
+            "label": "RF B",
+            "caption": "B"
           },
           {
             "type": "meter",
@@ -5221,7 +5403,8 @@
             "label": "RF C",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
-            }
+            },
+            "caption": "C"
           },
           {
             "type": "meter",
@@ -5230,6 +5413,21 @@
             "label": "RF D",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
+            },
+            "caption": "D"
+          },
+          {
+            "type": "meter",
+            "bind": "x.shure-ad4q.status.interferenceOn",
+            "metric": "INTERFERENCE",
+            "label": "Interference",
+            "caption": "",
+            "shape": "strip",
+            "scale": {
+              "min": 0,
+              "max": 1,
+              "steps": 1,
+              "warnAt": 1
             }
           },
           {
@@ -5240,7 +5438,8 @@
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity",
               "notEquals": true
-            }
+            },
+            "caption": "AF"
           },
           {
             "type": "meter",
@@ -5250,18 +5449,19 @@
             "region": "footer",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
-            }
+            },
+            "caption": "AF"
           },
           {
             "type": "meter",
             "bind": "meters.lqi",
             "metric": "QUALITY",
-            "label": "Q",
-            "region": "footer",
+            "label": "Quality",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity",
               "notEquals": true
-            }
+            },
+            "caption": "Q"
           },
           {
             "type": "value",
@@ -5276,7 +5476,7 @@
             "label": "Interf.",
             "tone": "warning",
             "on": "DETECTED",
-            "region": "cells"
+            "region": "detail"
           },
           {
             "type": "value",
@@ -5778,13 +5978,15 @@
             "type": "meter",
             "bind": "meters.rf1",
             "metric": "RF_LEVEL",
-            "label": "RF A"
+            "label": "RF A",
+            "caption": "A"
           },
           {
             "type": "meter",
             "bind": "meters.rf2",
             "metric": "RF_LEVEL",
-            "label": "RF B"
+            "label": "RF B",
+            "caption": "B"
           },
           {
             "type": "meter",
@@ -5793,7 +5995,8 @@
             "label": "RF C",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
-            }
+            },
+            "caption": "C"
           },
           {
             "type": "meter",
@@ -5802,6 +6005,21 @@
             "label": "RF D",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
+            },
+            "caption": "D"
+          },
+          {
+            "type": "meter",
+            "bind": "x.shure-ad4q.status.interferenceOn",
+            "metric": "INTERFERENCE",
+            "label": "Interference",
+            "caption": "",
+            "shape": "strip",
+            "scale": {
+              "min": 0,
+              "max": 1,
+              "steps": 1,
+              "warnAt": 1
             }
           },
           {
@@ -5812,7 +6030,8 @@
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity",
               "notEquals": true
-            }
+            },
+            "caption": "AF"
           },
           {
             "type": "meter",
@@ -5822,18 +6041,19 @@
             "region": "footer",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
-            }
+            },
+            "caption": "AF"
           },
           {
             "type": "meter",
             "bind": "meters.lqi",
             "metric": "QUALITY",
-            "label": "Q",
-            "region": "footer",
+            "label": "Quality",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity",
               "notEquals": true
-            }
+            },
+            "caption": "Q"
           },
           {
             "type": "value",
@@ -5848,7 +6068,7 @@
             "label": "Interf.",
             "tone": "warning",
             "on": "DETECTED",
-            "region": "cells"
+            "region": "detail"
           },
           {
             "type": "value",
@@ -6350,13 +6570,15 @@
             "type": "meter",
             "bind": "meters.rf1",
             "metric": "RF_LEVEL",
-            "label": "RF A"
+            "label": "RF A",
+            "caption": "A"
           },
           {
             "type": "meter",
             "bind": "meters.rf2",
             "metric": "RF_LEVEL",
-            "label": "RF B"
+            "label": "RF B",
+            "caption": "B"
           },
           {
             "type": "meter",
@@ -6365,7 +6587,8 @@
             "label": "RF C",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
-            }
+            },
+            "caption": "C"
           },
           {
             "type": "meter",
@@ -6374,6 +6597,21 @@
             "label": "RF D",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
+            },
+            "caption": "D"
+          },
+          {
+            "type": "meter",
+            "bind": "x.shure-ad4q.status.interferenceOn",
+            "metric": "INTERFERENCE",
+            "label": "Interference",
+            "caption": "",
+            "shape": "strip",
+            "scale": {
+              "min": 0,
+              "max": 1,
+              "steps": 1,
+              "warnAt": 1
             }
           },
           {
@@ -6384,7 +6622,8 @@
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity",
               "notEquals": true
-            }
+            },
+            "caption": "AF"
           },
           {
             "type": "meter",
@@ -6394,18 +6633,19 @@
             "region": "footer",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
-            }
+            },
+            "caption": "AF"
           },
           {
             "type": "meter",
             "bind": "meters.lqi",
             "metric": "QUALITY",
-            "label": "Q",
-            "region": "footer",
+            "label": "Quality",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity",
               "notEquals": true
-            }
+            },
+            "caption": "Q"
           },
           {
             "type": "value",
@@ -6420,7 +6660,7 @@
             "label": "Interf.",
             "tone": "warning",
             "on": "DETECTED",
-            "region": "cells"
+            "region": "detail"
           },
           {
             "type": "value",
@@ -6922,13 +7162,15 @@
             "type": "meter",
             "bind": "meters.rf1",
             "metric": "RF_LEVEL",
-            "label": "RF A"
+            "label": "RF A",
+            "caption": "A"
           },
           {
             "type": "meter",
             "bind": "meters.rf2",
             "metric": "RF_LEVEL",
-            "label": "RF B"
+            "label": "RF B",
+            "caption": "B"
           },
           {
             "type": "meter",
@@ -6937,7 +7179,8 @@
             "label": "RF C",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
-            }
+            },
+            "caption": "C"
           },
           {
             "type": "meter",
@@ -6946,6 +7189,21 @@
             "label": "RF D",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
+            },
+            "caption": "D"
+          },
+          {
+            "type": "meter",
+            "bind": "x.shure-ad4q.status.interferenceOn",
+            "metric": "INTERFERENCE",
+            "label": "Interference",
+            "caption": "",
+            "shape": "strip",
+            "scale": {
+              "min": 0,
+              "max": 1,
+              "steps": 1,
+              "warnAt": 1
             }
           },
           {
@@ -6956,7 +7214,8 @@
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity",
               "notEquals": true
-            }
+            },
+            "caption": "AF"
           },
           {
             "type": "meter",
@@ -6966,18 +7225,19 @@
             "region": "footer",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
-            }
+            },
+            "caption": "AF"
           },
           {
             "type": "meter",
             "bind": "meters.lqi",
             "metric": "QUALITY",
-            "label": "Q",
-            "region": "footer",
+            "label": "Quality",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity",
               "notEquals": true
-            }
+            },
+            "caption": "Q"
           },
           {
             "type": "value",
@@ -6992,7 +7252,7 @@
             "label": "Interf.",
             "tone": "warning",
             "on": "DETECTED",
-            "region": "cells"
+            "region": "detail"
           },
           {
             "type": "value",
@@ -7494,13 +7754,15 @@
             "type": "meter",
             "bind": "meters.rf1",
             "metric": "RF_LEVEL",
-            "label": "RF A"
+            "label": "RF A",
+            "caption": "A"
           },
           {
             "type": "meter",
             "bind": "meters.rf2",
             "metric": "RF_LEVEL",
-            "label": "RF B"
+            "label": "RF B",
+            "caption": "B"
           },
           {
             "type": "meter",
@@ -7509,7 +7771,8 @@
             "label": "RF C",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
-            }
+            },
+            "caption": "C"
           },
           {
             "type": "meter",
@@ -7518,6 +7781,21 @@
             "label": "RF D",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
+            },
+            "caption": "D"
+          },
+          {
+            "type": "meter",
+            "bind": "x.shure-ad4q.status.interferenceOn",
+            "metric": "INTERFERENCE",
+            "label": "Interference",
+            "caption": "",
+            "shape": "strip",
+            "scale": {
+              "min": 0,
+              "max": 1,
+              "steps": 1,
+              "warnAt": 1
             }
           },
           {
@@ -7528,7 +7806,8 @@
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity",
               "notEquals": true
-            }
+            },
+            "caption": "AF"
           },
           {
             "type": "meter",
@@ -7538,18 +7817,19 @@
             "region": "footer",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
-            }
+            },
+            "caption": "AF"
           },
           {
             "type": "meter",
             "bind": "meters.lqi",
             "metric": "QUALITY",
-            "label": "Q",
-            "region": "footer",
+            "label": "Quality",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity",
               "notEquals": true
-            }
+            },
+            "caption": "Q"
           },
           {
             "type": "value",
@@ -7564,7 +7844,7 @@
             "label": "Interf.",
             "tone": "warning",
             "on": "DETECTED",
-            "region": "cells"
+            "region": "detail"
           },
           {
             "type": "value",
@@ -8066,13 +8346,15 @@
             "type": "meter",
             "bind": "meters.rf1",
             "metric": "RF_LEVEL",
-            "label": "RF A"
+            "label": "RF A",
+            "caption": "A"
           },
           {
             "type": "meter",
             "bind": "meters.rf2",
             "metric": "RF_LEVEL",
-            "label": "RF B"
+            "label": "RF B",
+            "caption": "B"
           },
           {
             "type": "meter",
@@ -8081,7 +8363,8 @@
             "label": "RF C",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
-            }
+            },
+            "caption": "C"
           },
           {
             "type": "meter",
@@ -8090,6 +8373,21 @@
             "label": "RF D",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
+            },
+            "caption": "D"
+          },
+          {
+            "type": "meter",
+            "bind": "x.shure-ad4q.status.interferenceOn",
+            "metric": "INTERFERENCE",
+            "label": "Interference",
+            "caption": "",
+            "shape": "strip",
+            "scale": {
+              "min": 0,
+              "max": 1,
+              "steps": 1,
+              "warnAt": 1
             }
           },
           {
@@ -8100,7 +8398,8 @@
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity",
               "notEquals": true
-            }
+            },
+            "caption": "AF"
           },
           {
             "type": "meter",
@@ -8110,18 +8409,19 @@
             "region": "footer",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
-            }
+            },
+            "caption": "AF"
           },
           {
             "type": "meter",
             "bind": "meters.lqi",
             "metric": "QUALITY",
-            "label": "Q",
-            "region": "footer",
+            "label": "Quality",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity",
               "notEquals": true
-            }
+            },
+            "caption": "Q"
           },
           {
             "type": "value",
@@ -8136,7 +8436,7 @@
             "label": "Interf.",
             "tone": "warning",
             "on": "DETECTED",
-            "region": "cells"
+            "region": "detail"
           },
           {
             "type": "value",
@@ -8638,13 +8938,15 @@
             "type": "meter",
             "bind": "meters.rf1",
             "metric": "RF_LEVEL",
-            "label": "RF A"
+            "label": "RF A",
+            "caption": "A"
           },
           {
             "type": "meter",
             "bind": "meters.rf2",
             "metric": "RF_LEVEL",
-            "label": "RF B"
+            "label": "RF B",
+            "caption": "B"
           },
           {
             "type": "meter",
@@ -8653,7 +8955,8 @@
             "label": "RF C",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
-            }
+            },
+            "caption": "C"
           },
           {
             "type": "meter",
@@ -8662,6 +8965,21 @@
             "label": "RF D",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
+            },
+            "caption": "D"
+          },
+          {
+            "type": "meter",
+            "bind": "x.shure-ad4q.status.interferenceOn",
+            "metric": "INTERFERENCE",
+            "label": "Interference",
+            "caption": "",
+            "shape": "strip",
+            "scale": {
+              "min": 0,
+              "max": 1,
+              "steps": 1,
+              "warnAt": 1
             }
           },
           {
@@ -8672,7 +8990,8 @@
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity",
               "notEquals": true
-            }
+            },
+            "caption": "AF"
           },
           {
             "type": "meter",
@@ -8682,18 +9001,19 @@
             "region": "footer",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
-            }
+            },
+            "caption": "AF"
           },
           {
             "type": "meter",
             "bind": "meters.lqi",
             "metric": "QUALITY",
-            "label": "Q",
-            "region": "footer",
+            "label": "Quality",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity",
               "notEquals": true
-            }
+            },
+            "caption": "Q"
           },
           {
             "type": "value",
@@ -8708,7 +9028,7 @@
             "label": "Interf.",
             "tone": "warning",
             "on": "DETECTED",
-            "region": "cells"
+            "region": "detail"
           },
           {
             "type": "value",
@@ -9210,13 +9530,15 @@
             "type": "meter",
             "bind": "meters.rf1",
             "metric": "RF_LEVEL",
-            "label": "RF A"
+            "label": "RF A",
+            "caption": "A"
           },
           {
             "type": "meter",
             "bind": "meters.rf2",
             "metric": "RF_LEVEL",
-            "label": "RF B"
+            "label": "RF B",
+            "caption": "B"
           },
           {
             "type": "meter",
@@ -9225,7 +9547,8 @@
             "label": "RF C",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
-            }
+            },
+            "caption": "C"
           },
           {
             "type": "meter",
@@ -9234,6 +9557,21 @@
             "label": "RF D",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
+            },
+            "caption": "D"
+          },
+          {
+            "type": "meter",
+            "bind": "x.shure-ad4q.status.interferenceOn",
+            "metric": "INTERFERENCE",
+            "label": "Interference",
+            "caption": "",
+            "shape": "strip",
+            "scale": {
+              "min": 0,
+              "max": 1,
+              "steps": 1,
+              "warnAt": 1
             }
           },
           {
@@ -9244,7 +9582,8 @@
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity",
               "notEquals": true
-            }
+            },
+            "caption": "AF"
           },
           {
             "type": "meter",
@@ -9254,18 +9593,19 @@
             "region": "footer",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
-            }
+            },
+            "caption": "AF"
           },
           {
             "type": "meter",
             "bind": "meters.lqi",
             "metric": "QUALITY",
-            "label": "Q",
-            "region": "footer",
+            "label": "Quality",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity",
               "notEquals": true
-            }
+            },
+            "caption": "Q"
           },
           {
             "type": "value",
@@ -9280,7 +9620,7 @@
             "label": "Interf.",
             "tone": "warning",
             "on": "DETECTED",
-            "region": "cells"
+            "region": "detail"
           },
           {
             "type": "value",
@@ -9782,13 +10122,15 @@
             "type": "meter",
             "bind": "meters.rf1",
             "metric": "RF_LEVEL",
-            "label": "RF A"
+            "label": "RF A",
+            "caption": "A"
           },
           {
             "type": "meter",
             "bind": "meters.rf2",
             "metric": "RF_LEVEL",
-            "label": "RF B"
+            "label": "RF B",
+            "caption": "B"
           },
           {
             "type": "meter",
@@ -9797,7 +10139,8 @@
             "label": "RF C",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
-            }
+            },
+            "caption": "C"
           },
           {
             "type": "meter",
@@ -9806,6 +10149,21 @@
             "label": "RF D",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
+            },
+            "caption": "D"
+          },
+          {
+            "type": "meter",
+            "bind": "x.shure-ad4q.status.interferenceOn",
+            "metric": "INTERFERENCE",
+            "label": "Interference",
+            "caption": "",
+            "shape": "strip",
+            "scale": {
+              "min": 0,
+              "max": 1,
+              "steps": 1,
+              "warnAt": 1
             }
           },
           {
@@ -9816,7 +10174,8 @@
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity",
               "notEquals": true
-            }
+            },
+            "caption": "AF"
           },
           {
             "type": "meter",
@@ -9826,18 +10185,19 @@
             "region": "footer",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
-            }
+            },
+            "caption": "AF"
           },
           {
             "type": "meter",
             "bind": "meters.lqi",
             "metric": "QUALITY",
-            "label": "Q",
-            "region": "footer",
+            "label": "Quality",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity",
               "notEquals": true
-            }
+            },
+            "caption": "Q"
           },
           {
             "type": "value",
@@ -9852,7 +10212,7 @@
             "label": "Interf.",
             "tone": "warning",
             "on": "DETECTED",
-            "region": "cells"
+            "region": "detail"
           },
           {
             "type": "value",
@@ -10354,13 +10714,15 @@
             "type": "meter",
             "bind": "meters.rf1",
             "metric": "RF_LEVEL",
-            "label": "RF A"
+            "label": "RF A",
+            "caption": "A"
           },
           {
             "type": "meter",
             "bind": "meters.rf2",
             "metric": "RF_LEVEL",
-            "label": "RF B"
+            "label": "RF B",
+            "caption": "B"
           },
           {
             "type": "meter",
@@ -10369,7 +10731,8 @@
             "label": "RF C",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
-            }
+            },
+            "caption": "C"
           },
           {
             "type": "meter",
@@ -10378,6 +10741,21 @@
             "label": "RF D",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
+            },
+            "caption": "D"
+          },
+          {
+            "type": "meter",
+            "bind": "x.shure-ad4q.status.interferenceOn",
+            "metric": "INTERFERENCE",
+            "label": "Interference",
+            "caption": "",
+            "shape": "strip",
+            "scale": {
+              "min": 0,
+              "max": 1,
+              "steps": 1,
+              "warnAt": 1
             }
           },
           {
@@ -10388,7 +10766,8 @@
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity",
               "notEquals": true
-            }
+            },
+            "caption": "AF"
           },
           {
             "type": "meter",
@@ -10398,18 +10777,19 @@
             "region": "footer",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
-            }
+            },
+            "caption": "AF"
           },
           {
             "type": "meter",
             "bind": "meters.lqi",
             "metric": "QUALITY",
-            "label": "Q",
-            "region": "footer",
+            "label": "Quality",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity",
               "notEquals": true
-            }
+            },
+            "caption": "Q"
           },
           {
             "type": "value",
@@ -10424,7 +10804,7 @@
             "label": "Interf.",
             "tone": "warning",
             "on": "DETECTED",
-            "region": "cells"
+            "region": "detail"
           },
           {
             "type": "value",
@@ -10926,13 +11306,15 @@
             "type": "meter",
             "bind": "meters.rf1",
             "metric": "RF_LEVEL",
-            "label": "RF A"
+            "label": "RF A",
+            "caption": "A"
           },
           {
             "type": "meter",
             "bind": "meters.rf2",
             "metric": "RF_LEVEL",
-            "label": "RF B"
+            "label": "RF B",
+            "caption": "B"
           },
           {
             "type": "meter",
@@ -10941,7 +11323,8 @@
             "label": "RF C",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
-            }
+            },
+            "caption": "C"
           },
           {
             "type": "meter",
@@ -10950,6 +11333,21 @@
             "label": "RF D",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
+            },
+            "caption": "D"
+          },
+          {
+            "type": "meter",
+            "bind": "x.shure-ad4q.status.interferenceOn",
+            "metric": "INTERFERENCE",
+            "label": "Interference",
+            "caption": "",
+            "shape": "strip",
+            "scale": {
+              "min": 0,
+              "max": 1,
+              "steps": 1,
+              "warnAt": 1
             }
           },
           {
@@ -10960,7 +11358,8 @@
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity",
               "notEquals": true
-            }
+            },
+            "caption": "AF"
           },
           {
             "type": "meter",
@@ -10970,18 +11369,19 @@
             "region": "footer",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
-            }
+            },
+            "caption": "AF"
           },
           {
             "type": "meter",
             "bind": "meters.lqi",
             "metric": "QUALITY",
-            "label": "Q",
-            "region": "footer",
+            "label": "Quality",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity",
               "notEquals": true
-            }
+            },
+            "caption": "Q"
           },
           {
             "type": "value",
@@ -10996,7 +11396,7 @@
             "label": "Interf.",
             "tone": "warning",
             "on": "DETECTED",
-            "region": "cells"
+            "region": "detail"
           },
           {
             "type": "value",
@@ -11498,13 +11898,15 @@
             "type": "meter",
             "bind": "meters.rf1",
             "metric": "RF_LEVEL",
-            "label": "RF A"
+            "label": "RF A",
+            "caption": "A"
           },
           {
             "type": "meter",
             "bind": "meters.rf2",
             "metric": "RF_LEVEL",
-            "label": "RF B"
+            "label": "RF B",
+            "caption": "B"
           },
           {
             "type": "meter",
@@ -11513,7 +11915,8 @@
             "label": "RF C",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
-            }
+            },
+            "caption": "C"
           },
           {
             "type": "meter",
@@ -11522,6 +11925,21 @@
             "label": "RF D",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
+            },
+            "caption": "D"
+          },
+          {
+            "type": "meter",
+            "bind": "x.shure-ad4q.status.interferenceOn",
+            "metric": "INTERFERENCE",
+            "label": "Interference",
+            "caption": "",
+            "shape": "strip",
+            "scale": {
+              "min": 0,
+              "max": 1,
+              "steps": 1,
+              "warnAt": 1
             }
           },
           {
@@ -11532,7 +11950,8 @@
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity",
               "notEquals": true
-            }
+            },
+            "caption": "AF"
           },
           {
             "type": "meter",
@@ -11542,18 +11961,19 @@
             "region": "footer",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
-            }
+            },
+            "caption": "AF"
           },
           {
             "type": "meter",
             "bind": "meters.lqi",
             "metric": "QUALITY",
-            "label": "Q",
-            "region": "footer",
+            "label": "Quality",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity",
               "notEquals": true
-            }
+            },
+            "caption": "Q"
           },
           {
             "type": "value",
@@ -11568,7 +11988,7 @@
             "label": "Interf.",
             "tone": "warning",
             "on": "DETECTED",
-            "region": "cells"
+            "region": "detail"
           },
           {
             "type": "value",
@@ -12070,13 +12490,15 @@
             "type": "meter",
             "bind": "meters.rf1",
             "metric": "RF_LEVEL",
-            "label": "RF A"
+            "label": "RF A",
+            "caption": "A"
           },
           {
             "type": "meter",
             "bind": "meters.rf2",
             "metric": "RF_LEVEL",
-            "label": "RF B"
+            "label": "RF B",
+            "caption": "B"
           },
           {
             "type": "meter",
@@ -12085,7 +12507,8 @@
             "label": "RF C",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
-            }
+            },
+            "caption": "C"
           },
           {
             "type": "meter",
@@ -12094,6 +12517,21 @@
             "label": "RF D",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
+            },
+            "caption": "D"
+          },
+          {
+            "type": "meter",
+            "bind": "x.shure-ad4q.status.interferenceOn",
+            "metric": "INTERFERENCE",
+            "label": "Interference",
+            "caption": "",
+            "shape": "strip",
+            "scale": {
+              "min": 0,
+              "max": 1,
+              "steps": 1,
+              "warnAt": 1
             }
           },
           {
@@ -12104,7 +12542,8 @@
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity",
               "notEquals": true
-            }
+            },
+            "caption": "AF"
           },
           {
             "type": "meter",
@@ -12114,18 +12553,19 @@
             "region": "footer",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
-            }
+            },
+            "caption": "AF"
           },
           {
             "type": "meter",
             "bind": "meters.lqi",
             "metric": "QUALITY",
-            "label": "Q",
-            "region": "footer",
+            "label": "Quality",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity",
               "notEquals": true
-            }
+            },
+            "caption": "Q"
           },
           {
             "type": "value",
@@ -12140,7 +12580,7 @@
             "label": "Interf.",
             "tone": "warning",
             "on": "DETECTED",
-            "region": "cells"
+            "region": "detail"
           },
           {
             "type": "value",
@@ -12642,13 +13082,15 @@
             "type": "meter",
             "bind": "meters.rf1",
             "metric": "RF_LEVEL",
-            "label": "RF A"
+            "label": "RF A",
+            "caption": "A"
           },
           {
             "type": "meter",
             "bind": "meters.rf2",
             "metric": "RF_LEVEL",
-            "label": "RF B"
+            "label": "RF B",
+            "caption": "B"
           },
           {
             "type": "meter",
@@ -12657,7 +13099,8 @@
             "label": "RF C",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
-            }
+            },
+            "caption": "C"
           },
           {
             "type": "meter",
@@ -12666,6 +13109,21 @@
             "label": "RF D",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
+            },
+            "caption": "D"
+          },
+          {
+            "type": "meter",
+            "bind": "x.shure-ad4q.status.interferenceOn",
+            "metric": "INTERFERENCE",
+            "label": "Interference",
+            "caption": "",
+            "shape": "strip",
+            "scale": {
+              "min": 0,
+              "max": 1,
+              "steps": 1,
+              "warnAt": 1
             }
           },
           {
@@ -12676,7 +13134,8 @@
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity",
               "notEquals": true
-            }
+            },
+            "caption": "AF"
           },
           {
             "type": "meter",
@@ -12686,18 +13145,19 @@
             "region": "footer",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
-            }
+            },
+            "caption": "AF"
           },
           {
             "type": "meter",
             "bind": "meters.lqi",
             "metric": "QUALITY",
-            "label": "Q",
-            "region": "footer",
+            "label": "Quality",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity",
               "notEquals": true
-            }
+            },
+            "caption": "Q"
           },
           {
             "type": "value",
@@ -12712,7 +13172,7 @@
             "label": "Interf.",
             "tone": "warning",
             "on": "DETECTED",
-            "region": "cells"
+            "region": "detail"
           },
           {
             "type": "value",
@@ -13214,13 +13674,15 @@
             "type": "meter",
             "bind": "meters.rf1",
             "metric": "RF_LEVEL",
-            "label": "RF A"
+            "label": "RF A",
+            "caption": "A"
           },
           {
             "type": "meter",
             "bind": "meters.rf2",
             "metric": "RF_LEVEL",
-            "label": "RF B"
+            "label": "RF B",
+            "caption": "B"
           },
           {
             "type": "meter",
@@ -13229,7 +13691,8 @@
             "label": "RF C",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
-            }
+            },
+            "caption": "C"
           },
           {
             "type": "meter",
@@ -13238,6 +13701,21 @@
             "label": "RF D",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
+            },
+            "caption": "D"
+          },
+          {
+            "type": "meter",
+            "bind": "x.shure-ad4q.status.interferenceOn",
+            "metric": "INTERFERENCE",
+            "label": "Interference",
+            "caption": "",
+            "shape": "strip",
+            "scale": {
+              "min": 0,
+              "max": 1,
+              "steps": 1,
+              "warnAt": 1
             }
           },
           {
@@ -13248,7 +13726,8 @@
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity",
               "notEquals": true
-            }
+            },
+            "caption": "AF"
           },
           {
             "type": "meter",
@@ -13258,18 +13737,19 @@
             "region": "footer",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
-            }
+            },
+            "caption": "AF"
           },
           {
             "type": "meter",
             "bind": "meters.lqi",
             "metric": "QUALITY",
-            "label": "Q",
-            "region": "footer",
+            "label": "Quality",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity",
               "notEquals": true
-            }
+            },
+            "caption": "Q"
           },
           {
             "type": "value",
@@ -13284,7 +13764,7 @@
             "label": "Interf.",
             "tone": "warning",
             "on": "DETECTED",
-            "region": "cells"
+            "region": "detail"
           },
           {
             "type": "value",
@@ -13786,13 +14266,15 @@
             "type": "meter",
             "bind": "meters.rf1",
             "metric": "RF_LEVEL",
-            "label": "RF A"
+            "label": "RF A",
+            "caption": "A"
           },
           {
             "type": "meter",
             "bind": "meters.rf2",
             "metric": "RF_LEVEL",
-            "label": "RF B"
+            "label": "RF B",
+            "caption": "B"
           },
           {
             "type": "meter",
@@ -13801,7 +14283,8 @@
             "label": "RF C",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
-            }
+            },
+            "caption": "C"
           },
           {
             "type": "meter",
@@ -13810,6 +14293,21 @@
             "label": "RF D",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
+            },
+            "caption": "D"
+          },
+          {
+            "type": "meter",
+            "bind": "x.shure-ad4q.status.interferenceOn",
+            "metric": "INTERFERENCE",
+            "label": "Interference",
+            "caption": "",
+            "shape": "strip",
+            "scale": {
+              "min": 0,
+              "max": 1,
+              "steps": 1,
+              "warnAt": 1
             }
           },
           {
@@ -13820,7 +14318,8 @@
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity",
               "notEquals": true
-            }
+            },
+            "caption": "AF"
           },
           {
             "type": "meter",
@@ -13830,18 +14329,19 @@
             "region": "footer",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
-            }
+            },
+            "caption": "AF"
           },
           {
             "type": "meter",
             "bind": "meters.lqi",
             "metric": "QUALITY",
-            "label": "Q",
-            "region": "footer",
+            "label": "Quality",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity",
               "notEquals": true
-            }
+            },
+            "caption": "Q"
           },
           {
             "type": "value",
@@ -13856,7 +14356,7 @@
             "label": "Interf.",
             "tone": "warning",
             "on": "DETECTED",
-            "region": "cells"
+            "region": "detail"
           },
           {
             "type": "value",
@@ -14358,13 +14858,15 @@
             "type": "meter",
             "bind": "meters.rf1",
             "metric": "RF_LEVEL",
-            "label": "RF A"
+            "label": "RF A",
+            "caption": "A"
           },
           {
             "type": "meter",
             "bind": "meters.rf2",
             "metric": "RF_LEVEL",
-            "label": "RF B"
+            "label": "RF B",
+            "caption": "B"
           },
           {
             "type": "meter",
@@ -14373,7 +14875,8 @@
             "label": "RF C",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
-            }
+            },
+            "caption": "C"
           },
           {
             "type": "meter",
@@ -14382,6 +14885,21 @@
             "label": "RF D",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
+            },
+            "caption": "D"
+          },
+          {
+            "type": "meter",
+            "bind": "x.shure-ad4q.status.interferenceOn",
+            "metric": "INTERFERENCE",
+            "label": "Interference",
+            "caption": "",
+            "shape": "strip",
+            "scale": {
+              "min": 0,
+              "max": 1,
+              "steps": 1,
+              "warnAt": 1
             }
           },
           {
@@ -14392,7 +14910,8 @@
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity",
               "notEquals": true
-            }
+            },
+            "caption": "AF"
           },
           {
             "type": "meter",
@@ -14402,18 +14921,19 @@
             "region": "footer",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity"
-            }
+            },
+            "caption": "AF"
           },
           {
             "type": "meter",
             "bind": "meters.lqi",
             "metric": "QUALITY",
-            "label": "Q",
-            "region": "footer",
+            "label": "Quality",
             "visibleWhen": {
               "bind": "x.shure-ad4q.quadversity",
               "notEquals": true
-            }
+            },
+            "caption": "Q"
           },
           {
             "type": "value",
@@ -14428,7 +14948,7 @@
             "label": "Interf.",
             "tone": "warning",
             "on": "DETECTED",
-            "region": "cells"
+            "region": "detail"
           },
           {
             "type": "value",

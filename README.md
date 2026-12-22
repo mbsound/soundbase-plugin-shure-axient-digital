@@ -60,9 +60,9 @@ choose.
 | HD mode (AD4Q/AD4D), transmission mode (ANX4) | device settings | yes; the unit restarts itself (about 30 s off the air) and unpairs its transmitters, which need an IR sync again. The plugin reconnects on its own |
 | Quadversity | device settings | no: the receiver refuses it over the network, so it is shown only |
 | RF level, audio level | channel meter | read-only |
-| Transmitter being received: model, name, battery with runtime, power, audio state, lock, talk switch | channel card, list view | read-only |
+| Transmitter being received: model, name, battery with runtime, power, audio state, lock, talk switch | channel card, list view | read-only. A transmitter on primary cells reports no charge, only its five bars: the card draws them as a gauge, low at the last bar |
 | Last transmitter synced to the channel: slot, serial, model, name | list view | read-only |
-| Interference, encryption mismatch, unregistered transmitter | channel card | read-only |
+| Interference (a lamp over the RF bars), encryption mismatch, unregistered transmitter | channel card, list view | read-only |
 | Transmitters linked over ShowLink: name and whether each is online | list view | read-only |
 | Quadversity: four RF meters and antenna dots | channel card | read-only; shown while the channel receives on four antennas |
 | Frequency diversity combining: one merged card for the pair | channel card | the host draws channels 1+2 or 3+4 as one card; the even channel's frequency is the pair's second frequency |
@@ -122,8 +122,9 @@ antenna power faults and RF overload.
 A channel receiving on four antennas (the AD4Q's Quadversity, or an ANX4 channel
 whose antenna selection is Quadversity) shows four RF meters and four antenna
 dots; on two antennas the card keeps two. The channel quality the unit's own
-display shows (0 to 5) is a bar under the meters on two antennas and, where the
-four RF meters leave the footer to the audio bar, a cell ("Q 5") on four. A
+display shows (0 to 5) is a fourth column beside the audio on two antennas and,
+where the four RF meters leave the footer to the audio bar, a cell ("Q 5") on
+four. A lamp over the RF bars lights while the unit reports interference. A
 channel in frequency diversity
 **Combining** pairs with the next (1 with 2, 3 with 4): SoundBase draws the pair
 as one card, and the even channel's frequency is the pair's second frequency,

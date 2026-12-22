@@ -32,14 +32,14 @@
     "ad4q": "node scripts/ad4q.mjs"
   },
   "dependencies": {
-    "@soundbase/plugin-contract": "^0.14.0",
-    "@soundbase/plugin-shell": "^0.14.0"
+    "@soundbase/plugin-contract": "^0.15.0",
+    "@soundbase/plugin-shell": "^0.15.0"
   },
   "soundbase": {
     "template": {
       "name": "soundbase-plugin-template",
-      "version": "1.0.22"
+      "version": "1.0.25"
     },
-    "generatedFrom": "5491de8d0a287400efec189699d769222975cec4"
+    "generatedFrom": "0cfcc56201cf96cf161853a6d50bb90dde91bd0e"
   }
 }
