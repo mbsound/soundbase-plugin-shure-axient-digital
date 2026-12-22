@@ -164,6 +164,8 @@ export const NET_ID_PREFIX = 'net:';
 export const SIM_DEVICE_ID = 'sim:ad4q';
 export const SIM_ANX4_DEVICE_ID = 'sim:anx4';
 const SIM_ANX4_CHANNELS = 4;
+/** The address the simulated ANX4 is listed at, distinct from the AD4Q's so the host takes both. */
+const SIM_ANX4_HOST = '127.0.0.2';
 const isSimulatedDevice = (device) => String(device?.id ?? '').startsWith('sim:') || device?.config?.simulated === true;
 
 // One unit is one device to the host: its product declares both channel monitoring and the
@@ -500,12 +502,14 @@ export async function discoverDevices(pluginConfig = {}) {
       transport: { kind: 'simulated', host: '127.0.0.1', port: ad4q.controlPort },
       config: { host: '127.0.0.1', simulated: true },
     });
+    // the host keeps one device per address, so the second simulated unit is listed at a second
+    // loopback address. It is a label only: a simulated device is always reached on 127.0.0.1
     found.push({
       id: SIM_ANX4_DEVICE_ID,
       name: 'ANX4 (simulated)',
       product: PRODUCT_ANX4(SIM_ANX4_CHANNELS),
-      transport: { kind: 'simulated', host: '127.0.0.1', port: anx4.controlPort },
-      config: { host: '127.0.0.1', simulated: true },
+      transport: { kind: 'simulated', host: SIM_ANX4_HOST, port: anx4.controlPort },
+      config: { host: SIM_ANX4_HOST, simulated: true },
     });
   } else if (simulators) {
     await stopSimulator();
@@ -729,12 +733,17 @@ export const propertyDescriptors = ({ model, anx4 = isAnx4(model), quickToggles 
     // The ANX4 has neither Quadversity nor the antenna-bias flag at the AD4Q's address
     ...(isAd4d(model) || anx4 ? [] : [unitProp('quadversity', 'Quadversity', { type: 'string' }, { ...receiver, access: 'readOnly' })]),
     // Antennas (ANX4): each antenna pair's band and where its tuning range starts; the range it
-    // ends up with is shown beside them. DC power on the inputs sits here too
-    ...(anx4 ? ENGINES.flatMap(({ pair }) => [
-      unitProp(`antennaBand${pair}`, `Antennas ${pair[0]}/${pair[1]}: band`, { type: 'enum', options: [...ANX4_BANDS] }, antennas),
-      unitProp(`tuningStart${pair}`, `Antennas ${pair[0]}/${pair[1]}: tuning range start`, tuningStart, antennas),
-      unitProp(`tuningRange${pair}`, `Antennas ${pair[0]}/${pair[1]}: tuning range`, { type: 'string' }, { ...antennas, access: 'readOnly' }),
-    ]) : []),
+    // ends up with is shown below them. DC power on the inputs sits here too. The dialog flows a
+    // section's rows into two columns, so a pair's band and start share a row, one pair per row,
+    // which keeps the two bands in one column and the two starts in the other
+    ...(anx4 ? [
+      ...ENGINES.flatMap(({ pair }) => [
+        unitProp(`antennaBand${pair}`, `Antennas ${pair[0]}/${pair[1]}: band`, { type: 'enum', options: [...ANX4_BANDS] }, antennas),
+        unitProp(`tuningStart${pair}`, `Antennas ${pair[0]}/${pair[1]}: tuning range start`, tuningStart, antennas),
+      ]),
+      ...ENGINES.map(({ pair }) =>
+        unitProp(`tuningRange${pair}`, `Antennas ${pair[0]}/${pair[1]}: tuning range`, { type: 'string' }, { ...antennas, access: 'readOnly' })),
+    ] : []),
     unitProp('antennaBias', 'Antenna bias', { type: 'boolean' }, anx4 ? antennas : receiver),
     // the unit's fan setting, and the TV channel width its display's TV number assumes
     unitProp('fanMode', 'Fan', { type: 'enum', options: [...FAN_MODES] }, receiver),

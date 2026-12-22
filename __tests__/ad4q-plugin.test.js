@@ -245,7 +245,7 @@ test('the settings dialog is laid out in sections: every row named, every sectio
     assert.ok(under('dante').includes('danteDeviceName'));
     assert.ok(under('receiver').includes('tvFormat') && under('panel').includes('displaySleep'));
     if (args.anx4) {
-      assert.deepEqual(under('antennas'), ['antennaBandAB', 'tuningStartAB', 'tuningRangeAB', 'antennaBandCD', 'tuningStartCD', 'tuningRangeCD', 'antennaBias']);
+      assert.deepEqual(under('antennas'), ['antennaBandAB', 'tuningStartAB', 'antennaBandCD', 'tuningStartCD', 'tuningRangeAB', 'tuningRangeCD', 'antennaBias']);
       assert.ok(under('rf').includes('band') && rows.find((p) => p.id === 'band').scope === 'channel', 'an ANX4 chooses the band per channel');
       assert.ok(under('headphones').includes('headphoneChannel') && under('panel').includes('screenTheme'));
       assert.ok(!rows.some((p) => p.id === 'displayInvert' || p.id === 'danteChannelName'));
@@ -345,6 +345,9 @@ test('a discovered unit carries its own address, and no add-by-address form is o
   assert.equal(manifest.deviceConfigFields, undefined);
   const found = (await discoverDevices({})).find((d) => d.id === SIM_DEVICE_ID);
   assert.equal(found.config.host, '127.0.0.1', 'discovery supplies the address');
+  // the host keeps one device per address: the two simulated units are listed at different ones
+  const anx4Row = (await discoverDevices({})).find((d) => d.id === SIM_ANX4_DEVICE_ID);
+  assert.notEqual(anx4Row.config.host, found.config.host, 'the simulated ANX4 has an address of its own');
   assert.equal(resolveHost({ id: 'net:10.10.1.175', config: {} }), '10.10.1.175', 'the id alone names the unit');
   assert.throws(() => resolveHost({ id: 'net:not-an-ip', config: {} }), /needs an IP address/);
   assert.throws(() => resolveHost({ id: 'x', config: { host: 'ad4q.local' } }), /not an IPv4 address/);
