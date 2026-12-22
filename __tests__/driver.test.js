@@ -9,7 +9,7 @@ import { SlpBrowser } from '../driver/acn/slp.js';
 import { AcnSession } from '../driver/acn/session.js';
 import { FakeAd4q } from '../driver/fake/fake-ad4q.js';
 import { CH, DEV, KEY, chanAddr, channelsFor, decodeUint, encodeString, isReceiverAdvert, modelOf, isLicensedModel } from '../driver/ad4q/properties.js';
-import { DMP, strBatch } from '../driver/acn/pdu.js';
+import { DMP, dmpPdu, strBatch } from '../driver/acn/pdu.js';
 import { SCAN_OBJ, configEntries, planScan } from '../driver/ad4q/scan.js';
 
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -725,6 +725,50 @@ test('closing a session while its socket binds rejects the pending connection', 
   await session.close();
   await assert.rejects(connecting, /closed while binding/);
   assert.equal(session.socket, null);
+});
+
+test('a session keeps working once its sequence numbers pass 0xffff, in both directions', async (t) => {
+  const fake = new FakeAd4q({ devChan: 0xfff0 });
+  await fake.listen();
+  const session = new AcnSession({
+    host: '127.0.0.1',
+    port: fake.controlPort,
+    deviceCid: fake.cid,
+    localIp: '127.0.0.1',
+    advert: false,
+    channel: 0xfff0,
+    timings: { sendGapMs: 2, connectTimeoutMs: 4000, sendTimeoutMs: 800 },
+  });
+  session.on('error', () => {});
+  t.after(async () => {
+    await session.close();
+    await fake.stop();
+  });
+  await session.connect();
+
+  const until = async (what, done) => {
+    for (const deadline = Date.now() + 800; !done(); await delay(2)) assert.ok(Date.now() < deadline, what);
+  };
+  let replies = 0;
+  session.on('dmp', (pdu) => { if (pdu.vector === DMP.GET_REPLY) replies += 1; });
+  const read = async (label) => {
+    const before = replies;
+    await session.send(dmpPdu(DMP.GET, chanAddr(1, CH.GAIN_DB)));
+    await until(`${label} was not answered`, () => replies > before);
+  };
+  for (let i = 1; i <= 40; i += 1) await read(`read ${i}`);
+
+  const [ctl] = fake.controllers.values();
+  assert.ok(session.totalSeq > 0xffff && session.relSeq > 0xffff, 'our counters carried on past 0xffff');
+  assert.ok(ctl.relSeq > 0xffff, 'and so did the unit\'s');
+  assert.equal(fake.staleDrops, 0, 'no wrapper looked like one from the past');
+  await until('the unit\'s last wrapper was not acknowledged in full', () => ctl.acked === ctl.relSeq);
+  await until('our own sends were not cleared by the unit\'s acks', () => session.unacked.size === 0);
+
+  // a wrapper lost past 0xffff is sent again when the unit asks for it
+  fake.loseReliable = 1;
+  await read('the read that was lost');
+  assert.equal(fake.loseReliable, 0);
 });
 
 test('a component id the project remembers opens the session at once; a frame it does not match is found from its advert', async (t) => {

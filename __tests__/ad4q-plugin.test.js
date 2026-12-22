@@ -127,7 +127,8 @@ test('the product the adapter announces is declared in the manifest', () => {
 
 test('the AD4D is its own two-channel product, declared beside the AD4Q with the same layout', () => {
   const byId = Object.fromEntries(manifest.products.map((p) => [p.deviceTypeId, p]));
-  for (const p of manifest.products) assert.equal(p.capabilities.spectrumAnalyzer, /anx4-/.test(p.deviceTypeId) ? undefined : true, `${p.deviceTypeId}: the AD4Q and AD4D scan, the ANX4 not yet`);
+  // the receivers: the AD4Q and AD4D scan, the ANX4 not yet; a transmitter has no scan
+  for (const p of manifest.products.filter((x) => !/\/adx/.test(x.deviceTypeId))) assert.equal(p.capabilities.spectrumAnalyzer, /anx4-/.test(p.deviceTypeId) ? undefined : true, `${p.deviceTypeId}: the AD4Q and AD4D scan, the ANX4 not yet`);
   assert.equal(byId[PRODUCT].traits.channelCount, 4);
   assert.equal(byId[PRODUCT_AD4D].traits.channelCount, 2);
   assert.equal(byId[PRODUCT_AD4D].model.id, 'ad4d');
@@ -175,7 +176,9 @@ test('the ANX4 is a product per licensed channel count, 1 to 24, on the AD4Q til
     assert.deepEqual(sync, byId[PRODUCT].layout.channel.find((n) => n.type === 'group' && n.label === 'Sync presets'), 'the same presets on every model');
     assert.ok(p.layout.device.some((n) => n.type === 'group' && n.children.some((c) => c.propertyId === 'transmissionMode')), 'the ANX4 offers its transmission mode');
   }
-  assert.equal(manifest.products.length, 26);
+  // two receivers, the ANX4 at each licensed count, and the five ADX transmitters
+  assert.equal(manifest.products.length, 31);
+  assert.deepEqual(manifest.products.filter((p) => /\/adx/.test(p.deviceTypeId)).map((p) => p.model.name), ['ADX1', 'ADX1M', 'ADX2', 'ADX2FD', 'ADX3']);
   assert.ok(!byId[PRODUCT].layout.channel.some((n) => n.propertyId === 'transmitterPower'), 'the IR preset power sits in the sync presets now');
 });
 

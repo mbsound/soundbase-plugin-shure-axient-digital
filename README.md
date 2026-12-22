@@ -332,6 +332,41 @@ to firmware 1.2.18.0 or later before monitoring them**; that is the firmware the
 plugin was built against, and the older firmware has not been tried with these
 limits in place.
 
+## The ADX transmitters
+
+The plugin also serves the ADX1, ADX1M, ADX2, ADX2FD and ADX3 transmitters,
+each as a product of its own, reached through the AD610 access point they are
+on. An access point announces itself and every transmitter it carries in one
+reply, each transmitter with its own component id and a port of its own at the
+access point's address; discovery lists each as `<model and band> (via <access
+point>)`, named by its component id, so a transmitter that roams to another
+access point keeps its card. One can also be added by hand, with the access
+point's address and the transmitter's component id.
+
+One card shows the transmitter: battery (charge and minutes, or the five
+bars), frequency, gain, audio mute, RF power and the ShowLink level ("SL 4"),
+with RF mute, the talk switch, encryption and the linked receiver as lamps,
+and the band, group and channel, transmission mode and tone in the detail.
+The settings dialog carries every setting of the model, in sections that
+start folded:
+
+| Section | Settings |
+|---|---|
+| RF | frequency (25 kHz raster, inside the band and one of the ranges the transmitter reports it can tune; a frequency outside them is refused, not moved), RF mute, RF power (Normal, High, Low), transmission mode (Standard or High density), encryption; on the ADX2FD the second frequency and its switch |
+| Audio | gain (−12 to +21 dB), tone generator frequency and level, mute button mode; the ADX1's pad and polarity, the ADX1M's polarity, the ADX3's pad or boost, high-pass filter and phantom power |
+| ShowLink | ShowLink power, and the network ID in two steps: enter the new ID, then apply it, since the transmitter may leave this access point for another network |
+| Power | battery type; the ADX3 also shows whether it runs on its battery or the USB cable, and its charging state |
+| Unit | Device ID, Identify (the flash), locks; the ADX1M's button help |
+
+Every write is read back, and the card shows what the transmitter holds,
+whether or not that is what was asked. The transmitter's own alerts are a low
+battery and a low talk-switch battery.
+
+Nothing in the transmitter support has been run against a real ADX or AD610.
+The addresses and values come from the devices' own descriptions; the first
+things to confirm on a transmitter are a setting written and read back, a
+frequency change the linked receiver follows, and a clean leave.
+
 ## Known limits
 
 - **SoundBase cannot yet push coordinated frequencies to a plugin device** (SoundBase Desktop as of

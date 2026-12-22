@@ -11,6 +11,12 @@
 //     what makes the device answer it.
 //   - The device has a small receive buffer: reliable sends are paced and
 //     limited to a few in flight, or it drops some and eventually the session.
+//
+// With `proxied` (a transmitter reached through an AD610 access point): a
+// datagram from any other component at the access point's address is not this
+// session's; the device declares DMP too and wants its declaration answered on
+// its own channel; and the leave names the device's channel and our member
+// number in it, or the access point keeps the slot for minutes.
 
 import { randomBytes } from 'node:crypto';
 import dgram from 'node:dgram';
@@ -43,6 +49,11 @@ const u32 = (n) => {
   b.writeUInt32BE(n >>> 0, 0);
   return b;
 };
+const u16 = (n) => {
+  const b = Buffer.alloc(2);
+  b.writeUInt16BE(n & 0xffff, 0);
+  return b;
+};
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** A controller component id for one session: never one the device has seen before. */
@@ -65,7 +76,7 @@ export class AcnSession extends EventEmitter {
   /**
    * @param {{
    *   host: string, port: number, deviceCid: Buffer, localIp: string,
-   *   advert?: boolean, fctn?: string, uacn?: string, cid?: Buffer,
+   *   advert?: boolean, fctn?: string, uacn?: string, cid?: Buffer, channel?: number, proxied?: boolean,
    *   timings?: Partial<typeof DEFAULT_TIMINGS>,
    *   log?: (level: string, message: string) => void,
    * }} options
@@ -79,10 +90,16 @@ export class AcnSession extends EventEmitter {
     fctn = 'WWB6',
     uacn = 'WWB 6X',
     cid = null,
+    channel = null,
+    proxied = false,
     timings,
     log = () => {},
   }) {
     super();
+    this.proxied = proxied;
+    /** our member number on the device's channel, from its reciprocal JOIN */
+    this.memberId = null;
+    this.recipAssociated = false;
     this.host = host;
     this.port = port;
     this.deviceCid = deviceCid;
@@ -96,9 +113,11 @@ export class AcnSession extends EventEmitter {
     this.debug = process.env.AD4Q_DEBUG === '1';
 
     this.cid = cid ?? sessionCid();
-    this.ourChan = 0x8000 | (randomBytes(1)[0] << 4);
+    // a high random channel each session (`channel` fixes it, for tests)
+    this.ourChan = channel ?? (0x8000 | (randomBytes(1)[0] << 4));
     this.devChan = null;
-    this.totalSeq = (this.ourChan + 1) & 0xffff;
+    // 32-bit counters that start from the 16-bit channel and carry on past 0xffff
+    this.totalSeq = this.ourChan + 1;
     this.relSeq = this.ourChan;
     this.firstRelSeq = null;
     this.firstRel = true;
@@ -199,8 +218,8 @@ export class AcnSession extends EventEmitter {
 
   #sendReliable(blocks) {
     const total = this.totalSeq;
-    this.totalSeq = (this.totalSeq + 1) & 0xffff;
-    this.relSeq = (this.relSeq + 1) & 0xffff;
+    this.totalSeq = (this.totalSeq + 1) >>> 0;
+    this.relSeq = (this.relSeq + 1) >>> 0;
     this.firstRelSeq ??= this.relSeq;
     const trailer = this.firstRel ? WRAP_TRAILER_FIRST : undefined;
     this.firstRel = false;
@@ -213,7 +232,7 @@ export class AcnSession extends EventEmitter {
 
   #sendUnreliable(blocks, trailer) {
     const total = this.totalSeq;
-    this.totalSeq = (this.totalSeq + 1) & 0xffff;
+    this.totalSeq = (this.totalSeq + 1) >>> 0;
     this.#sendRaw(buildWrapper(this.cid, this.ourChan, total, this.relSeq, this.relSeq, blocks, false, trailer));
   }
 
@@ -272,6 +291,7 @@ export class AcnSession extends EventEmitter {
     try {
       const root = rootParse(data);
       if (!root) return;
+      if (this.proxied && !root.cid.equals(this.deviceCid)) return;
       for (const { vector, data: body } of sdtMessages(root.sdt)) this.#dispatch(vector, body);
       if (this.acceptedUs && this.sentAccept && this.devChan && !this.joined) this.#completeJoin();
     } catch (err) {
@@ -282,11 +302,14 @@ export class AcnSession extends EventEmitter {
 
   #dispatch(vector, data) {
     if (vector === SDT.JOIN_ACCEPT) {
+      if (this.proxied && (data.length < 18 || !data.subarray(0, 16).equals(this.cid) || data.readUInt16BE(16) !== this.ourChan)) return;
       this.acceptedUs = true;
       this.devChan = data.readUInt16BE(data.length - 2);
     } else if (vector === SDT.JOIN) {
+      if (this.proxied && (data.length < 30 || !data.subarray(0, 16).equals(this.cid))) return;
+      this.memberId = data.readUInt16BE(16);
       this.devChan = data.readUInt16BE(18);
-      const relSeq = data.readUInt32BE(26) & 0xffff;
+      const relSeq = data.readUInt32BE(26);
       this.devRel = relSeq;
       if (!this.sentAccept) {
         this.sentAccept = true;
@@ -295,7 +318,7 @@ export class AcnSession extends EventEmitter {
     } else if (vector === SDT.REL_WRAP || vector === SDT.UNREL_WRAP) {
       this.#onWrapper(vector === SDT.REL_WRAP, data);
     } else if (vector === SDT.NAK) {
-      if (data.length >= 24) this.#retransmit(data.readUInt16BE(22));
+      if (data.length >= 24) this.#retransmit(data.readUInt32BE(20));
     } else if (vector === SDT.LEAVING) {
       this.emit('leaving');
     } else if (vector === SDT.JOIN_REFUSE) {
@@ -306,10 +329,23 @@ export class AcnSession extends EventEmitter {
   #onWrapper(reliable, data) {
     const wrapper = parseWrapper(data);
     if (!wrapper) return;
-    if (reliable) this.devRel = wrapper.rel & 0xffff;
+    if (this.proxied && (!this.sentAccept || wrapper.chan !== this.devChan)) return;
+    if (reliable) this.devRel = wrapper.rel;
     for (const { proto, payload } of wrapper.blocks) {
       if (payload[0] === 0x70 && payload.length >= 7 && payload[2] === 0x0e) {
-        this.#onOurAck(payload.readUInt16BE(payload.length - 2));
+        this.#onOurAck(payload.readUInt32BE(payload.length - 4));
+      }
+      if (
+        this.proxied &&
+        !this.recipAssociated &&
+        payload.length >= 7 &&
+        payload[0] === 0x70 &&
+        payload[2] === 0x09 &&
+        payload.readUInt32BE(3) === DMP_PROTOCOL
+      ) {
+        // the device declares DMP too: answer on its channel, or its push side stays half open
+        this.recipAssociated = true;
+        this.#sendReliable([clientBlock(1, 1, this.devChan ?? 0, pduEncode(0x0a, null, u32(DMP_PROTOCOL)))]);
       }
       if (
         !this.ready &&
@@ -332,17 +368,17 @@ export class AcnSession extends EventEmitter {
   #onOurAck(ackSeq) {
     if (this.debug) this.log('debug', `ACK 0x${ackSeq.toString(16)} while unacked=[${[...this.unacked.keys()].map((q) => q.toString(16)).join(',')}]`);
     for (const seq of [...this.unacked.keys()]) {
-      if (((seq - ackSeq) & 0xffff) === 0 || ((ackSeq - seq) & 0xffff) < 0x8000) this.unacked.delete(seq);
+      if (((ackSeq - seq) >>> 0) < 0x80000000) this.unacked.delete(seq);
     }
   }
 
   #retransmit(missed) {
     const seqs = [...this.unacked.keys()]
-      .filter((seq) => ((seq - missed) & 0xffff) < 0x8000)
-      .sort((a, b) => ((a - missed) & 0xffff) - ((b - missed) & 0xffff));
+      .filter((seq) => ((seq - missed) >>> 0) < 0x80000000)
+      .sort((a, b) => ((a - missed) >>> 0) - ((b - missed) >>> 0));
     for (const seq of seqs) {
       const total = this.totalSeq;
-      this.totalSeq = (this.totalSeq + 1) & 0xffff;
+      this.totalSeq = (this.totalSeq + 1) >>> 0;
       const oldest = this.firstRelSeq ?? seq;
       this.#sendRaw(buildWrapper(this.cid, this.ourChan, total, seq, oldest, this.unacked.get(seq), true));
     }
@@ -367,14 +403,16 @@ export class AcnSession extends EventEmitter {
       if (this.joined && this.devChan && this.socket) {
         // this device's own teardown sequence: disassociate, leave, then leave the root
         for (let i = 0; i < 2; i += 1) {
-          this.#sendReliable([clientBlock(1, 1, 0, pduEncode(0x0c, null, u32(0x102)))]);
+          this.#sendReliable([clientBlock(1, 1, 0, pduEncode(0x0c, null, u32(this.proxied ? DMP_PROTOCOL : 0x102)))]);
           this.#sendReliable([clientBlock(1, 1, 0, pduEncode(7, null, Buffer.alloc(0)))]);
           await sleep(50);
         }
-        const leave = rootWrap(
-          this.cid,
-          pduEncode(8, null, Buffer.concat([this.deviceCid, Buffer.from('b2b000010001207a06', 'hex')]))
-        );
+        // a proxied device wants its channel and our member number in the LEAVING; a receiver
+        // takes the sequence it has always been sent
+        const tail = this.proxied
+          ? Buffer.concat([u16(this.devChan), u16(this.memberId ?? 1), u32(this.devRel >>> 0), Buffer.of(6)])
+          : Buffer.from('b2b000010001207a06', 'hex');
+        const leave = rootWrap(this.cid, pduEncode(8, null, Buffer.concat([this.deviceCid, tail])));
         this.#sendRaw(leave);
         this.#sendRaw(leave);
         await sleep(20);

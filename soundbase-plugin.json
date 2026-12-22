@@ -2,7 +2,7 @@
   "manifestVersion": 1,
   "id": "shure-ad4q",
   "name": "Shure Axient Digital Wireless",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "license": "MIT",
   "platforms": [
     "darwin-arm64",
@@ -15589,6 +15589,1317 @@
           }
         ]
       }
+    },
+    {
+      "deviceTypeId": "plugin:shure-ad4q/adx1",
+      "manufacturer": {
+        "id": "shure",
+        "name": "Shure"
+      },
+      "family": {
+        "id": "axient-digital",
+        "name": "Axient Digital"
+      },
+      "model": {
+        "id": "adx1",
+        "name": "ADX1",
+        "displayName": "Shure ADX1"
+      },
+      "traits": {
+        "isTransmitter": true,
+        "channelCount": 1
+      },
+      "capabilities": {
+        "name": true,
+        "frequency": true,
+        "gain": true,
+        "mute": true,
+        "battery": true,
+        "identify": true,
+        "deviceProperties": true
+      },
+      "layout": {
+        "channel": [
+          {
+            "type": "battery",
+            "bind": "battery"
+          },
+          {
+            "type": "value",
+            "bind": "frequency",
+            "format": "frequency",
+            "unit": "MHz"
+          },
+          {
+            "type": "value",
+            "bind": "gain",
+            "label": "Gain",
+            "unit": "dB",
+            "format": "integer"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.adx.showLink",
+            "label": "ShowLink",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.adx.txPowerMode",
+            "label": "RF power",
+            "format": "text"
+          },
+          {
+            "type": "indicator",
+            "bind": "mute",
+            "label": "Audio mute",
+            "tone": "warning"
+          },
+          {
+            "type": "indicator",
+            "bind": "x.shure-ad4q.adx.rfMuted",
+            "label": "RF mute",
+            "tone": "warning",
+            "region": "detail"
+          },
+          {
+            "type": "indicator",
+            "bind": "x.shure-ad4q.adx.talkSwitch",
+            "label": "Talk",
+            "tone": "info",
+            "region": "detail"
+          },
+          {
+            "type": "indicator",
+            "bind": "x.shure-ad4q.adx.encryption",
+            "label": "Encryption",
+            "tone": "info",
+            "region": "detail"
+          },
+          {
+            "type": "indicator",
+            "bind": "x.shure-ad4q.adx.linkedOnline",
+            "label": "Receiver online",
+            "tone": "success",
+            "region": "detail"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.adx.band",
+            "label": "Band",
+            "format": "text",
+            "region": "detail"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.adx.groupChannel",
+            "label": "Group and channel",
+            "format": "text",
+            "region": "detail"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.adx.hdMode",
+            "label": "Transmission mode",
+            "format": "text",
+            "region": "detail"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.adx.toneLevel",
+            "label": "Tone",
+            "format": "text",
+            "region": "detail"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.adx.sensitivity",
+            "label": "Sensitivity",
+            "format": "text",
+            "region": "detail"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.adx.polarity",
+            "label": "Polarity",
+            "format": "text",
+            "region": "detail"
+          },
+          {
+            "type": "control",
+            "propertyId": "gain"
+          },
+          {
+            "type": "control",
+            "propertyId": "txPowerMode"
+          },
+          {
+            "type": "control",
+            "propertyId": "rfMute"
+          },
+          {
+            "type": "control",
+            "propertyId": "toneLevel"
+          }
+        ],
+        "device": [
+          {
+            "type": "value",
+            "bind": "deviceName",
+            "label": "Transmitter"
+          },
+          {
+            "type": "indicator",
+            "bind": "connection.connected",
+            "label": "Link",
+            "tone": "success"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.adxUnit.model",
+            "label": "Model",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.adxUnit.serial",
+            "label": "Serial",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.adxUnit.band",
+            "label": "Band",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.adxUnit.linkBars",
+            "label": "ShowLink bars",
+            "format": "integer",
+            "unit": "/5"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.adxUnit.showLinkChannel",
+            "label": "ShowLink channel",
+            "format": "integer"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.adxUnit.networkId",
+            "label": "ShowLink network ID",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.adxUnit.gateway",
+            "label": "Access point",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.adxUnit.batteryType",
+            "label": "Battery",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.adxUnit.batteryHealth",
+            "label": "Battery health",
+            "format": "integer",
+            "unit": "%"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.adxUnit.batteryCycles",
+            "label": "Battery cycles",
+            "format": "integer"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.adxUnit.batteryVoltage",
+            "label": "Battery voltage",
+            "format": "integer",
+            "unit": "mV"
+          },
+          {
+            "type": "control",
+            "propertyId": "deviceId",
+            "label": "Device ID"
+          },
+          {
+            "type": "control",
+            "propertyId": "identify",
+            "label": "Identify (flash)"
+          },
+          {
+            "type": "control",
+            "propertyId": "hdMode"
+          },
+          {
+            "type": "control",
+            "propertyId": "showLinkPower"
+          },
+          {
+            "type": "control",
+            "propertyId": "locks"
+          },
+          {
+            "type": "control",
+            "propertyId": "batteryType"
+          }
+        ]
+      }
+    },
+    {
+      "deviceTypeId": "plugin:shure-ad4q/adx1m",
+      "manufacturer": {
+        "id": "shure",
+        "name": "Shure"
+      },
+      "family": {
+        "id": "axient-digital",
+        "name": "Axient Digital"
+      },
+      "model": {
+        "id": "adx1m",
+        "name": "ADX1M",
+        "displayName": "Shure ADX1M"
+      },
+      "traits": {
+        "isTransmitter": true,
+        "channelCount": 1
+      },
+      "capabilities": {
+        "name": true,
+        "frequency": true,
+        "gain": true,
+        "mute": true,
+        "battery": true,
+        "identify": true,
+        "deviceProperties": true
+      },
+      "layout": {
+        "channel": [
+          {
+            "type": "battery",
+            "bind": "battery"
+          },
+          {
+            "type": "value",
+            "bind": "frequency",
+            "format": "frequency",
+            "unit": "MHz"
+          },
+          {
+            "type": "value",
+            "bind": "gain",
+            "label": "Gain",
+            "unit": "dB",
+            "format": "integer"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.adx.showLink",
+            "label": "ShowLink",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.adx.txPowerMode",
+            "label": "RF power",
+            "format": "text"
+          },
+          {
+            "type": "indicator",
+            "bind": "mute",
+            "label": "Audio mute",
+            "tone": "warning"
+          },
+          {
+            "type": "indicator",
+            "bind": "x.shure-ad4q.adx.rfMuted",
+            "label": "RF mute",
+            "tone": "warning",
+            "region": "detail"
+          },
+          {
+            "type": "indicator",
+            "bind": "x.shure-ad4q.adx.talkSwitch",
+            "label": "Talk",
+            "tone": "info",
+            "region": "detail"
+          },
+          {
+            "type": "indicator",
+            "bind": "x.shure-ad4q.adx.encryption",
+            "label": "Encryption",
+            "tone": "info",
+            "region": "detail"
+          },
+          {
+            "type": "indicator",
+            "bind": "x.shure-ad4q.adx.linkedOnline",
+            "label": "Receiver online",
+            "tone": "success",
+            "region": "detail"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.adx.band",
+            "label": "Band",
+            "format": "text",
+            "region": "detail"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.adx.groupChannel",
+            "label": "Group and channel",
+            "format": "text",
+            "region": "detail"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.adx.hdMode",
+            "label": "Transmission mode",
+            "format": "text",
+            "region": "detail"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.adx.toneLevel",
+            "label": "Tone",
+            "format": "text",
+            "region": "detail"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.adx.polarity",
+            "label": "Polarity",
+            "format": "text",
+            "region": "detail"
+          },
+          {
+            "type": "control",
+            "propertyId": "gain"
+          },
+          {
+            "type": "control",
+            "propertyId": "txPowerMode"
+          },
+          {
+            "type": "control",
+            "propertyId": "rfMute"
+          },
+          {
+            "type": "control",
+            "propertyId": "toneLevel"
+          }
+        ],
+        "device": [
+          {
+            "type": "value",
+            "bind": "deviceName",
+            "label": "Transmitter"
+          },
+          {
+            "type": "indicator",
+            "bind": "connection.connected",
+            "label": "Link",
+            "tone": "success"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.adxUnit.model",
+            "label": "Model",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.adxUnit.serial",
+            "label": "Serial",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.adxUnit.band",
+            "label": "Band",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.adxUnit.linkBars",
+            "label": "ShowLink bars",
+            "format": "integer",
+            "unit": "/5"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.adxUnit.showLinkChannel",
+            "label": "ShowLink channel",
+            "format": "integer"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.adxUnit.networkId",
+            "label": "ShowLink network ID",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.adxUnit.gateway",
+            "label": "Access point",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.adxUnit.batteryType",
+            "label": "Battery",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.adxUnit.batteryHealth",
+            "label": "Battery health",
+            "format": "integer",
+            "unit": "%"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.adxUnit.batteryCycles",
+            "label": "Battery cycles",
+            "format": "integer"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.adxUnit.batteryVoltage",
+            "label": "Battery voltage",
+            "format": "integer",
+            "unit": "mV"
+          },
+          {
+            "type": "control",
+            "propertyId": "deviceId",
+            "label": "Device ID"
+          },
+          {
+            "type": "control",
+            "propertyId": "identify",
+            "label": "Identify (flash)"
+          },
+          {
+            "type": "control",
+            "propertyId": "hdMode"
+          },
+          {
+            "type": "control",
+            "propertyId": "showLinkPower"
+          },
+          {
+            "type": "control",
+            "propertyId": "locks"
+          },
+          {
+            "type": "control",
+            "propertyId": "batteryType"
+          }
+        ]
+      }
+    },
+    {
+      "deviceTypeId": "plugin:shure-ad4q/adx2",
+      "manufacturer": {
+        "id": "shure",
+        "name": "Shure"
+      },
+      "family": {
+        "id": "axient-digital",
+        "name": "Axient Digital"
+      },
+      "model": {
+        "id": "adx2",
+        "name": "ADX2",
+        "displayName": "Shure ADX2"
+      },
+      "traits": {
+        "isTransmitter": true,
+        "channelCount": 1
+      },
+      "capabilities": {
+        "name": true,
+        "frequency": true,
+        "gain": true,
+        "mute": true,
+        "battery": true,
+        "identify": true,
+        "deviceProperties": true
+      },
+      "layout": {
+        "channel": [
+          {
+            "type": "battery",
+            "bind": "battery"
+          },
+          {
+            "type": "value",
+            "bind": "frequency",
+            "format": "frequency",
+            "unit": "MHz"
+          },
+          {
+            "type": "value",
+            "bind": "gain",
+            "label": "Gain",
+            "unit": "dB",
+            "format": "integer"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.adx.showLink",
+            "label": "ShowLink",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.adx.txPowerMode",
+            "label": "RF power",
+            "format": "text"
+          },
+          {
+            "type": "indicator",
+            "bind": "mute",
+            "label": "Audio mute",
+            "tone": "warning"
+          },
+          {
+            "type": "indicator",
+            "bind": "x.shure-ad4q.adx.rfMuted",
+            "label": "RF mute",
+            "tone": "warning",
+            "region": "detail"
+          },
+          {
+            "type": "indicator",
+            "bind": "x.shure-ad4q.adx.talkSwitch",
+            "label": "Talk",
+            "tone": "info",
+            "region": "detail"
+          },
+          {
+            "type": "indicator",
+            "bind": "x.shure-ad4q.adx.encryption",
+            "label": "Encryption",
+            "tone": "info",
+            "region": "detail"
+          },
+          {
+            "type": "indicator",
+            "bind": "x.shure-ad4q.adx.linkedOnline",
+            "label": "Receiver online",
+            "tone": "success",
+            "region": "detail"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.adx.band",
+            "label": "Band",
+            "format": "text",
+            "region": "detail"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.adx.groupChannel",
+            "label": "Group and channel",
+            "format": "text",
+            "region": "detail"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.adx.hdMode",
+            "label": "Transmission mode",
+            "format": "text",
+            "region": "detail"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.adx.toneLevel",
+            "label": "Tone",
+            "format": "text",
+            "region": "detail"
+          },
+          {
+            "type": "control",
+            "propertyId": "gain"
+          },
+          {
+            "type": "control",
+            "propertyId": "txPowerMode"
+          },
+          {
+            "type": "control",
+            "propertyId": "rfMute"
+          },
+          {
+            "type": "control",
+            "propertyId": "toneLevel"
+          }
+        ],
+        "device": [
+          {
+            "type": "value",
+            "bind": "deviceName",
+            "label": "Transmitter"
+          },
+          {
+            "type": "indicator",
+            "bind": "connection.connected",
+            "label": "Link",
+            "tone": "success"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.adxUnit.model",
+            "label": "Model",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.adxUnit.serial",
+            "label": "Serial",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.adxUnit.band",
+            "label": "Band",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.adxUnit.linkBars",
+            "label": "ShowLink bars",
+            "format": "integer",
+            "unit": "/5"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.adxUnit.showLinkChannel",
+            "label": "ShowLink channel",
+            "format": "integer"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.adxUnit.networkId",
+            "label": "ShowLink network ID",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.adxUnit.gateway",
+            "label": "Access point",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.adxUnit.batteryType",
+            "label": "Battery",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.adxUnit.batteryHealth",
+            "label": "Battery health",
+            "format": "integer",
+            "unit": "%"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.adxUnit.batteryCycles",
+            "label": "Battery cycles",
+            "format": "integer"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.adxUnit.batteryVoltage",
+            "label": "Battery voltage",
+            "format": "integer",
+            "unit": "mV"
+          },
+          {
+            "type": "control",
+            "propertyId": "deviceId",
+            "label": "Device ID"
+          },
+          {
+            "type": "control",
+            "propertyId": "identify",
+            "label": "Identify (flash)"
+          },
+          {
+            "type": "control",
+            "propertyId": "hdMode"
+          },
+          {
+            "type": "control",
+            "propertyId": "showLinkPower"
+          },
+          {
+            "type": "control",
+            "propertyId": "locks"
+          },
+          {
+            "type": "control",
+            "propertyId": "batteryType"
+          }
+        ]
+      }
+    },
+    {
+      "deviceTypeId": "plugin:shure-ad4q/adx2fd",
+      "manufacturer": {
+        "id": "shure",
+        "name": "Shure"
+      },
+      "family": {
+        "id": "axient-digital",
+        "name": "Axient Digital"
+      },
+      "model": {
+        "id": "adx2fd",
+        "name": "ADX2FD",
+        "displayName": "Shure ADX2FD"
+      },
+      "traits": {
+        "isTransmitter": true,
+        "channelCount": 1
+      },
+      "capabilities": {
+        "name": true,
+        "frequency": true,
+        "gain": true,
+        "mute": true,
+        "battery": true,
+        "identify": true,
+        "deviceProperties": true
+      },
+      "layout": {
+        "channel": [
+          {
+            "type": "battery",
+            "bind": "battery"
+          },
+          {
+            "type": "value",
+            "bind": "frequency",
+            "format": "frequency",
+            "unit": "MHz"
+          },
+          {
+            "type": "value",
+            "bind": "gain",
+            "label": "Gain",
+            "unit": "dB",
+            "format": "integer"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.adx.showLink",
+            "label": "ShowLink",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.adx.txPowerMode",
+            "label": "RF power",
+            "format": "text"
+          },
+          {
+            "type": "indicator",
+            "bind": "mute",
+            "label": "Audio mute",
+            "tone": "warning"
+          },
+          {
+            "type": "indicator",
+            "bind": "x.shure-ad4q.adx.rfMuted",
+            "label": "RF mute",
+            "tone": "warning",
+            "region": "detail"
+          },
+          {
+            "type": "indicator",
+            "bind": "x.shure-ad4q.adx.talkSwitch",
+            "label": "Talk",
+            "tone": "info",
+            "region": "detail"
+          },
+          {
+            "type": "indicator",
+            "bind": "x.shure-ad4q.adx.encryption",
+            "label": "Encryption",
+            "tone": "info",
+            "region": "detail"
+          },
+          {
+            "type": "indicator",
+            "bind": "x.shure-ad4q.adx.linkedOnline",
+            "label": "Receiver online",
+            "tone": "success",
+            "region": "detail"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.adx.band",
+            "label": "Band",
+            "format": "text",
+            "region": "detail"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.adx.groupChannel",
+            "label": "Group and channel",
+            "format": "text",
+            "region": "detail"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.adx.hdMode",
+            "label": "Transmission mode",
+            "format": "text",
+            "region": "detail"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.adx.toneLevel",
+            "label": "Tone",
+            "format": "text",
+            "region": "detail"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.adx.secondaryFrequency",
+            "label": "Second frequency",
+            "format": "frequency",
+            "unit": "MHz",
+            "region": "detail"
+          },
+          {
+            "type": "indicator",
+            "bind": "x.shure-ad4q.adx.secondaryActive",
+            "label": "Second frequency on",
+            "tone": "info",
+            "region": "detail"
+          },
+          {
+            "type": "control",
+            "propertyId": "gain"
+          },
+          {
+            "type": "control",
+            "propertyId": "txPowerMode"
+          },
+          {
+            "type": "control",
+            "propertyId": "rfMute"
+          },
+          {
+            "type": "control",
+            "propertyId": "toneLevel"
+          }
+        ],
+        "device": [
+          {
+            "type": "value",
+            "bind": "deviceName",
+            "label": "Transmitter"
+          },
+          {
+            "type": "indicator",
+            "bind": "connection.connected",
+            "label": "Link",
+            "tone": "success"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.adxUnit.model",
+            "label": "Model",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.adxUnit.serial",
+            "label": "Serial",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.adxUnit.band",
+            "label": "Band",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.adxUnit.linkBars",
+            "label": "ShowLink bars",
+            "format": "integer",
+            "unit": "/5"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.adxUnit.showLinkChannel",
+            "label": "ShowLink channel",
+            "format": "integer"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.adxUnit.networkId",
+            "label": "ShowLink network ID",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.adxUnit.gateway",
+            "label": "Access point",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.adxUnit.batteryType",
+            "label": "Battery",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.adxUnit.batteryHealth",
+            "label": "Battery health",
+            "format": "integer",
+            "unit": "%"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.adxUnit.batteryCycles",
+            "label": "Battery cycles",
+            "format": "integer"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.adxUnit.batteryVoltage",
+            "label": "Battery voltage",
+            "format": "integer",
+            "unit": "mV"
+          },
+          {
+            "type": "control",
+            "propertyId": "deviceId",
+            "label": "Device ID"
+          },
+          {
+            "type": "control",
+            "propertyId": "identify",
+            "label": "Identify (flash)"
+          },
+          {
+            "type": "control",
+            "propertyId": "hdMode"
+          },
+          {
+            "type": "control",
+            "propertyId": "showLinkPower"
+          },
+          {
+            "type": "control",
+            "propertyId": "locks"
+          },
+          {
+            "type": "control",
+            "propertyId": "batteryType"
+          }
+        ]
+      }
+    },
+    {
+      "deviceTypeId": "plugin:shure-ad4q/adx3",
+      "manufacturer": {
+        "id": "shure",
+        "name": "Shure"
+      },
+      "family": {
+        "id": "axient-digital",
+        "name": "Axient Digital"
+      },
+      "model": {
+        "id": "adx3",
+        "name": "ADX3",
+        "displayName": "Shure ADX3"
+      },
+      "traits": {
+        "isTransmitter": true,
+        "channelCount": 1
+      },
+      "capabilities": {
+        "name": true,
+        "frequency": true,
+        "gain": true,
+        "mute": true,
+        "battery": true,
+        "identify": true,
+        "deviceProperties": true
+      },
+      "layout": {
+        "channel": [
+          {
+            "type": "battery",
+            "bind": "battery"
+          },
+          {
+            "type": "value",
+            "bind": "frequency",
+            "format": "frequency",
+            "unit": "MHz"
+          },
+          {
+            "type": "value",
+            "bind": "gain",
+            "label": "Gain",
+            "unit": "dB",
+            "format": "integer"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.adx.showLink",
+            "label": "ShowLink",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.adx.txPowerMode",
+            "label": "RF power",
+            "format": "text"
+          },
+          {
+            "type": "indicator",
+            "bind": "mute",
+            "label": "Audio mute",
+            "tone": "warning"
+          },
+          {
+            "type": "indicator",
+            "bind": "x.shure-ad4q.adx.rfMuted",
+            "label": "RF mute",
+            "tone": "warning",
+            "region": "detail"
+          },
+          {
+            "type": "indicator",
+            "bind": "x.shure-ad4q.adx.talkSwitch",
+            "label": "Talk",
+            "tone": "info",
+            "region": "detail"
+          },
+          {
+            "type": "indicator",
+            "bind": "x.shure-ad4q.adx.encryption",
+            "label": "Encryption",
+            "tone": "info",
+            "region": "detail"
+          },
+          {
+            "type": "indicator",
+            "bind": "x.shure-ad4q.adx.linkedOnline",
+            "label": "Receiver online",
+            "tone": "success",
+            "region": "detail"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.adx.band",
+            "label": "Band",
+            "format": "text",
+            "region": "detail"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.adx.groupChannel",
+            "label": "Group and channel",
+            "format": "text",
+            "region": "detail"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.adx.hdMode",
+            "label": "Transmission mode",
+            "format": "text",
+            "region": "detail"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.adx.toneLevel",
+            "label": "Tone",
+            "format": "text",
+            "region": "detail"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.adx.sensitivity",
+            "label": "Sensitivity",
+            "format": "text",
+            "region": "detail"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.adx.highPass",
+            "label": "High-pass filter",
+            "format": "text",
+            "region": "detail"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.adx.phantom",
+            "label": "Phantom power",
+            "format": "text",
+            "region": "detail"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.adx.chargingStatus",
+            "label": "Charging",
+            "format": "text",
+            "region": "detail"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.adx.powerStatus",
+            "label": "Power",
+            "format": "text",
+            "region": "detail"
+          },
+          {
+            "type": "control",
+            "propertyId": "gain"
+          },
+          {
+            "type": "control",
+            "propertyId": "txPowerMode"
+          },
+          {
+            "type": "control",
+            "propertyId": "rfMute"
+          },
+          {
+            "type": "control",
+            "propertyId": "toneLevel"
+          }
+        ],
+        "device": [
+          {
+            "type": "value",
+            "bind": "deviceName",
+            "label": "Transmitter"
+          },
+          {
+            "type": "indicator",
+            "bind": "connection.connected",
+            "label": "Link",
+            "tone": "success"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.adxUnit.model",
+            "label": "Model",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.adxUnit.serial",
+            "label": "Serial",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.adxUnit.band",
+            "label": "Band",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.adxUnit.linkBars",
+            "label": "ShowLink bars",
+            "format": "integer",
+            "unit": "/5"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.adxUnit.showLinkChannel",
+            "label": "ShowLink channel",
+            "format": "integer"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.adxUnit.networkId",
+            "label": "ShowLink network ID",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.adxUnit.gateway",
+            "label": "Access point",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.adxUnit.batteryType",
+            "label": "Battery",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.adxUnit.batteryHealth",
+            "label": "Battery health",
+            "format": "integer",
+            "unit": "%"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.adxUnit.batteryCycles",
+            "label": "Battery cycles",
+            "format": "integer"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.adxUnit.batteryVoltage",
+            "label": "Battery voltage",
+            "format": "integer",
+            "unit": "mV"
+          },
+          {
+            "type": "control",
+            "propertyId": "deviceId",
+            "label": "Device ID"
+          },
+          {
+            "type": "control",
+            "propertyId": "identify",
+            "label": "Identify (flash)"
+          },
+          {
+            "type": "control",
+            "propertyId": "hdMode"
+          },
+          {
+            "type": "control",
+            "propertyId": "showLinkPower"
+          },
+          {
+            "type": "control",
+            "propertyId": "locks"
+          },
+          {
+            "type": "control",
+            "propertyId": "batteryType"
+          }
+        ]
+      }
     }
   ],
   "pluginConfigFields": [
@@ -15862,6 +17173,16 @@
       "key": "x.shure-ad4q.danteMute",
       "scope": "channel",
       "op": "merge"
+    },
+    {
+      "key": "x.shure-ad4q.adx",
+      "scope": "channel",
+      "op": "merge"
+    },
+    {
+      "key": "x.shure-ad4q.adxUnit",
+      "scope": "device",
+      "op": "replace"
     }
   ]
 }

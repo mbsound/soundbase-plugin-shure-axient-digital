@@ -6,7 +6,8 @@
 //
 // It behaves like the unit where that matters to the driver: a SET without the
 // commit PDU is applied and never answered, an out-of-range SET answers
-// SET_FAIL with reason 5, and an unknown address answers GET_FAIL.
+// SET_FAIL with reason 5, an unknown address answers GET_FAIL, and a wrapper
+// whose 32-bit sequence does not go forward is dropped unanswered.
 
 import { randomBytes } from 'node:crypto';
 import dgram from 'node:dgram';
@@ -24,6 +25,7 @@ import {
   parseWrapper,
   pduEncode,
   buildLeaving,
+  buildNak,
   rootParse,
   sdtMessages,
   strBatch,
@@ -100,6 +102,7 @@ export class FakeAd4q {
     restartMs = 400,
     channels = null,
     firmware = '1.2.18.0',
+    devChan = 0x4200,
   } = {}) {
     this.model = model;
     this.firmware = firmware;
@@ -121,6 +124,10 @@ export class FakeAd4q {
     this.ignoredJoins = 0;
     /** for tests: while true the unit acknowledges what it is sent but answers no DMP request (a wedged unit) */
     this.silent = false;
+    /** for tests: this many of the next reliable wrappers are lost on the way in, and asked for again with a NAK */
+    this.loseReliable = 0;
+    /** wrappers dropped because their sequence did not go forward, for tests */
+    this.staleDrops = 0;
     // `poisoned`: a real unit ignores every later scan in a session once a scan key is unsubscribed
     this.scanState = { claimed: false, poisoned: false, config: new Map(), subscriptions: new Set(), status: SCAN_STATUS.IDLE, timer: null, owner: null };
     /** every scan the unit has run, `{ channel, antenna, startKhz, stopKhz }`, for tests */
@@ -147,12 +154,13 @@ export class FakeAd4q {
     this.uacn = uacn ?? `${model} (simulated)`;
     this.slpTarget = slpPort;
     this.cid = Buffer.concat([randomBytes(4), Buffer.from('000011dda000000eddcccccc', 'hex')]);
-    this.devChan = 0x4200;
+    /** the unit's channel number, which is also where its reliable sequence starts */
+    this.devChan = devChan;
     this.socket = null;
     this.adverts = null;
     /** the command-strings (TCP 2202) side of the unit, started with `listen()` */
     this.commands = new FakeCommandServer({ channels: this.channels, model: this.anx4 ? model : `${model}-A`, host });
-    /** every controller in a session with the unit, by `ip:port`: { cid, chan, rinfo, totalSeq, relSeq, firstRel, declared, subscribed } */
+    /** every controller in a session with the unit, by `ip:port`: { cid, chan, rinfo, lastTotal, acked, totalSeq, relSeq, firstRel, declared, subscribed } */
     this.controllers = new Map();
     this.timers = [];
     /** every SET received, `{ addr, value, committed }`, for tests */
@@ -518,8 +526,8 @@ export class FakeAd4q {
       return;
     }
     const chan = body.readUInt16BE(18);
-    const relSeq = body.readUInt32BE(26) & 0xffff;
-    const ctl = { cid: controllerCid, chan, rinfo, totalSeq: 1, relSeq: this.devChan, firstRel: null, declared: false, subscribed: new Set() };
+    const relSeq = body.readUInt32BE(26);
+    const ctl = { cid: controllerCid, chan, rinfo, lastTotal: body.readUInt32BE(22), acked: null, totalSeq: 1, relSeq: this.devChan, firstRel: null, declared: false, subscribed: new Set() };
     this.controllers.set(`${rinfo.address}:${rinfo.port}`, ctl);
     this.joins += 1;
     this.#sendTo(ctl, buildJoinAccept(this.cid, controllerCid, chan, relSeq, this.devChan));
@@ -534,7 +542,19 @@ export class FakeAd4q {
   #onWrapper(ctl, reliable, body) {
     const wrapper = parseWrapper(body);
     if (!wrapper || !ctl) return;
+    const ahead = (wrapper.total - ctl.lastTotal) >>> 0;
+    if (ahead === 0 || ahead >= 0x80000000) {
+      this.staleDrops += 1;
+      return;
+    }
+    ctl.lastTotal = wrapper.total;
+    if (reliable && this.loseReliable > 0) {
+      this.loseReliable -= 1;
+      this.#sendTo(ctl, buildNak(this.cid, ctl.cid, ctl.chan, wrapper.rel));
+      return;
+    }
     for (const { payload } of wrapper.blocks) {
+      if (payload.length >= 7 && payload[0] === 0x70 && payload[2] === 0x0e) ctl.acked = payload.readUInt32BE(3);
       if (payload.length >= 7 && payload[0] === 0x70 && payload[2] === 0x09 && payload.readUInt32BE(3) === 2) {
         ctl.declared = true;
         this.#reliable(ctl, clientBlock(1, 1, 0, pduEncode(0x0a, null, u32(2))));
@@ -543,21 +563,21 @@ export class FakeAd4q {
       }
     }
     if (reliable) {
-      this.#unreliable(ctl, clientBlock(1, 1, ctl.chan, mgmtAck(wrapper.rel & 0xffff)));
+      this.#unreliable(ctl, clientBlock(1, 1, ctl.chan, mgmtAck(wrapper.rel)));
     }
   }
 
   #reliable(ctl, ...blocks) {
-    ctl.relSeq = (ctl.relSeq + 1) & 0xffff;
+    ctl.relSeq = (ctl.relSeq + 1) >>> 0;
     ctl.firstRel ??= ctl.relSeq;
     const total = ctl.totalSeq;
-    ctl.totalSeq = (ctl.totalSeq + 1) & 0xffff;
+    ctl.totalSeq = (ctl.totalSeq + 1) >>> 0;
     this.#sendTo(ctl, buildWrapper(this.cid, this.devChan, total, ctl.relSeq, ctl.firstRel, blocks, true));
   }
 
   #unreliable(ctl, ...blocks) {
     const total = ctl.totalSeq;
-    ctl.totalSeq = (ctl.totalSeq + 1) & 0xffff;
+    ctl.totalSeq = (ctl.totalSeq + 1) >>> 0;
     this.#sendTo(ctl, buildWrapper(this.cid, this.devChan, total, ctl.relSeq, ctl.relSeq, blocks, false));
   }
 

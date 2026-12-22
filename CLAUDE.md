@@ -31,8 +31,12 @@ driver/
   ad4q/properties.js    the address map and value codecs
   ad4q/device.js        Ad4qDevice: typed reads/writes with read-back, and scan()
   ad4q/scan.js          the RF scan: keys, planning on the unit's own range, sample decoding
+  adx/properties.js     the ADX transmitters' address map, per model, and value codecs
+  adx/device.js         AdxDevice: a transmitter through its AD610, typed reads/writes with read-back
+  adx/monitor.js        AdxMonitoringAdapter: one card per transmitter, every setting of the model
   fake/fake-ad4q.js     FakeAd4q: the same wire, no hardware; also the in-app simulator
   fake/fake-commands.js FakeCommandServer: the simulator's TCP 2202 side
+  fake/fake-ad610.js    FakeAd610 and FakeProxiedDevice: an access point advertising its portables, and a transmitter on it
 __tests__/              byte pins, driver vs fake, adapter via the real shell
 scripts/ad4q.mjs        the command-line tool for a real unit
 docs/                   the plugin template's guide set
@@ -72,6 +76,13 @@ docs/                   the plugin template's guide set
   An unsubscribe makes a real unit silently ignore every later scan in the
   session; the claim (`Ad4qDevice.scan` reads `0x0n00090f`) is spent by each
   scan. Both are modelled by `FakeAd4q`, so a regression fails the driver tests.
+- **A transmitter is reached through its access point, with `proxied` on the session.**
+  The access point advertises every portable in one reply (`parseAttrRplies`), each
+  at the access point's address on a port of its own; the browse is keyed by component
+  id. `AcnSession` with `proxied: true` ignores other components at that address,
+  answers the device's own DMP declaration on its channel, and leaves with a LEAVING that
+  names the device's channel and our member number. The receiver path is unchanged.
+  Device ids are `adx:<component id>`, since a transmitter roams between access points.
 - **A scan's geometry comes from the unit.** Range, raster and index origin are
   read (`scanLimits()`), never assumed from the model letter; that is what makes
   a B- or C-range receiver scan correctly.

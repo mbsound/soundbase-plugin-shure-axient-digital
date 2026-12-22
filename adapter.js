@@ -20,6 +20,9 @@ import { dirname } from 'node:path';
 import { HttpError } from '@soundbase/plugin-shell';
 import { Ad4qDevice, ScanAborted, WriteRefused } from './driver/ad4q/device.js';
 import { alertSettings, buildAlerts } from './driver/ad4q/alerts.js';
+import { AdxMonitoringAdapter } from './driver/adx/monitor.js';
+import { ADX_MODELS, adxModelOf, isAdxAdvert } from './driver/adx/properties.js';
+import { FakeAd610, fakeAdx } from './driver/fake/fake-ad610.js';
 import {
   CHANNEL_NAME_MAX,
   DIVERSITY_MODES,
@@ -145,6 +148,13 @@ export const PRODUCT = 'plugin:shure-ad4q/ad4q';
 export const PRODUCT_AD4D = 'plugin:shure-ad4q/ad4d';
 /** The ANX4 is a product per licensed channel count (SoundBase fixes a device's channel count from its product). */
 export const PRODUCT_ANX4 = (channels) => `plugin:shure-ad4q/anx4-${channels}`;
+/** An ADX transmitter's product, by model: `plugin:shure-ad4q/adx2fd`. */
+export const PRODUCT_ADX = (model) => `plugin:shure-ad4q/${String(model).toLowerCase()}`;
+const ADX_PRODUCT_RE = /\/(adx1m|adx1|adx2fd|adx2|adx3)$/;
+/** The transmitter model a product names, or null. */
+export const adxModelOfProduct = (product) => ADX_PRODUCT_RE.exec(String(product ?? ''))?.[1]?.toUpperCase() ?? null;
+/** A discovered transmitter's id: its component id, which stays with it when it roams to another access point. */
+export const ADX_ID_PREFIX = 'adx:';
 const ANX4_PRODUCT_RE = /\/anx4-(\d+)$/;
 
 /** The product a unit is announced as, from the function tag it advertises; an ANX4 needs its channel count too. */
@@ -163,6 +173,9 @@ export const NET_ID_PREFIX = 'net:';
 /** The simulated units: an AD4Q, and a four-channel ANX4 staged with a channel in each mode. */
 export const SIM_DEVICE_ID = 'sim:ad4q';
 export const SIM_ANX4_DEVICE_ID = 'sim:anx4';
+export const SIM_ADX_DEVICE_ID = 'sim:adx2';
+/** The address the simulated ADX2 is listed at; it is reached, like every simulated unit, on 127.0.0.1. */
+const SIM_ADX_HOST = '127.0.0.3';
 const SIM_ANX4_CHANNELS = 4;
 /** The address the simulated ANX4 is listed at, distinct from the AD4Q's so the host takes both. */
 const SIM_ANX4_HOST = '127.0.0.2';
@@ -376,14 +389,25 @@ async function ensureSimulator(device = null) {
       ad4q.receiveTransmitter(1, { type: 15, name: 'Host', serial: '0048ba31', battery: 54, bars: 3, minutes: 190, powerMw: 10 });
       ad4q.setQuality(1, 3);
       ad4q.commands.setSlot(1, 1, { model: 'ADX2', status: 'LINKED.ACTIVE', showLink: 5 });
-      log('info', `simulated AD4Q listening on 127.0.0.1:${ad4q.controlPort}, ANX4 on 127.0.0.1:${anx4.controlPort}`);
-      simulators = { ad4q, anx4 };
+      // an access point with one handheld on it, so the transmitter card can be tried with no hardware
+      const gateway = new FakeAd610({ name: 'AD610 (simulated)' });
+      await gateway.listen();
+      await gateway.addPortable(fakeAdx('ADX2', { overrides: { deviceId: 'Lead HH', channelName: 'Lead', batteryCharge: 76, batteryMinutes: 310, frequency: 500.125 } }));
+      log('info', `simulated AD4Q listening on 127.0.0.1:${ad4q.controlPort}, ANX4 on 127.0.0.1:${anx4.controlPort}, AD610 on 127.0.0.1:${gateway.controlPort} with an ADX2`);
+      simulators = { ad4q, anx4, gateway };
     })().finally(() => {
       simulatorStarting = null;
     });
     await simulatorStarting;
   }
   return device?.id === SIM_ANX4_DEVICE_ID ? simulators.anx4 : simulators.ad4q;
+}
+
+/** The simulated ADX2's endpoint, starting the simulator if need be. */
+async function simulatedAdx() {
+  await ensureSimulator();
+  const tx = [...simulators.gateway.portables.values()][0];
+  return { host: '127.0.0.1', port: tx.controlPort, cid: tx.id };
 }
 
 async function stopSimulator() {
@@ -399,7 +423,8 @@ async function stopSimulator() {
 let browser = null;
 let lastDiscoverAt = 0;
 
-const isAd4q = isReceiverAdvert;
+// the browse keeps the receivers and the ADX transmitters the access points advertise
+const isAd4q = (unit) => isReceiverAdvert(unit) || isAdxAdvert(unit);
 
 // The adapter the plugin is set to use ("Network adapter"): discovery's multicast goes out on it alone,
 // and a unit no adapter's subnet holds is reached through it. Blank means every adapter, as a plugin
@@ -447,6 +472,20 @@ const discoveredDevice = (unit, probe = null) => ({
   product: productFor(unit.fctn, probe?.channels ?? null),
   transport: { kind: 'network', host: unit.ip, port: unit.port },
   // the component id and port from the advert: the unit is opened on them without waiting for another advert
+  config: { host: unit.ip, cid: unit.cidText, port: unit.port },
+});
+
+/**
+ * An ADX transmitter as discovery offers it: named by its component id, which stays with it when
+ * it roams to another access point; the access point's address and the transmitter's port on it
+ * go in its configuration. The portables share the access point's address, so none claims it
+ * as its transport host.
+ */
+export const discoveredTransmitter = (unit) => ({
+  id: `${ADX_ID_PREFIX}${unit.cid}`,
+  name: `${unit.uacn || adxModelOf(unit.fctn)} (via ${unit.ip})`,
+  product: PRODUCT_ADX(adxModelOf(unit.fctn)),
+  transport: { kind: 'network', port: unit.port },
   config: { host: unit.ip, cid: unit.cidText, port: unit.port },
 });
 
@@ -522,6 +561,14 @@ export async function discoverDevices(pluginConfig = {}) {
       transport: { kind: 'simulated', host: SIM_ANX4_HOST, port: anx4.controlPort },
       config: { host: SIM_ANX4_HOST, simulated: true },
     });
+    const tx = [...simulators.gateway.portables.values()][0];
+    found.push({
+      id: SIM_ADX_DEVICE_ID,
+      name: 'ADX2 "Lead HH" (simulated)',
+      product: PRODUCT_ADX('ADX2'),
+      transport: { kind: 'simulated', host: SIM_ADX_HOST, port: tx.controlPort },
+      config: { host: SIM_ADX_HOST, cid: tx.id, simulated: true },
+    });
   } else if (simulators) {
     await stopSimulator();
   }
@@ -529,7 +576,8 @@ export async function discoverDevices(pluginConfig = {}) {
   const b = ensureBrowser(pluginConfig);
   setTimeout(idleCheck, BROWSE_IDLE_MS + 1000).unref?.();
   for (const unit of b.devices()) {
-    if (modelOf(unit.fctn) === 'ANX4') {
+    if (isAdxAdvert(unit)) found.push(discoveredTransmitter(unit));
+    else if (modelOf(unit.fctn) === 'ANX4') {
       const probe = anx4ProbeFor(unit);
       if (probe) found.push(discoveredDevice(unit, probe));
     } else found.push(discoveredDevice(unit));
@@ -2429,7 +2477,49 @@ class Ad4qSpectrumAdapter {
   }
 }
 
+/** The transmitter's component id: from its configuration, else from the `adx:<id>` discovery id. */
+export function transmitterCid(device) {
+  const configured = deviceCid(device);
+  if (configured) return configured;
+  const id = typeof device?.id === 'string' ? device.id : '';
+  if (id.startsWith(ADX_ID_PREFIX) && /^[0-9a-f]{32}$/.test(id.slice(ADX_ID_PREFIX.length))) return id.slice(ADX_ID_PREFIX.length);
+  return null;
+}
+
+function createTransmitterAdapter(device, pluginConfig = {}) {
+  const model = adxModelOfProduct(device.product);
+  const simulated = isSimulatedDevice(device);
+  let host = null;
+  let hostError = null;
+  if (!simulated) {
+    const configured = String(device?.config?.host ?? '').trim();
+    if (!configured) hostError = new Error(`an ${model} needs the address of its access point (the "IP address" field); discovery fills it in`);
+    else if (!isIpv4(configured)) hostError = new Error(`"${configured}" is not an IPv4 address; the access point is addressed by IP`);
+    else host = configured;
+  }
+  const preferred = simulated ? null : selectedInterface(pluginConfig);
+  const refresh = Number(pluginConfig.refreshIntervalMs);
+  return new AdxMonitoringAdapter(device, {
+    model,
+    host,
+    port: devicePort(device) ?? (Number.isInteger(device?.transport?.port) ? device.transport.port : null),
+    cid: transmitterCid(device),
+    hostError,
+    simulated: simulated ? simulatedAdx : null,
+    timings: simulated ? SIMULATED_TIMINGS : undefined,
+    advert: !simulated,
+    localIp: simulated ? '127.0.0.1' : null,
+    preferredInterface: preferred?.address ? preferred : null,
+    // the browse knows which access point, and which port on it, the transmitter answers at
+    lookup: simulated ? null : (cid) => ensureBrowser(pluginConfig).findCid(cid, 6000).then((u) => (u ? { ip: u.ip, port: u.port } : null)),
+    refreshMs: isNum(refresh) ? clamp(refresh, MIN_REFRESH_MS, MAX_REFRESH_MS) : DEFAULT_REFRESH_MS,
+    alerts: alertSettings(pluginConfig),
+    log: (level, message) => log(level, `[${device?.id ?? model}] ${message}`),
+  });
+}
+
 export function createMonitoringAdapter(device, pluginConfig) {
+  if (adxModelOfProduct(device?.product)) return createTransmitterAdapter(device, pluginConfig);
   return new Ad4qMonitoringAdapter(device, pluginConfig);
 }
 

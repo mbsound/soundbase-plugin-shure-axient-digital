@@ -156,6 +156,12 @@ export function buildLeaving(srcCid, leaderCid, leaderChan, mid = 1, reason = 1)
   return rootWrap(srcCid, pduEncode(SDT.LEAVING, null, data));
 }
 
+/** Ask the leader of a channel to send its reliable wrappers again from `missed` (as the simulated unit does). */
+export function buildNak(srcCid, leaderCid, leaderChan, missed, mid = 1) {
+  const data = Buffer.concat([leaderCid, u16(leaderChan), u16(mid), u32(missed), u32(missed)]);
+  return rootWrap(srcCid, pduEncode(SDT.NAK, null, data));
+}
+
 /** A client block: a payload for one association, tagged with its protocol. */
 export function clientBlock(mid, proto, assoc, payload) {
   const body = Buffer.concat([u16(mid), u32(proto), u16(assoc), payload]);

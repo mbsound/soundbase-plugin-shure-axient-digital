@@ -51,15 +51,56 @@ export function parseAttrRply(datagram) {
   };
 }
 
-/** The AttrRply a device sends to announce itself (the inverse of `parseAttrRply`). */
-export function buildAttrRply({ cid, fctn, uacn, ip, port }) {
+/**
+ * Every unit in an AttrRply. An AD610 access point answers for itself and for each portable it
+ * proxies in one datagram, each record starting with its own `(cid=…)` and naming the access
+ * point's address with a port of its own; a receiver answers with one record.
+ */
+export function parseAttrRplies(datagram) {
+  if (datagram.length < 16 || datagram[0] !== 0x02 || datagram[1] !== 0x07) return [];
+  let offset = 14 + datagram.readUInt16BE(12);
+  if (offset + 4 > datagram.length) return [];
+  if (datagram.readUInt16BE(offset) !== 0) return [];
+  const length = datagram.readUInt16BE(offset + 2);
+  offset += 4;
+  const text = datagram.subarray(offset, offset + length).toString('utf8');
+  const parts = text.split(/(?=\(cid=)/i).filter((part) => /^\(cid=/i.test(part));
+  const one = (attrs) => {
+    const cidText = attrs.cid;
+    if (!cidText) return null;
+    const endpoint = /esta\.sdt\/(\d+\.\d+\.\d+\.\d+):(\d+)/.exec(attrs['csl-esta.dmp'] ?? '');
+    if (!endpoint) return null;
+    return {
+      cid: cidText.replace(/[^0-9a-f]/gi, '').toLowerCase(),
+      cidText: cidText.toUpperCase(),
+      fctn: attrs['acn-fctn'] ?? '',
+      uacn: attrs['acn-uacn'] ?? '',
+      ip: endpoint[1],
+      port: Number(endpoint[2]),
+    };
+  };
+  return (parts.length < 2 ? [parseAttributes(text)] : parts.map(parseAttributes)).map(one).filter(Boolean);
+}
+
+const cidTextOf = (cid) => {
   const hex = cid.toString('hex');
-  const cidText = [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20)]
-    .join('-')
-    .toUpperCase();
-  const attrs =
-    `(cid=${cidText}),(acn-fctn=${fctn}),(acn-uacn=${uacn}),(acn-services=esta.dmp),` +
-    `(csl-esta.dmp=esta.sdt/${ip}:${port};esta.dmp/cd:CD293640-E139-11DF-9DC0-0015C5F3F612)`;
+  return [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20)].join('-').toUpperCase();
+};
+const recordAttrs = ({ cid, fctn, uacn, ip, port }) =>
+  `(cid=${cidTextOf(cid)}),(acn-fctn=${fctn}),(acn-uacn=${uacn}),(acn-services=esta.dmp),` +
+  `(csl-esta.dmp=esta.sdt/${ip}:${port};esta.dmp/cd:CD293640-E139-11DF-9DC0-0015C5F3F612)`;
+
+/** An access point's reply: its own record first, then one per portable (the inverse of `parseAttrRplies`). */
+export function buildGatewayAttrRply(records) {
+  return frameAttrRply(records.map(recordAttrs).join(','));
+}
+
+/** The AttrRply a device sends to announce itself (the inverse of `parseAttrRply`). */
+export function buildAttrRply(record) {
+  return frameAttrRply(recordAttrs(record));
+}
+
+function frameAttrRply(attrs) {
   const list = Buffer.from(attrs, 'ascii');
   const body = Buffer.concat([
     Buffer.from([0x00, 0x00]),
@@ -307,9 +348,9 @@ export class SlpBrowser extends EventEmitter {
   /** Forget the units not heard from lately, and say so; runs on the solicit tick as well as on each listing. */
   #age() {
     const now = Date.now();
-    for (const [ip, unit] of this.units) {
+    for (const [key, unit] of this.units) {
       if (now - unit.lastSeen > this.listedMs) {
-        this.units.delete(ip);
+        this.units.delete(key);
         this.emit('lost', unit);
       }
     }
@@ -338,13 +379,30 @@ export class SlpBrowser extends EventEmitter {
   }
 
   #heard(data, rinfo) {
-    const unit = parseAttrRply(data);
-    if (!unit || !this.filter(unit)) return;
-    const known = this.units.get(unit.ip);
-    this.units.set(unit.ip, { ...unit, lastSeen: Date.now() });
-    if (!known) this.emit('found', unit);
-    else if (known.cid !== unit.cid) this.emit('changed', unit);
+    for (const unit of parseAttrRplies(data)) {
+      if (!this.filter(unit)) continue;
+      // keyed by component id: the portables on an access point share its address
+      const key = unit.cid || `${unit.ip}:${unit.port}`;
+      const known = this.units.get(key);
+      const moved = [...this.units.entries()].find(([k, u]) => k !== key && u.ip === unit.ip && u.port === unit.port);
+      if (moved) this.units.delete(moved[0]);
+      this.units.set(key, { ...unit, lastSeen: Date.now() });
+      if (!known) this.emit(moved ? 'changed' : 'found', unit);
+    }
     void rinfo;
+  }
+
+  /** The unit with this component id, waiting up to `timeoutMs` for it to be heard. */
+  async findCid(cidHex, timeoutMs) {
+    await this.start();
+    const id = String(cidHex).toLowerCase();
+    const deadline = Date.now() + timeoutMs;
+    for (;;) {
+      const unit = this.devices().find((u) => u.cid === id);
+      if (unit) return unit;
+      if (Date.now() >= deadline) return null;
+      await new Promise((r) => setTimeout(r, 100));
+    }
   }
 
   /** Units heard from recently. */
