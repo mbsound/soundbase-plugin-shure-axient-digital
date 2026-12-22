@@ -188,6 +188,15 @@
           },
           {
             "type": "value",
+            "bind": "x.shure-ad4q.showLinkStatus",
+            "label": "ShowLink",
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.status.axientMode"
+            }
+          },
+          {
+            "type": "value",
             "bind": "x.shure-ad4q.fdCode",
             "label": "Frequency diversity",
             "format": "text",
@@ -275,6 +284,14 @@
             "label": "Encryption",
             "format": "text",
             "region": "detail"
+          },
+          {
+            "type": "text",
+            "text": "    ",
+            "region": "footer",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
           },
           {
             "type": "battery",
@@ -770,6 +787,15 @@
           },
           {
             "type": "value",
+            "bind": "x.shure-ad4q.showLinkStatus",
+            "label": "ShowLink",
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.status.axientMode"
+            }
+          },
+          {
+            "type": "value",
             "bind": "x.shure-ad4q.fdCode",
             "label": "Frequency diversity",
             "format": "text",
@@ -857,6 +883,14 @@
             "label": "Encryption",
             "format": "text",
             "region": "detail"
+          },
+          {
+            "type": "text",
+            "text": "    ",
+            "region": "footer",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
           },
           {
             "type": "battery",
@@ -1351,6 +1385,15 @@
           },
           {
             "type": "value",
+            "bind": "x.shure-ad4q.showLinkStatus",
+            "label": "ShowLink",
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.status.axientMode"
+            }
+          },
+          {
+            "type": "value",
             "bind": "x.shure-ad4q.fdCode",
             "label": "Frequency diversity",
             "format": "text",
@@ -1438,6 +1481,14 @@
             "label": "Encryption",
             "format": "text",
             "region": "detail"
+          },
+          {
+            "type": "text",
+            "text": "    ",
+            "region": "footer",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
           },
           {
             "type": "battery",
@@ -1943,6 +1994,15 @@
           },
           {
             "type": "value",
+            "bind": "x.shure-ad4q.showLinkStatus",
+            "label": "ShowLink",
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.status.axientMode"
+            }
+          },
+          {
+            "type": "value",
             "bind": "x.shure-ad4q.fdCode",
             "label": "Frequency diversity",
             "format": "text",
@@ -2030,6 +2090,14 @@
             "label": "Encryption",
             "format": "text",
             "region": "detail"
+          },
+          {
+            "type": "text",
+            "text": "    ",
+            "region": "footer",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
           },
           {
             "type": "battery",
@@ -2535,6 +2603,15 @@
           },
           {
             "type": "value",
+            "bind": "x.shure-ad4q.showLinkStatus",
+            "label": "ShowLink",
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.status.axientMode"
+            }
+          },
+          {
+            "type": "value",
             "bind": "x.shure-ad4q.fdCode",
             "label": "Frequency diversity",
             "format": "text",
@@ -2622,6 +2699,14 @@
             "label": "Encryption",
             "format": "text",
             "region": "detail"
+          },
+          {
+            "type": "text",
+            "text": "    ",
+            "region": "footer",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
           },
           {
             "type": "battery",
@@ -3127,6 +3212,15 @@
           },
           {
             "type": "value",
+            "bind": "x.shure-ad4q.showLinkStatus",
+            "label": "ShowLink",
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.status.axientMode"
+            }
+          },
+          {
+            "type": "value",
             "bind": "x.shure-ad4q.fdCode",
             "label": "Frequency diversity",
             "format": "text",
@@ -3214,6 +3308,14 @@
             "label": "Encryption",
             "format": "text",
             "region": "detail"
+          },
+          {
+            "type": "text",
+            "text": "    ",
+            "region": "footer",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
           },
           {
             "type": "battery",
@@ -3719,6 +3821,15 @@
           },
           {
             "type": "value",
+            "bind": "x.shure-ad4q.showLinkStatus",
+            "label": "ShowLink",
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.status.axientMode"
+            }
+          },
+          {
+            "type": "value",
             "bind": "x.shure-ad4q.fdCode",
             "label": "Frequency diversity",
             "format": "text",
@@ -3806,6 +3917,14 @@
             "label": "Encryption",
             "format": "text",
             "region": "detail"
+          },
+          {
+            "type": "text",
+            "text": "    ",
+            "region": "footer",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
           },
           {
             "type": "battery",
@@ -4311,6 +4430,15 @@
           },
           {
             "type": "value",
+            "bind": "x.shure-ad4q.showLinkStatus",
+            "label": "ShowLink",
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.status.axientMode"
+            }
+          },
+          {
+            "type": "value",
             "bind": "x.shure-ad4q.fdCode",
             "label": "Frequency diversity",
             "format": "text",
@@ -4398,6 +4526,14 @@
             "label": "Encryption",
             "format": "text",
             "region": "detail"
+          },
+          {
+            "type": "text",
+            "text": "    ",
+            "region": "footer",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
           },
           {
             "type": "battery",
@@ -4903,6 +5039,15 @@
           },
           {
             "type": "value",
+            "bind": "x.shure-ad4q.showLinkStatus",
+            "label": "ShowLink",
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.status.axientMode"
+            }
+          },
+          {
+            "type": "value",
             "bind": "x.shure-ad4q.fdCode",
             "label": "Frequency diversity",
             "format": "text",
@@ -4990,6 +5135,14 @@
             "label": "Encryption",
             "format": "text",
             "region": "detail"
+          },
+          {
+            "type": "text",
+            "text": "    ",
+            "region": "footer",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
           },
           {
             "type": "battery",
@@ -5495,6 +5648,15 @@
           },
           {
             "type": "value",
+            "bind": "x.shure-ad4q.showLinkStatus",
+            "label": "ShowLink",
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.status.axientMode"
+            }
+          },
+          {
+            "type": "value",
             "bind": "x.shure-ad4q.fdCode",
             "label": "Frequency diversity",
             "format": "text",
@@ -5582,6 +5744,14 @@
             "label": "Encryption",
             "format": "text",
             "region": "detail"
+          },
+          {
+            "type": "text",
+            "text": "    ",
+            "region": "footer",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
           },
           {
             "type": "battery",
@@ -6087,6 +6257,15 @@
           },
           {
             "type": "value",
+            "bind": "x.shure-ad4q.showLinkStatus",
+            "label": "ShowLink",
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.status.axientMode"
+            }
+          },
+          {
+            "type": "value",
             "bind": "x.shure-ad4q.fdCode",
             "label": "Frequency diversity",
             "format": "text",
@@ -6174,6 +6353,14 @@
             "label": "Encryption",
             "format": "text",
             "region": "detail"
+          },
+          {
+            "type": "text",
+            "text": "    ",
+            "region": "footer",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
           },
           {
             "type": "battery",
@@ -6679,6 +6866,15 @@
           },
           {
             "type": "value",
+            "bind": "x.shure-ad4q.showLinkStatus",
+            "label": "ShowLink",
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.status.axientMode"
+            }
+          },
+          {
+            "type": "value",
             "bind": "x.shure-ad4q.fdCode",
             "label": "Frequency diversity",
             "format": "text",
@@ -6766,6 +6962,14 @@
             "label": "Encryption",
             "format": "text",
             "region": "detail"
+          },
+          {
+            "type": "text",
+            "text": "    ",
+            "region": "footer",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
           },
           {
             "type": "battery",
@@ -7271,6 +7475,15 @@
           },
           {
             "type": "value",
+            "bind": "x.shure-ad4q.showLinkStatus",
+            "label": "ShowLink",
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.status.axientMode"
+            }
+          },
+          {
+            "type": "value",
             "bind": "x.shure-ad4q.fdCode",
             "label": "Frequency diversity",
             "format": "text",
@@ -7358,6 +7571,14 @@
             "label": "Encryption",
             "format": "text",
             "region": "detail"
+          },
+          {
+            "type": "text",
+            "text": "    ",
+            "region": "footer",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
           },
           {
             "type": "battery",
@@ -7863,6 +8084,15 @@
           },
           {
             "type": "value",
+            "bind": "x.shure-ad4q.showLinkStatus",
+            "label": "ShowLink",
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.status.axientMode"
+            }
+          },
+          {
+            "type": "value",
             "bind": "x.shure-ad4q.fdCode",
             "label": "Frequency diversity",
             "format": "text",
@@ -7950,6 +8180,14 @@
             "label": "Encryption",
             "format": "text",
             "region": "detail"
+          },
+          {
+            "type": "text",
+            "text": "    ",
+            "region": "footer",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
           },
           {
             "type": "battery",
@@ -8455,6 +8693,15 @@
           },
           {
             "type": "value",
+            "bind": "x.shure-ad4q.showLinkStatus",
+            "label": "ShowLink",
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.status.axientMode"
+            }
+          },
+          {
+            "type": "value",
             "bind": "x.shure-ad4q.fdCode",
             "label": "Frequency diversity",
             "format": "text",
@@ -8542,6 +8789,14 @@
             "label": "Encryption",
             "format": "text",
             "region": "detail"
+          },
+          {
+            "type": "text",
+            "text": "    ",
+            "region": "footer",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
           },
           {
             "type": "battery",
@@ -9047,6 +9302,15 @@
           },
           {
             "type": "value",
+            "bind": "x.shure-ad4q.showLinkStatus",
+            "label": "ShowLink",
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.status.axientMode"
+            }
+          },
+          {
+            "type": "value",
             "bind": "x.shure-ad4q.fdCode",
             "label": "Frequency diversity",
             "format": "text",
@@ -9134,6 +9398,14 @@
             "label": "Encryption",
             "format": "text",
             "region": "detail"
+          },
+          {
+            "type": "text",
+            "text": "    ",
+            "region": "footer",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
           },
           {
             "type": "battery",
@@ -9639,6 +9911,15 @@
           },
           {
             "type": "value",
+            "bind": "x.shure-ad4q.showLinkStatus",
+            "label": "ShowLink",
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.status.axientMode"
+            }
+          },
+          {
+            "type": "value",
             "bind": "x.shure-ad4q.fdCode",
             "label": "Frequency diversity",
             "format": "text",
@@ -9726,6 +10007,14 @@
             "label": "Encryption",
             "format": "text",
             "region": "detail"
+          },
+          {
+            "type": "text",
+            "text": "    ",
+            "region": "footer",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
           },
           {
             "type": "battery",
@@ -10231,6 +10520,15 @@
           },
           {
             "type": "value",
+            "bind": "x.shure-ad4q.showLinkStatus",
+            "label": "ShowLink",
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.status.axientMode"
+            }
+          },
+          {
+            "type": "value",
             "bind": "x.shure-ad4q.fdCode",
             "label": "Frequency diversity",
             "format": "text",
@@ -10318,6 +10616,14 @@
             "label": "Encryption",
             "format": "text",
             "region": "detail"
+          },
+          {
+            "type": "text",
+            "text": "    ",
+            "region": "footer",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
           },
           {
             "type": "battery",
@@ -10823,6 +11129,15 @@
           },
           {
             "type": "value",
+            "bind": "x.shure-ad4q.showLinkStatus",
+            "label": "ShowLink",
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.status.axientMode"
+            }
+          },
+          {
+            "type": "value",
             "bind": "x.shure-ad4q.fdCode",
             "label": "Frequency diversity",
             "format": "text",
@@ -10910,6 +11225,14 @@
             "label": "Encryption",
             "format": "text",
             "region": "detail"
+          },
+          {
+            "type": "text",
+            "text": "    ",
+            "region": "footer",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
           },
           {
             "type": "battery",
@@ -11415,6 +11738,15 @@
           },
           {
             "type": "value",
+            "bind": "x.shure-ad4q.showLinkStatus",
+            "label": "ShowLink",
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.status.axientMode"
+            }
+          },
+          {
+            "type": "value",
             "bind": "x.shure-ad4q.fdCode",
             "label": "Frequency diversity",
             "format": "text",
@@ -11502,6 +11834,14 @@
             "label": "Encryption",
             "format": "text",
             "region": "detail"
+          },
+          {
+            "type": "text",
+            "text": "    ",
+            "region": "footer",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
           },
           {
             "type": "battery",
@@ -12007,6 +12347,15 @@
           },
           {
             "type": "value",
+            "bind": "x.shure-ad4q.showLinkStatus",
+            "label": "ShowLink",
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.status.axientMode"
+            }
+          },
+          {
+            "type": "value",
             "bind": "x.shure-ad4q.fdCode",
             "label": "Frequency diversity",
             "format": "text",
@@ -12094,6 +12443,14 @@
             "label": "Encryption",
             "format": "text",
             "region": "detail"
+          },
+          {
+            "type": "text",
+            "text": "    ",
+            "region": "footer",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
           },
           {
             "type": "battery",
@@ -12599,6 +12956,15 @@
           },
           {
             "type": "value",
+            "bind": "x.shure-ad4q.showLinkStatus",
+            "label": "ShowLink",
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.status.axientMode"
+            }
+          },
+          {
+            "type": "value",
             "bind": "x.shure-ad4q.fdCode",
             "label": "Frequency diversity",
             "format": "text",
@@ -12686,6 +13052,14 @@
             "label": "Encryption",
             "format": "text",
             "region": "detail"
+          },
+          {
+            "type": "text",
+            "text": "    ",
+            "region": "footer",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
           },
           {
             "type": "battery",
@@ -13191,6 +13565,15 @@
           },
           {
             "type": "value",
+            "bind": "x.shure-ad4q.showLinkStatus",
+            "label": "ShowLink",
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.status.axientMode"
+            }
+          },
+          {
+            "type": "value",
             "bind": "x.shure-ad4q.fdCode",
             "label": "Frequency diversity",
             "format": "text",
@@ -13278,6 +13661,14 @@
             "label": "Encryption",
             "format": "text",
             "region": "detail"
+          },
+          {
+            "type": "text",
+            "text": "    ",
+            "region": "footer",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
           },
           {
             "type": "battery",
@@ -13783,6 +14174,15 @@
           },
           {
             "type": "value",
+            "bind": "x.shure-ad4q.showLinkStatus",
+            "label": "ShowLink",
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.status.axientMode"
+            }
+          },
+          {
+            "type": "value",
             "bind": "x.shure-ad4q.fdCode",
             "label": "Frequency diversity",
             "format": "text",
@@ -13870,6 +14270,14 @@
             "label": "Encryption",
             "format": "text",
             "region": "detail"
+          },
+          {
+            "type": "text",
+            "text": "    ",
+            "region": "footer",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
           },
           {
             "type": "battery",
@@ -14375,6 +14783,15 @@
           },
           {
             "type": "value",
+            "bind": "x.shure-ad4q.showLinkStatus",
+            "label": "ShowLink",
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.status.axientMode"
+            }
+          },
+          {
+            "type": "value",
             "bind": "x.shure-ad4q.fdCode",
             "label": "Frequency diversity",
             "format": "text",
@@ -14462,6 +14879,14 @@
             "label": "Encryption",
             "format": "text",
             "region": "detail"
+          },
+          {
+            "type": "text",
+            "text": "    ",
+            "region": "footer",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
           },
           {
             "type": "battery",
@@ -14967,6 +15392,15 @@
           },
           {
             "type": "value",
+            "bind": "x.shure-ad4q.showLinkStatus",
+            "label": "ShowLink",
+            "format": "text",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.status.axientMode"
+            }
+          },
+          {
+            "type": "value",
             "bind": "x.shure-ad4q.fdCode",
             "label": "Frequency diversity",
             "format": "text",
@@ -15054,6 +15488,14 @@
             "label": "Encryption",
             "format": "text",
             "region": "detail"
+          },
+          {
+            "type": "text",
+            "text": "    ",
+            "region": "footer",
+            "visibleWhen": {
+              "bind": "x.shure-ad4q.quadversity"
+            }
           },
           {
             "type": "battery",
@@ -15658,6 +16100,11 @@
     },
     {
       "key": "x.shure-ad4q.quality",
+      "scope": "channel",
+      "op": "merge"
+    },
+    {
+      "key": "x.shure-ad4q.showLinkStatus",
       "scope": "channel",
       "op": "merge"
     },

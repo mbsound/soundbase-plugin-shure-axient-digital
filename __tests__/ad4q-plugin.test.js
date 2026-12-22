@@ -29,7 +29,7 @@ import {
   createMonitoringAdapter,
   discoverDevices,
   layoutFor,
-  propertyDescriptors,
+  propertyDescriptors, axientModeOf,
   getSimulator,
   resolveHost,
   shutdownDiscovery,
@@ -153,7 +153,15 @@ test('the ANX4 is a product per licensed channel count, 1 to 24, on the AD4Q til
     // the same cells in the same order on every product: transmitter, interference, band, then the quality
     // (on four antennas, where the footer has no room for its meter) and the diversity mode (in FD)
     const cells = (nodes) => nodes.filter((n) => ['value', 'indicator'].includes(n.type) && (!n.region || n.region === 'cells') && !['mute', 'frequency'].includes(n.bind)).map((n) => n.bind).slice(0, 5);
-    assert.deepEqual(cells(p.layout.channel), ['x.shure-ad4q.transmitter.model', 'x.shure-ad4q.band', KEYS.quality, 'x.shure-ad4q.fdCode']);
+    assert.deepEqual(cells(p.layout.channel), ['x.shure-ad4q.transmitter.model', 'x.shure-ad4q.band', KEYS.quality, KEYS.showLinkStatus, 'x.shure-ad4q.fdCode']);
+    // the ShowLink cell is for Axient Digital transmitters: it goes with the unit's mode
+    const showLinkCell = p.layout.channel.find((n) => n.bind === KEYS.showLinkStatus);
+    assert.deepEqual(showLinkCell.visibleWhen, { bind: `${KEYS.status}.axientMode` });
+    // on four antennas the audio bar shares the footer with the battery: a spacer keeps them apart
+    const footer = p.layout.channel.filter((n) => n.region === 'footer' || n.type === 'battery');
+    assert.deepEqual(footer.map((n) => n.type), ['meter', 'text', 'battery']);
+    assert.equal(footer[1].text.trim(), '', 'the spacer is blank');
+    assert.deepEqual(footer[1].visibleWhen, { bind: KEYS.quadversity });
     // interference is a lamp over the meters, captioned RF bars, and the quality meter in the strip on two antennas
     const meters = p.layout.channel.filter((n) => n.type === 'meter');
     assert.deepEqual(meters.map((n) => [n.metric, n.caption ?? null]), [['RF_LEVEL', 'A'], ['RF_LEVEL', 'B'], ['RF_LEVEL', 'C'], ['RF_LEVEL', 'D'], ['INTERFERENCE', ''], ['AUDIO_LEVEL', 'AF'], ['AUDIO_LEVEL', 'AF'], ['QUALITY', 'Q']]);
@@ -218,6 +226,18 @@ test('the descriptors follow the product the device was added as, not the model 
   assert.deepEqual(propertyDescriptors({ model: 'ANX4', anx4: true }).find((p) => p.id === 'transmissionMode').effects, ['deviceRestart']);
   // without the product, the model decides, as before
   assert.ok(ids(propertyDescriptors({ model: 'ANX4' })).includes('antenna'));
+  // the tone generator's two frequencies are a choice, worded as frequencies; the level reads "Off" without a unit
+  const toneFreq = propertyDescriptors({ model: 'AD4Q-A' }).find((p) => p.id === 'toneFrequency').value;
+  assert.deepEqual(toneFreq, { type: 'enum', options: [400, 1000], labels: { 400: '400 Hz', 1000: '1 kHz' } });
+  const toneLevel = propertyDescriptors({ model: 'AD4Q-A' }).find((p) => p.id === 'toneLevel').value;
+  assert.equal(toneLevel.labels.Off, 'Off');
+  assert.equal(toneLevel.labels['-24'], '\u221224 dB');
+  assert.equal(toneLevel.unit, undefined);
+  // ShowLink serves Axient Digital transmitters: an ANX4 in a ULX-D mode shows no ShowLink cell
+  assert.equal(axientModeOf({ anx4: false, transmissionMode: null }), true);
+  assert.equal(axientModeOf({ anx4: true, transmissionMode: null }), null);
+  assert.equal(axientModeOf({ anx4: true, transmissionMode: 'ULX-D High Density' }), false);
+  assert.equal(axientModeOf({ anx4: true, transmissionMode: 'Axient Digital Standard' }), true);
 });
 
 test('the settings dialog is laid out in sections: every row named, every section declared, the long lists folded', () => {
@@ -403,7 +423,7 @@ test('the simulated unit is discovered, then owned and opened by the host', asyn
   assert.equal(fd.children[0].propertyId, 'frequencyDiversity');
   assert.equal(fd.children[1].propertyId, 'secondaryFrequency');
   const texts = (nodes) => nodes.flatMap((n) => (n.type === 'text' ? [n] : n.children ? texts(n.children) : []));
-  assert.equal(texts(device.layout.channel).length, 0, 'no paragraph is drawn over the card');
+  assert.equal(texts(device.layout.channel).filter((n) => n.text.trim()).length, 0, 'no paragraph is drawn over the card (the footer spacer is blank)');
   // HD mode, a device setting, carries its warning in the device slot
   const hd = device.layout.device.find((n) => n.type === 'group' && /hd mode/i.test(n.label));
   assert.deepEqual(hd.children.map((n) => n.type), ['control', 'text']);
@@ -757,7 +777,11 @@ test('encryption per channel and antenna bias are switchable, and read back', as
 
 test('"Require ShowLink for changes" blocks frequency and name changes while on, and is remembered', async () => {
   const stream = await openEvents();
+  const fake = getSimulator();
   try {
+    // the simulated unit's channel 1 has a transmitter linked over ShowLink: take it away to see the lock hold
+    fake.commands.setSlot(1, 1, { status: 'EMPTY', showLink: 255 });
+    await waitFor(() => latest(stream, KEYS.showLink)?.channels?.[1]?.linked === false, 3000, 'channel 1 unlinked');
     assert.equal((await command('frequency', 500, 1)).status, 202, 'allowed while the lock is off');
     await waitFor(() => latest(stream, 'frequency')?.channels?.[1] === 500, 3000, 'the retune');
     assert.equal((await command('requireShowlink', true)).status, 202);
@@ -782,6 +806,7 @@ test('"Require ShowLink for changes" blocks frequency and name changes while on,
     assert.equal((await command('channelName', 'Channel1', 1)).status, 202);
     await waitFor(async () => !(await deviceRow()).status.warnings?.some((w) => w.id === 'showlink-required'), 3000, 'the notice cleared');
   } finally {
+    fake.commands.setSlot(1, 1, { model: 'ADX2', status: 'LINKED.ACTIVE', showLink: 5 });
     stream.close();
   }
 });
@@ -836,13 +861,19 @@ test('ShowLink comes from the slots, and lets the frequency lock through on a li
     await waitFor(() => latest(stream, KEYS.showLink)?.channels?.[2]?.linked === true, 3000, 'ShowLink up');
     assert.equal(latest(stream, KEYS.showLink).channels[2].quality, 4);
     assert.equal(latest(stream, KEYS.showLink).channels[2].percent, 80, 'on the quality meter scale');
+    await waitFor(() => latest(stream, KEYS.showLinkStatus)?.channels?.[2] === 'SL 4', 3000, 'the card cell words it');
+    // the cell is drawn while the unit runs Axient Digital transmitters, which an AD4Q always does
+    fake.commands.setStatus(2, 'INTERFERENCE_STATUS', 'DETECTED');
+    await waitFor(() => latest(stream, KEYS.status)?.channels?.[2]?.axientMode === true, 3000, 'the status carries the mode');
+    fake.commands.setStatus(2, 'INTERFERENCE_STATUS', 'NONE');
     assert.equal((await command('frequency', 505, 2)).status, 202, 'allowed with ShowLink');
     await waitFor(() => latest(stream, 'frequency')?.channels?.[2] === 505, 3000, 'retuned');
-    // the notice names only the channels still held
+    // the notice names only the channels still held: 1 is linked by the simulator's staging, 2 just now
     const held = (await deviceRow()).status.warnings?.find((w) => w.id === 'showlink-required');
-    assert.ok(held && !/channels 1, 2/.test(held.message) && /1/.test(held.message), held?.message);
+    assert.ok(held && /channels 3, 4\b/.test(held.message) && !/\b[12]\b/.test(held.message), held?.message);
     fake.commands.setSlot(2, 1, { status: 'LINKED.INACTIVE', showLink: 255 });
     await waitFor(() => latest(stream, KEYS.showLink)?.channels?.[2]?.linked === false, 3000, 'ShowLink down');
+    await waitFor(() => latest(stream, KEYS.showLinkStatus)?.channels?.[2] === '', 3000, 'the cell blank again');
     assert.equal((await command('frequency', 506, 2)).status, 409, 'blocked again');
     assert.equal((await command('requireShowlink', false)).status, 202);
   } finally {

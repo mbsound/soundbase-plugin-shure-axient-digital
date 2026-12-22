@@ -184,6 +184,8 @@ export const KEYS = Object.freeze({
   diversityCode: ns('fdCode'),
   // the channel quality as the unit's display words it ("Q 5"), for the four-antenna card's cell
   quality: ns('quality'),
+  // the ShowLink link quality (1 to 5) as the card's cell words it ("SL 4"); blank while nothing is linked
+  showLinkStatus: ns('showLinkStatus'),
   overloadHold: ns('overloadHold'),
   interferenceAvoidance: ns('interferenceAvoidance'),
   interferenceSensitivity: ns('interferenceSensitivity'),
@@ -356,6 +358,9 @@ function stageAnx4(fake) {
   fake.setQuality(2, 4);
   fake.linkTransmitter(1, 1, { cid: 'aa000000000000000000000000000101', name: 'LeadVox', online: true });
   fake.linkTransmitter(2, 1, { cid: 'aa000000000000000000000000000201', name: 'Spare BP', online: false });
+  // the control port's picture of the same slots, with the link quality ShowLink reports
+  fake.commands.setSlot(1, 1, { model: 'ADX2', status: 'LINKED.ACTIVE', showLink: 4 });
+  fake.commands.setSlot(2, 1, { model: 'ADX1', status: 'LINKED.INACTIVE', showLink: 255 });
   fake.setLocal(chanAddr(3, CH.DIVERSITY), Buffer.from([4]));
   fake.setLocal(chanAddr(3, CH.SECONDARY_FREQ_KHZ), encodeU32(550_000));
 }
@@ -370,6 +375,7 @@ async function ensureSimulator(device = null) {
       stageAnx4(anx4);
       ad4q.receiveTransmitter(1, { type: 15, name: 'Host', serial: '0048ba31', battery: 54, bars: 3, minutes: 190, powerMw: 10 });
       ad4q.setQuality(1, 3);
+      ad4q.commands.setSlot(1, 1, { model: 'ADX2', status: 'LINKED.ACTIVE', showLink: 5 });
       log('info', `simulated AD4Q listening on 127.0.0.1:${ad4q.controlPort}, ANX4 on 127.0.0.1:${anx4.controlPort}`);
       simulators = { ad4q, anx4 };
     })().finally(() => {
@@ -556,6 +562,15 @@ export function resolveHost(device) {
 // ---------------------------------------------------------------------------
 
 const TONE_OPTIONS = ['Off', ...TONE_LEVELS_DB];
+/** How the tone level's choices read: "Off", then the levels in dB (the minus sign, not a hyphen). */
+const TONE_LABELS = Object.freeze(Object.fromEntries(TONE_OPTIONS.map((o) => [String(o), o === 'Off' ? 'Off' : `${String(o).replace('-', '\u2212')} dB`])));
+/** How the tone frequencies read: "400 Hz", "1 kHz". */
+const TONE_FREQ_LABELS = Object.freeze(Object.fromEntries(TONE_FREQS_HZ.map((hz) => [String(hz), hz >= 1000 ? `${hz / 1000} kHz` : `${hz} Hz`])));
+/**
+ * Whether a unit runs Axient Digital transmitters, which is what ShowLink serves: always on an
+ * AD4Q or AD4D; on an ANX4 only in its Axient Digital modes, and unknown (null) until its mode is read.
+ */
+export const axientModeOf = ({ anx4, transmissionMode }) => (!anx4 ? true : transmissionMode == null ? null : /^Axient/i.test(String(transmissionMode)));
 const FAN_MODES = Object.freeze(['Automatic', 'Always on']);
 /** `A`, `B` or `C` from a model such as `AD4D-A`, or null. */
 const rangeOf = (model) => /-([ABC])$/i.exec(String(model ?? '').trim())?.[1]?.toUpperCase() ?? null;
@@ -677,15 +692,9 @@ export const propertyDescriptors = ({ model, anx4 = isAnx4(model), quickToggles 
     // Audio
     // the one-step tone switch: on is the tone at -30 dB, off is the tone off
     ...(quickToggles ? [channel('toneGenerator', 'Tone generator −30 dB', { type: 'boolean' }, KEYS.toneGen, audio)] : []),
-    channel('toneLevel', 'Tone level', { type: 'enum', options: TONE_OPTIONS, unit: 'dB' }, KEYS.toneLevel, audio),
-    // the tone generator offers two frequencies; a request lands on the nearer
-    channel(
-      'toneFrequency',
-      'Tone frequency',
-      { type: 'number', min: TONE_FREQS_HZ[0], max: TONE_FREQS_HZ.at(-1), step: TONE_FREQS_HZ[1] - TONE_FREQS_HZ[0], unit: 'Hz' },
-      KEYS.toneFreq,
-      audio
-    ),
+    channel('toneLevel', 'Tone level', { type: 'enum', options: TONE_OPTIONS, labels: TONE_LABELS }, KEYS.toneLevel, audio),
+    // the tone generator offers two frequencies, so they are a choice; a request for another figure lands on the nearer
+    channel('toneFrequency', 'Tone frequency', { type: 'enum', options: [...TONE_FREQS_HZ], labels: TONE_FREQ_LABELS }, KEYS.toneFreq, audio),
     channel('overloadHold', 'Overload hold', { type: 'boolean' }, KEYS.overloadHold, audio),
     // the overload hold's light; switching it off clears a caught peak
     channel('peakHold', 'Overload caught (off clears)', { type: 'boolean' }, KEYS.peakHold, audio),
@@ -1151,9 +1160,11 @@ class Ad4qMonitoringAdapter {
     const interference = fromPort.interference ?? (c.interference == null ? null : ['Moderate', 'Critical'].includes(c.interference) ? 'DETECTED' : 'NONE');
     const encryption = fromPort.encryption ?? (c.encryptionError == null ? null : c.encryptionError ? 'ERROR' : 'OK');
     const unregisteredTx = fromPort.unregisteredTx ?? null;
-    if (interference == null && encryption == null && unregisteredTx == null) return undefined;
+    // ShowLink serves Axient Digital transmitters only: an ANX4 in a ULX-D mode has none, and the card hides its cell
+    const axientMode = axientModeOf({ anx4: this.anx4, transmissionMode: this.state.device?.transmissionMode });
+    if (interference == null && encryption == null && unregisteredTx == null && axientMode == null) return undefined;
     // `interferenceOn` lights the card's lamp (a meter reads a number or a boolean, not the word)
-    return { encryption, interference, unregisteredTx, interferenceOn: interference === 'DETECTED' };
+    return { encryption, interference, unregisteredTx, interferenceOn: interference === 'DETECTED', axientMode };
   }
 
   /**
@@ -1434,6 +1445,8 @@ class Ad4qMonitoringAdapter {
     // as the unit's own display words it ("Q 5"); no transmitter received is an explicit blank, since a
     // value left out would keep the last one on the host
     emit(KEYS.quality, this.#channelMap((c) => (c.quality === undefined ? undefined : c.quality == null ? '' : `Q ${c.quality}`)));
+    // the ShowLink link quality of the linked transmitter, from the control port's slots; blank while none is linked
+    emit(KEYS.showLinkStatus, this.#channelMap((c) => (c.showLinkDetail?.quality == null ? '' : `SL ${c.showLinkDetail.quality}`)));
     emit(KEYS.overloadHold, this.#channelMap((c) => c.overloadHold));
     emit(KEYS.interferenceAvoidance, this.#channelMap((c) => c.interferenceAvoidance));
     emit(KEYS.interferenceSensitivity, this.#channelMap((c) => c.interferenceSensitivity));
@@ -1742,10 +1755,12 @@ class Ad4qMonitoringAdapter {
         if (typeof value !== 'boolean') throw badValue(propertyId, 'true or false');
         target = ['channel', 'toneLevelDb', value ? QUICK_TONE_DB : null];
         break;
-      case 'toneFrequency':
-        if (!isNum(value)) throw badValue(propertyId, 'a number in Hz');
-        target = ['channel', 'toneFreqHz', nearestToneFreq(value)];
+      case 'toneFrequency': {
+        const hz = Number(value);
+        if (!Number.isFinite(hz)) throw badValue(propertyId, `one of ${TONE_FREQS_HZ.join(', ')} Hz`);
+        target = ['channel', 'toneFreqHz', nearestToneFreq(hz)];
         break;
+      }
       case 'frequencyDiversity': {
         const mode = oneOf(value, DIVERSITY_MODES);
         if (!mode) throw badValue(propertyId, `one of ${DIVERSITY_MODES.join(', ')}`);

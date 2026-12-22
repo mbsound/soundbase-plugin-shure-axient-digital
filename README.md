@@ -34,7 +34,7 @@ choose.
 | Gain | channel card | yes (-18 to +42 dB) |
 | Mute | channel card | yes |
 | Tone generator level | channel card | yes (Off, or -60 to 0 dB in 6 dB steps) |
-| Tone generator frequency | list view | yes (400 or 1000 Hz; a request lands on the nearer) |
+| Tone generator frequency | list view | yes (a choice of 400 Hz or 1 kHz; a request for another figure lands on the nearer) |
 | Tone generator quick toggle | channel settings | yes: one switch, on = -30 dB, off = off. Hidden by the "Quick toggles" plugin setting |
 | Diversity mode | channel card | yes (Off, Selection, Combining) |
 | FD-S audio level evaluation | channel settings | yes; shown while the channel is in selection mode |
@@ -124,8 +124,11 @@ whose antenna selection is Quadversity) shows four RF meters and four antenna
 dots; on two antennas the card keeps two. The channel quality the unit's own
 display shows (0 to 5) is a fourth column beside the audio on two antennas and,
 where the four RF meters leave the footer to the audio bar, a cell ("Q 5") on
-four. A lamp over the RF bars lights while the unit reports interference. A
-channel in frequency diversity
+four. A lamp over the RF bars lights while the unit reports interference.
+Every card has a ShowLink cell ("SL 4"): the link quality, 1 to 5, the unit
+reports for the transmitter linked over ShowLink, blank while none is. ShowLink
+serves Axient Digital transmitters, so an ANX4 in a ULX-D mode has no such
+cell. A channel in frequency diversity
 **Combining** pairs with the next (1 with 2, 3 with 4): SoundBase draws the pair
 as one card, and the even channel's frequency is the pair's second frequency,
 read and written through the leader. In **Selection** the two channels stay
