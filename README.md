@@ -344,11 +344,12 @@ access point keeps its card. One can also be added by hand, with the access
 point's address and the transmitter's component id.
 
 One card shows the transmitter: battery (charge and minutes, or the five
-bars), frequency, gain, audio mute, RF power and the ShowLink level ("SL 4"),
-with RF mute, the talk switch, encryption and the linked receiver as lamps,
-and the band, group and channel, transmission mode and tone in the detail.
-The settings dialog carries every setting of the model, in sections that
-start folded:
+bars), frequency, gain, audio mute, the ShowLink level ("SL 4"), the RF power
+worded as the unit does ("Normal Power") and which locks are on, with RF mute,
+the talk switch, encryption and the linked receiver as lamps, and the band,
+group and channel, transmission mode and tone in the detail. The settings
+dialog is one tab, since a transmitter is one channel, and carries every
+setting of the model in sections that start folded:
 
 | Section | Settings |
 |---|---|
@@ -356,7 +357,7 @@ start folded:
 | Audio | gain (−12 to +21 dB), tone generator frequency and level, mute button mode; the ADX1's pad and polarity, the ADX1M's polarity, the ADX3's pad or boost, high-pass filter and phantom power |
 | ShowLink | ShowLink power, and the network ID in two steps: enter the new ID, then apply it, since the transmitter may leave this access point for another network |
 | Power | battery type; the ADX3 also shows whether it runs on its battery or the USB cable, and its charging state |
-| Unit | Device ID, Identify (the flash), locks; the ADX1M's button help |
+| Unit | Device ID, Identify (the flash), locks (none, all, power or menu); the ADX1M's button help |
 
 Every write is read back, and the card shows what the transmitter holds,
 whether or not that is what was asked. The transmitter's own alerts are a low

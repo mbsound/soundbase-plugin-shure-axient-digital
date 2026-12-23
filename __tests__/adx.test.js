@@ -148,7 +148,10 @@ test('the adapter: one card with battery, frequency, gain, mute and ShowLink, an
   for (const id of ['channelName', 'deviceId', 'frequency', 'secondaryFrequency', 'secondaryActive', 'gain', 'rfMute', 'txPowerMode', 'hdMode', 'encryption', 'toneFrequency', 'toneLevel', 'muteButtonMode', 'showLinkPower', 'newNetworkId', 'applyNetworkId', 'batteryType', 'locks', 'identify']) assert.ok(ids.includes(id), id);
   assert.ok(!ids.includes('polarity') && !ids.includes('sensitivity') && !ids.includes('highPass'));
   assert.deepEqual(opened.properties.find((p) => p.id === 'frequency').value, { type: 'number', min: 470, max: 616, step: 0.025, unit: 'MHz' });
-  assert.deepEqual(opened.properties.find((p) => p.id === 'gain').stateBinding, { key: 'gain' });
+  assert.deepEqual(opened.properties.find((p) => p.id === 'gain').stateBinding, { key: ADX_UNIT_KEY, path: ['gain'] });
+  // one transmitter, one tab: nothing is channel-scoped
+  assert.ok(opened.properties.every((p) => p.scope === 'device'), 'every property is device-scoped');
+  assert.deepEqual(state[ADX_UNIT_KEY].channelName, 'Lead');
   for (const p of opened.properties) {
     assert.ok(p.label, `${p.id} has a label`);
     if (p.id !== 'channelName' && p.role !== 'identify') assert.ok(p.group, `${p.id} has a section`);
@@ -160,7 +163,7 @@ test('the adapter: one card with battery, frequency, gain, mute and ShowLink, an
   assert.deepEqual(state.mute, { channels: { 1: false } });
   assert.deepEqual(state.battery, { channels: { 1: { percent: 76, lifetimeInMinutes: 420 } } });
   const card = state[ADX_KEY].channels[1];
-  assert.deepEqual([card.showLink, card.txPowerMode, card.rfMuted, card.band, card.hdMode, card.encryption, card.linkedOnline, card.secondaryFrequency, card.secondaryActive], ['SL 5', 'Normal', false, 'G57', 'Standard', false, true, 550, false]);
+  assert.deepEqual([card.showLink, card.rfPower, card.locks, card.rfMuted, card.band, card.hdMode, card.encryption, card.linkedOnline, card.secondaryFrequency, card.secondaryActive], ['SL 5', 'Normal Power', 'No locks', false, 'G57', 'Standard', false, true, 550, false]);
   assert.deepEqual(warnings.at(-1), []);
 
   await adapter.setProperty({ propertyId: 'gain', channelIndex: 1, value: 6 });

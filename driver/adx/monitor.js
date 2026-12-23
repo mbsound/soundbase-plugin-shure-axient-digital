@@ -29,7 +29,12 @@ const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
 /** the settings with a control of their own, or a host key of their own */
 const SPECIAL = new Set(['flash', 'stopFlash', 'deviceId', 'channelName', 'networkId', 'frequency', 'secondaryFrequency', 'gain']);
 
-/** The properties a host can set on a model, as PropertyControl descriptors, and the read-only ones the dialog shows. */
+/**
+ * The properties a host can set on a model, as PropertyControl descriptors, and the read-only
+ * ones the dialog shows. A transmitter is one channel, so every property is device-scoped and
+ * the dialog is one tab: the host's own name, frequency and mute commands still arrive by
+ * property id, whatever the scope.
+ */
 export function adxProperties(model, { bandLow = null, bandHigh = null } = {}) {
   const unit = (id, extra = {}) => {
     const prop = ADX_BY_ID.get(id);
@@ -46,9 +51,9 @@ export function adxProperties(model, { bandLow = null, bandHigh = null } = {}) {
   };
   const frequency = (id, label) => ({
     id,
-    scope: 'channel',
+    scope: 'device',
     access: 'readWrite',
-    stateBinding: id === 'frequency' ? { key: 'frequency' } : { key: ADX_KEY, path: ['secondaryFrequency'] },
+    stateBinding: { key: ADX_UNIT_KEY, path: [id] },
     // the transmitter's own band; the tunable ranges inside it are checked when a frequency is set
     value: { type: 'number', min: bandLow ?? 470, max: bandHigh ?? 1000, step: ADX_FREQ_RASTER_KHZ / 1000, unit: 'MHz' },
     label,
@@ -56,16 +61,16 @@ export function adxProperties(model, { bandLow = null, bandHigh = null } = {}) {
   });
   const settings = propsFor(model).filter((p) => p.write && !SPECIAL.has(p.id)).map((p) => unit(p.id));
   return [
-    { id: 'channelName', scope: 'channel', access: 'readWrite', stateBinding: { key: 'channelName' }, value: { type: 'string', maxLength: 8 }, label: 'Name' },
+    { id: 'channelName', scope: 'device', access: 'readWrite', stateBinding: { key: ADX_UNIT_KEY, path: ['channelName'] }, value: { type: 'string', maxLength: 8 }, label: 'Name' },
     unit('deviceId', { stateBinding: { key: 'deviceName' } }),
     frequency('frequency', 'Frequency'),
     ...(hasProp(ADX_BY_ID.get('secondaryFrequency'), model) ? [frequency('secondaryFrequency', 'Second frequency')] : []),
-    { id: 'gain', scope: 'channel', access: 'readWrite', stateBinding: { key: 'gain' }, value: valueDescriptor(ADX_BY_ID.get('gain')), label: 'Gain', group: 'audio' },
+    { id: 'gain', scope: 'device', access: 'readWrite', stateBinding: { key: ADX_UNIT_KEY, path: ['gain'] }, value: valueDescriptor(ADX_BY_ID.get('gain')), label: 'Gain', group: 'audio' },
     ...settings,
     unit('band', { group: 'rf' }),
-    unit('networkId', { access: 'readOnly', label: 'ShowLink network ID (current)' }),
-    { id: 'newNetworkId', scope: 'device', access: 'readWrite', stateBinding: { key: ADX_UNIT_KEY, path: ['newNetworkId'] }, value: { type: 'string', maxLength: 7 }, label: 'New ShowLink network ID', group: 'showlink' },
-    { id: 'applyNetworkId', scope: 'device', access: 'readWrite', stateBinding: { key: ADX_UNIT_KEY, path: ['applyNetworkId'] }, value: { type: 'enum', options: Object.values(APPLY_ID) }, label: 'Apply network ID', group: 'showlink' },
+    unit('networkId', { access: 'readOnly', label: 'ShowLink Network ID (Current)' }),
+    { id: 'newNetworkId', scope: 'device', access: 'readWrite', stateBinding: { key: ADX_UNIT_KEY, path: ['newNetworkId'] }, value: { type: 'string', maxLength: 7 }, label: 'New ShowLink Network ID', group: 'showlink' },
+    { id: 'applyNetworkId', scope: 'device', access: 'readWrite', stateBinding: { key: ADX_UNIT_KEY, path: ['applyNetworkId'] }, value: { type: 'enum', options: Object.values(APPLY_ID) }, label: 'Apply Network ID', group: 'showlink' },
     { id: 'identify', scope: 'device', access: 'readWrite', stateBinding: { key: ADX_UNIT_KEY, path: ['identify'] }, value: { type: 'boolean' }, label: 'Identify', role: 'identify' },
   ];
 }
@@ -261,7 +266,9 @@ export class AdxMonitoringAdapter {
     const card = {
       showLink: isNum(s.linkBars) ? `SL ${s.linkBars}` : undefined,
       linkBars: s.linkBars,
-      txPowerMode: s.txPowerMode,
+      // the mode as the unit names it, worded as a cell: "Normal Power"
+      rfPower: s.txPowerMode ? `${s.txPowerMode} Power` : undefined,
+      locks: s.locks,
       rfMuted: s.rfMute,
       band: s.band,
       groupChannel: s.groupChannel,
@@ -284,7 +291,7 @@ export class AdxMonitoringAdapter {
     };
     for (const k of Object.keys(card)) if (card[k] === null || card[k] === undefined) delete card[k];
     emit(ADX_KEY, { channels: { 1: card } });
-    const unit = { ...s, model: this.identity?.model ?? s.model, newNetworkId: this.pendingNetworkId ?? '', applyNetworkId: APPLY_ID.ready, identify: this.flashing };
+    const unit = { ...s, channelName: s.channelName || name, model: this.identity?.model ?? s.model, newNetworkId: this.pendingNetworkId ?? '', applyNetworkId: APPLY_ID.ready, identify: this.flashing };
     for (const k of Object.keys(unit)) if (unit[k] === null || unit[k] === undefined) delete unit[k];
     emit(ADX_UNIT_KEY, unit);
   }

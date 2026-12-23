@@ -15645,20 +15645,26 @@
           },
           {
             "type": "value",
-            "bind": "x.shure-ad4q.adx.txPowerMode",
-            "label": "RF power",
+            "bind": "x.shure-ad4q.adx.rfPower",
+            "label": "RF Power",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.adx.locks",
+            "label": "Locks",
             "format": "text"
           },
           {
             "type": "indicator",
             "bind": "mute",
-            "label": "Audio mute",
+            "label": "Audio Mute",
             "tone": "warning"
           },
           {
             "type": "indicator",
             "bind": "x.shure-ad4q.adx.rfMuted",
-            "label": "RF mute",
+            "label": "RF Mute",
             "tone": "warning",
             "region": "detail"
           },
@@ -15679,7 +15685,7 @@
           {
             "type": "indicator",
             "bind": "x.shure-ad4q.adx.linkedOnline",
-            "label": "Receiver online",
+            "label": "Receiver Online",
             "tone": "success",
             "region": "detail"
           },
@@ -15693,14 +15699,14 @@
           {
             "type": "value",
             "bind": "x.shure-ad4q.adx.groupChannel",
-            "label": "Group and channel",
+            "label": "Group and Channel",
             "format": "text",
             "region": "detail"
           },
           {
             "type": "value",
             "bind": "x.shure-ad4q.adx.hdMode",
-            "label": "Transmission mode",
+            "label": "Transmission Mode",
             "format": "text",
             "region": "detail"
           },
@@ -15775,26 +15781,26 @@
           {
             "type": "value",
             "bind": "x.shure-ad4q.adxUnit.linkBars",
-            "label": "ShowLink bars",
+            "label": "ShowLink Bars",
             "format": "integer",
             "unit": "/5"
           },
           {
             "type": "value",
             "bind": "x.shure-ad4q.adxUnit.showLinkChannel",
-            "label": "ShowLink channel",
+            "label": "ShowLink Channel",
             "format": "integer"
           },
           {
             "type": "value",
             "bind": "x.shure-ad4q.adxUnit.networkId",
-            "label": "ShowLink network ID",
+            "label": "ShowLink Network ID",
             "format": "text"
           },
           {
             "type": "value",
             "bind": "x.shure-ad4q.adxUnit.gateway",
-            "label": "Access point",
+            "label": "Access Point",
             "format": "text"
           },
           {
@@ -15806,20 +15812,20 @@
           {
             "type": "value",
             "bind": "x.shure-ad4q.adxUnit.batteryHealth",
-            "label": "Battery health",
+            "label": "Battery Health",
             "format": "integer",
             "unit": "%"
           },
           {
             "type": "value",
             "bind": "x.shure-ad4q.adxUnit.batteryCycles",
-            "label": "Battery cycles",
+            "label": "Battery Cycles",
             "format": "integer"
           },
           {
             "type": "value",
             "bind": "x.shure-ad4q.adxUnit.batteryVoltage",
-            "label": "Battery voltage",
+            "label": "Battery Voltage",
             "format": "integer",
             "unit": "mV"
           },
@@ -15831,7 +15837,7 @@
           {
             "type": "control",
             "propertyId": "identify",
-            "label": "Identify (flash)"
+            "label": "Identify (Flash)"
           },
           {
             "type": "control",
@@ -15907,20 +15913,26 @@
           },
           {
             "type": "value",
-            "bind": "x.shure-ad4q.adx.txPowerMode",
-            "label": "RF power",
+            "bind": "x.shure-ad4q.adx.rfPower",
+            "label": "RF Power",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.adx.locks",
+            "label": "Locks",
             "format": "text"
           },
           {
             "type": "indicator",
             "bind": "mute",
-            "label": "Audio mute",
+            "label": "Audio Mute",
             "tone": "warning"
           },
           {
             "type": "indicator",
             "bind": "x.shure-ad4q.adx.rfMuted",
-            "label": "RF mute",
+            "label": "RF Mute",
             "tone": "warning",
             "region": "detail"
           },
@@ -15941,7 +15953,7 @@
           {
             "type": "indicator",
             "bind": "x.shure-ad4q.adx.linkedOnline",
-            "label": "Receiver online",
+            "label": "Receiver Online",
             "tone": "success",
             "region": "detail"
           },
@@ -15955,14 +15967,14 @@
           {
             "type": "value",
             "bind": "x.shure-ad4q.adx.groupChannel",
-            "label": "Group and channel",
+            "label": "Group and Channel",
             "format": "text",
             "region": "detail"
           },
           {
             "type": "value",
             "bind": "x.shure-ad4q.adx.hdMode",
-            "label": "Transmission mode",
+            "label": "Transmission Mode",
             "format": "text",
             "region": "detail"
           },
@@ -16030,26 +16042,26 @@
           {
             "type": "value",
             "bind": "x.shure-ad4q.adxUnit.linkBars",
-            "label": "ShowLink bars",
+            "label": "ShowLink Bars",
             "format": "integer",
             "unit": "/5"
           },
           {
             "type": "value",
             "bind": "x.shure-ad4q.adxUnit.showLinkChannel",
-            "label": "ShowLink channel",
+            "label": "ShowLink Channel",
             "format": "integer"
           },
           {
             "type": "value",
             "bind": "x.shure-ad4q.adxUnit.networkId",
-            "label": "ShowLink network ID",
+            "label": "ShowLink Network ID",
             "format": "text"
           },
           {
             "type": "value",
             "bind": "x.shure-ad4q.adxUnit.gateway",
-            "label": "Access point",
+            "label": "Access Point",
             "format": "text"
           },
           {
@@ -16061,20 +16073,20 @@
           {
             "type": "value",
             "bind": "x.shure-ad4q.adxUnit.batteryHealth",
-            "label": "Battery health",
+            "label": "Battery Health",
             "format": "integer",
             "unit": "%"
           },
           {
             "type": "value",
             "bind": "x.shure-ad4q.adxUnit.batteryCycles",
-            "label": "Battery cycles",
+            "label": "Battery Cycles",
             "format": "integer"
           },
           {
             "type": "value",
             "bind": "x.shure-ad4q.adxUnit.batteryVoltage",
-            "label": "Battery voltage",
+            "label": "Battery Voltage",
             "format": "integer",
             "unit": "mV"
           },
@@ -16086,7 +16098,7 @@
           {
             "type": "control",
             "propertyId": "identify",
-            "label": "Identify (flash)"
+            "label": "Identify (Flash)"
           },
           {
             "type": "control",
@@ -16162,20 +16174,26 @@
           },
           {
             "type": "value",
-            "bind": "x.shure-ad4q.adx.txPowerMode",
-            "label": "RF power",
+            "bind": "x.shure-ad4q.adx.rfPower",
+            "label": "RF Power",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.adx.locks",
+            "label": "Locks",
             "format": "text"
           },
           {
             "type": "indicator",
             "bind": "mute",
-            "label": "Audio mute",
+            "label": "Audio Mute",
             "tone": "warning"
           },
           {
             "type": "indicator",
             "bind": "x.shure-ad4q.adx.rfMuted",
-            "label": "RF mute",
+            "label": "RF Mute",
             "tone": "warning",
             "region": "detail"
           },
@@ -16196,7 +16214,7 @@
           {
             "type": "indicator",
             "bind": "x.shure-ad4q.adx.linkedOnline",
-            "label": "Receiver online",
+            "label": "Receiver Online",
             "tone": "success",
             "region": "detail"
           },
@@ -16210,14 +16228,14 @@
           {
             "type": "value",
             "bind": "x.shure-ad4q.adx.groupChannel",
-            "label": "Group and channel",
+            "label": "Group and Channel",
             "format": "text",
             "region": "detail"
           },
           {
             "type": "value",
             "bind": "x.shure-ad4q.adx.hdMode",
-            "label": "Transmission mode",
+            "label": "Transmission Mode",
             "format": "text",
             "region": "detail"
           },
@@ -16278,26 +16296,26 @@
           {
             "type": "value",
             "bind": "x.shure-ad4q.adxUnit.linkBars",
-            "label": "ShowLink bars",
+            "label": "ShowLink Bars",
             "format": "integer",
             "unit": "/5"
           },
           {
             "type": "value",
             "bind": "x.shure-ad4q.adxUnit.showLinkChannel",
-            "label": "ShowLink channel",
+            "label": "ShowLink Channel",
             "format": "integer"
           },
           {
             "type": "value",
             "bind": "x.shure-ad4q.adxUnit.networkId",
-            "label": "ShowLink network ID",
+            "label": "ShowLink Network ID",
             "format": "text"
           },
           {
             "type": "value",
             "bind": "x.shure-ad4q.adxUnit.gateway",
-            "label": "Access point",
+            "label": "Access Point",
             "format": "text"
           },
           {
@@ -16309,20 +16327,20 @@
           {
             "type": "value",
             "bind": "x.shure-ad4q.adxUnit.batteryHealth",
-            "label": "Battery health",
+            "label": "Battery Health",
             "format": "integer",
             "unit": "%"
           },
           {
             "type": "value",
             "bind": "x.shure-ad4q.adxUnit.batteryCycles",
-            "label": "Battery cycles",
+            "label": "Battery Cycles",
             "format": "integer"
           },
           {
             "type": "value",
             "bind": "x.shure-ad4q.adxUnit.batteryVoltage",
-            "label": "Battery voltage",
+            "label": "Battery Voltage",
             "format": "integer",
             "unit": "mV"
           },
@@ -16334,7 +16352,7 @@
           {
             "type": "control",
             "propertyId": "identify",
-            "label": "Identify (flash)"
+            "label": "Identify (Flash)"
           },
           {
             "type": "control",
@@ -16410,20 +16428,26 @@
           },
           {
             "type": "value",
-            "bind": "x.shure-ad4q.adx.txPowerMode",
-            "label": "RF power",
+            "bind": "x.shure-ad4q.adx.rfPower",
+            "label": "RF Power",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.adx.locks",
+            "label": "Locks",
             "format": "text"
           },
           {
             "type": "indicator",
             "bind": "mute",
-            "label": "Audio mute",
+            "label": "Audio Mute",
             "tone": "warning"
           },
           {
             "type": "indicator",
             "bind": "x.shure-ad4q.adx.rfMuted",
-            "label": "RF mute",
+            "label": "RF Mute",
             "tone": "warning",
             "region": "detail"
           },
@@ -16444,7 +16468,7 @@
           {
             "type": "indicator",
             "bind": "x.shure-ad4q.adx.linkedOnline",
-            "label": "Receiver online",
+            "label": "Receiver Online",
             "tone": "success",
             "region": "detail"
           },
@@ -16458,14 +16482,14 @@
           {
             "type": "value",
             "bind": "x.shure-ad4q.adx.groupChannel",
-            "label": "Group and channel",
+            "label": "Group and Channel",
             "format": "text",
             "region": "detail"
           },
           {
             "type": "value",
             "bind": "x.shure-ad4q.adx.hdMode",
-            "label": "Transmission mode",
+            "label": "Transmission Mode",
             "format": "text",
             "region": "detail"
           },
@@ -16479,7 +16503,7 @@
           {
             "type": "value",
             "bind": "x.shure-ad4q.adx.secondaryFrequency",
-            "label": "Second frequency",
+            "label": "Second Frequency",
             "format": "frequency",
             "unit": "MHz",
             "region": "detail"
@@ -16487,7 +16511,7 @@
           {
             "type": "indicator",
             "bind": "x.shure-ad4q.adx.secondaryActive",
-            "label": "Second frequency on",
+            "label": "Second Frequency on",
             "tone": "info",
             "region": "detail"
           },
@@ -16541,26 +16565,26 @@
           {
             "type": "value",
             "bind": "x.shure-ad4q.adxUnit.linkBars",
-            "label": "ShowLink bars",
+            "label": "ShowLink Bars",
             "format": "integer",
             "unit": "/5"
           },
           {
             "type": "value",
             "bind": "x.shure-ad4q.adxUnit.showLinkChannel",
-            "label": "ShowLink channel",
+            "label": "ShowLink Channel",
             "format": "integer"
           },
           {
             "type": "value",
             "bind": "x.shure-ad4q.adxUnit.networkId",
-            "label": "ShowLink network ID",
+            "label": "ShowLink Network ID",
             "format": "text"
           },
           {
             "type": "value",
             "bind": "x.shure-ad4q.adxUnit.gateway",
-            "label": "Access point",
+            "label": "Access Point",
             "format": "text"
           },
           {
@@ -16572,20 +16596,20 @@
           {
             "type": "value",
             "bind": "x.shure-ad4q.adxUnit.batteryHealth",
-            "label": "Battery health",
+            "label": "Battery Health",
             "format": "integer",
             "unit": "%"
           },
           {
             "type": "value",
             "bind": "x.shure-ad4q.adxUnit.batteryCycles",
-            "label": "Battery cycles",
+            "label": "Battery Cycles",
             "format": "integer"
           },
           {
             "type": "value",
             "bind": "x.shure-ad4q.adxUnit.batteryVoltage",
-            "label": "Battery voltage",
+            "label": "Battery Voltage",
             "format": "integer",
             "unit": "mV"
           },
@@ -16597,7 +16621,7 @@
           {
             "type": "control",
             "propertyId": "identify",
-            "label": "Identify (flash)"
+            "label": "Identify (Flash)"
           },
           {
             "type": "control",
@@ -16673,20 +16697,26 @@
           },
           {
             "type": "value",
-            "bind": "x.shure-ad4q.adx.txPowerMode",
-            "label": "RF power",
+            "bind": "x.shure-ad4q.adx.rfPower",
+            "label": "RF Power",
+            "format": "text"
+          },
+          {
+            "type": "value",
+            "bind": "x.shure-ad4q.adx.locks",
+            "label": "Locks",
             "format": "text"
           },
           {
             "type": "indicator",
             "bind": "mute",
-            "label": "Audio mute",
+            "label": "Audio Mute",
             "tone": "warning"
           },
           {
             "type": "indicator",
             "bind": "x.shure-ad4q.adx.rfMuted",
-            "label": "RF mute",
+            "label": "RF Mute",
             "tone": "warning",
             "region": "detail"
           },
@@ -16707,7 +16737,7 @@
           {
             "type": "indicator",
             "bind": "x.shure-ad4q.adx.linkedOnline",
-            "label": "Receiver online",
+            "label": "Receiver Online",
             "tone": "success",
             "region": "detail"
           },
@@ -16721,14 +16751,14 @@
           {
             "type": "value",
             "bind": "x.shure-ad4q.adx.groupChannel",
-            "label": "Group and channel",
+            "label": "Group and Channel",
             "format": "text",
             "region": "detail"
           },
           {
             "type": "value",
             "bind": "x.shure-ad4q.adx.hdMode",
-            "label": "Transmission mode",
+            "label": "Transmission Mode",
             "format": "text",
             "region": "detail"
           },
@@ -16749,14 +16779,14 @@
           {
             "type": "value",
             "bind": "x.shure-ad4q.adx.highPass",
-            "label": "High-pass filter",
+            "label": "High-Pass Filter",
             "format": "text",
             "region": "detail"
           },
           {
             "type": "value",
             "bind": "x.shure-ad4q.adx.phantom",
-            "label": "Phantom power",
+            "label": "Phantom Power",
             "format": "text",
             "region": "detail"
           },
@@ -16824,26 +16854,26 @@
           {
             "type": "value",
             "bind": "x.shure-ad4q.adxUnit.linkBars",
-            "label": "ShowLink bars",
+            "label": "ShowLink Bars",
             "format": "integer",
             "unit": "/5"
           },
           {
             "type": "value",
             "bind": "x.shure-ad4q.adxUnit.showLinkChannel",
-            "label": "ShowLink channel",
+            "label": "ShowLink Channel",
             "format": "integer"
           },
           {
             "type": "value",
             "bind": "x.shure-ad4q.adxUnit.networkId",
-            "label": "ShowLink network ID",
+            "label": "ShowLink Network ID",
             "format": "text"
           },
           {
             "type": "value",
             "bind": "x.shure-ad4q.adxUnit.gateway",
-            "label": "Access point",
+            "label": "Access Point",
             "format": "text"
           },
           {
@@ -16855,20 +16885,20 @@
           {
             "type": "value",
             "bind": "x.shure-ad4q.adxUnit.batteryHealth",
-            "label": "Battery health",
+            "label": "Battery Health",
             "format": "integer",
             "unit": "%"
           },
           {
             "type": "value",
             "bind": "x.shure-ad4q.adxUnit.batteryCycles",
-            "label": "Battery cycles",
+            "label": "Battery Cycles",
             "format": "integer"
           },
           {
             "type": "value",
             "bind": "x.shure-ad4q.adxUnit.batteryVoltage",
-            "label": "Battery voltage",
+            "label": "Battery Voltage",
             "format": "integer",
             "unit": "mV"
           },
@@ -16880,7 +16910,7 @@
           {
             "type": "control",
             "propertyId": "identify",
-            "label": "Identify (flash)"
+            "label": "Identify (Flash)"
           },
           {
             "type": "control",
