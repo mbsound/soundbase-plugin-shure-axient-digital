@@ -220,6 +220,7 @@ test('newer firmware: the preferred id and access mode, and leave-and-re-evaluat
   const ids = opened.properties.map((p) => p.id);
   assert.ok(ids.includes('preferredId') && ids.includes('preferredAccessMode') && ids.includes('leaveAndReevaluate'));
   assert.equal(opened.properties.find((p) => p.id === 'leaveAndReevaluate').group, 'showlink');
+  assert.deepEqual(opened.properties.find((p) => p.id === 'preferredAccessMode').value, { type: 'enum', options: ['Priority', 'Strict'], labels: { Priority: 'Priority — Linked portables prioritize connection to Access Points with matching ID', Strict: 'Strict — Linked portables only connect to Access Points with matching ID' } });
   assert.equal(state[ADX_UNIT_KEY].leaveAndReevaluate, LEAVE.ready);
   await adapter.setProperty({ propertyId: 'preferredId', value: 7 });
   assert.equal(state[ADX_UNIT_KEY].preferredId, 7);

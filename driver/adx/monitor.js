@@ -16,7 +16,7 @@ import {
   valueDescriptor,
   valueError,
 } from './properties.js';
-import { preferredIdValue } from '../ad4q/properties.js';
+import { accessModeValue, preferredIdValue } from '../ad4q/properties.js';
 
 /** Per card (channel 1): what the transmitter shows about itself. */
 export const ADX_KEY = 'x.shure-ad4q.adx';
@@ -63,7 +63,7 @@ export function adxProperties(model, { bandLow = null, bandHigh = null, lacking 
     group: 'rf',
   });
   // the transmitter leaves ShowLink briefly to apply a preferred access point, so a change is confirmed; 255 reads as Open
-  const settings = propsFor(model).filter((p) => p.write && !SPECIAL.has(p.id) && !lacking.has(p.id)).map((p) => unit(p.id, p.newer ? { effects: ['communicationRestart'], ...(p.id === 'preferredId' ? { value: preferredIds ?? preferredIdValue() } : {}) } : {}));
+  const settings = propsFor(model).filter((p) => p.write && !SPECIAL.has(p.id) && !lacking.has(p.id)).map((p) => unit(p.id, p.newer ? { effects: ['communicationRestart'], ...(p.id === 'preferredId' ? { value: preferredIds ?? preferredIdValue() } : {}), ...(p.id === 'preferredAccessMode' ? { value: accessModeValue() } : {}) } : {}));
   const rows = [
     { id: 'channelName', scope: 'device', access: 'readWrite', stateBinding: { key: ADX_UNIT_KEY, path: ['channelName'] }, value: { type: 'string', maxLength: 8 }, label: 'Name' },
     unit('deviceId', { stateBinding: { key: 'deviceName' } }),

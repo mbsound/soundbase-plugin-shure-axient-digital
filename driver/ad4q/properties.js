@@ -358,6 +358,13 @@ export const IA_MODES = Object.freeze(['Off', 'Manual', 'Automatic']);
 /** How hard the unit looks for interference. */
 /** The two ShowLink access modes, by their byte. */
 export const ACCESS_MODES = Object.freeze(['Priority', 'Strict']);
+/** The two modes with what each means, as the dropdown words them. */
+export const ACCESS_MODE_LABELS = Object.freeze({
+  Priority: 'Priority — Linked portables prioritize connection to Access Points with matching ID',
+  Strict: 'Strict — Linked portables only connect to Access Points with matching ID',
+});
+export const accessModeValue = () => ({ type: 'enum', options: [...ACCESS_MODES], labels: { ...ACCESS_MODE_LABELS } });
+
 export const BROWSE_STATES = Object.freeze(['Ready', 'Busy']);
 export const BROWSE_RESULTS = Object.freeze(['Success', 'Aborted']);
 export const PREFERRED_ID_MAX = 255;

@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Ad4qDevice } from '../driver/ad4q/device.js';
 import { FakeAd4q } from '../driver/fake/fake-ad4q.js';
-import { CH, chanAddr } from '../driver/ad4q/properties.js';
+import { ACCESS_MODE_LABELS, CH, chanAddr } from '../driver/ad4q/properties.js';
 import { FakeAd610, fakeAdx } from '../driver/fake/fake-ad610.js';
 import { ADX_NEWER_IDS } from '../driver/adx/properties.js';
 import { ADX_UNIT_KEY, AdxMonitoringAdapter } from '../driver/adx/monitor.js';
@@ -77,7 +77,7 @@ test('the receiver dialog offers the preference only where the unit holds it', (
     assert.deepEqual(byId.get('remotePreferredId').value, { type: 'enum', options: [255, ...Array.from({ length: 255 }, (_, i) => i)], labels: { 255: 'Open' } });
     assert.equal(byId.get('remotePreferredId').scope, 'channel');
     assert.deepEqual(byId.get('remotePreferredId').stateBinding, { key: KEYS.showLinkPreference, path: ['preferredId'] });
-    assert.deepEqual(byId.get('remoteAccessMode').value, { type: 'enum', options: ['Priority', 'Strict'] });
+    assert.deepEqual(byId.get('remoteAccessMode').value, { type: 'enum', options: ['Priority', 'Strict'], labels: { ...ACCESS_MODE_LABELS } });
     assert.deepEqual(byId.get('remoteAccessMode').stateBinding, { key: KEYS.showLinkPreference, path: ['accessMode'] });
     assert.equal(byId.get('remoteAccessMode').group, 'transmitters');
     assert.deepEqual([byId.get('remotePreferredId').label, byId.get('remoteAccessMode').label], ['Preferred access point ID', 'Preferred access point mode']);
@@ -118,7 +118,7 @@ test('an ADX on newer firmware: the preferred ID and access mode are settings', 
   assert.equal(byId.get('preferredId').group, 'showlink');
   assert.deepEqual([byId.get('preferredId').label, byId.get('preferredAccessMode').label], ['Preferred Access Point ID', 'Preferred Access Point Mode']);
   for (const id of ['preferredId', 'preferredAccessMode']) assert.deepEqual(byId.get(id).effects, ['communicationRestart']);
-  assert.deepEqual(byId.get('preferredAccessMode').value, { type: 'enum', options: ['Priority', 'Strict'] });
+  assert.deepEqual(byId.get('preferredAccessMode').value, { type: 'enum', options: ['Priority', 'Strict'], labels: { ...ACCESS_MODE_LABELS } });
   assert.equal(state[ADX_UNIT_KEY].preferredId, 255);
   assert.equal(state[ADX_UNIT_KEY].preferredAccessMode, 'Priority');
   await adapter.setProperty({ propertyId: 'preferredId', value: 4 });
