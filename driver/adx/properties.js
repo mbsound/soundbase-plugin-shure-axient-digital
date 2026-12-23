@@ -8,6 +8,8 @@ import { decodeString, encodeString } from '../ad4q/properties.js';
 export const ADX_NAME_MAX = 8;
 export const ADX_FREQ_RASTER_KHZ = 25;
 /** The transmitters served, by the model tag the access point advertises for them. */
+/** An access point's own advert: the AD610, with or without a REV4 or NONSEC suffix. */
+export const isAccessPointAdvert = (unit) => /^(?:shure\s+)?AD610(?:\s+REV\d+)?(?:\s+NONSEC)?$/i.test(String(unit?.fctn ?? '').trim());
 export const ADX_MODELS = Object.freeze({
   ADX1: { label: 'ADX1 Bodypack' },
   ADX1M: { label: 'ADX1M Micro Bodypack' },

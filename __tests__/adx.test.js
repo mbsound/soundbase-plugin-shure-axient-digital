@@ -8,6 +8,10 @@ import { FakeAd610, fakeAdx } from '../driver/fake/fake-ad610.js';
 import { AdxDevice } from '../driver/adx/device.js';
 import { ADX_BY_ID, adxModelOf, decodeValue, encodeValue, propsFor, valueError } from '../driver/adx/properties.js';
 import { ADX_KEY, ADX_UNIT_KEY, APPLY_ID, AdxMonitoringAdapter, LEAVE, adxProperties } from '../driver/adx/monitor.js';
+import { AccessPointRoster } from '../driver/adx/access-points.js';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { parseAttrRplies } from '../driver/acn/slp.js';
 import { ADX_ID_PREFIX, PRODUCT_ADX, SIM_ADX_DEVICE_ID, adxModelOfProduct, createMonitoringAdapter, discoveredTransmitter, shutdownDiscovery, transmitterCid } from '../adapter.js';
 
@@ -24,7 +28,7 @@ const waitFor = async (fn, ms, what) => {
 };
 
 async function gateway(t, model = 'ADX2', overrides = {}, { newer = true } = {}) {
-  const ap = new FakeAd610({ name: 'FOH AP' });
+  const ap = new FakeAd610({ name: 'FOH AP', hostId: 3 });
   await ap.listen();
   const tx = await ap.addPortable(fakeAdx(model, { overrides: { deviceId: 'Lead HH', channelName: 'Lead', ...overrides }, newer }));
   t.after(() => ap.stop());
@@ -237,6 +241,35 @@ test('newer firmware: the preferred id and access mode, and leave-and-re-evaluat
   assert.ok(oldIds.includes('showLinkPower'));
   await assert.rejects(older.setProperty({ propertyId: 'preferredId', value: 1 }), /No setting preferredId/);
   await assert.rejects(older.setProperty({ propertyId: 'leaveAndReevaluate', value: LEAVE.go }), /No setting leaveAndReevaluate/);
+});
+
+test('the preferred access point id is chosen by name: the access points heard, read for their host ids, and remembered', async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'adx-roster-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const { ap, tx } = await gateway(t, 'ADX2');
+  const browse = () => [{ cid: ap.id, ip: '127.0.0.1', port: ap.controlPort, uacn: 'FOH AP' }];
+  const session = { localIp: '127.0.0.1', advert: false, timings: FAST };
+  const roster = new AccessPointRoster({ browse, dataDir: dir, session, log: () => {} });
+  assert.deepEqual(await roster.refresh(), [{ cid: ap.id, name: 'FOH AP', hostId: 3, ip: '127.0.0.1', lastSeen: roster.list()[0].lastSeen, readAt: roster.list()[0].readAt, heard: true }]);
+  assert.deepEqual(roster.value(255), { type: 'enum', options: [255, 3], labels: { 255: 'Open', 3: '3 · FOH AP' } });
+  // a value the unit holds that no access point was seen with stays choosable
+  assert.deepEqual(roster.value(9).options, [255, 3, 9]);
+  assert.equal(roster.value([3, 9]).labels[9], '9 (no access point seen with it)');
+  // the transmitter's dialog takes the choices
+  const adapter = new AdxMonitoringAdapter(
+    { id: `adx:${tx.id}`, product: PRODUCT_ADX('ADX2') },
+    { model: 'ADX2', host: '127.0.0.1', port: tx.controlPort, cid: tx.id, localIp: '127.0.0.1', advert: false, timings: FAST, refreshMs: 5000, alerts: { txBattery: true, txBatteryBars: 1 }, roster, log: () => {} }
+  );
+  adapter.onState = () => {};
+  adapter.onWarnings = () => {};
+  adapter.onFatal = () => {};
+  t.after(() => adapter.close());
+  const opened = await adapter.open();
+  assert.deepEqual(opened.properties.find((p) => p.id === 'preferredId').value, { type: 'enum', options: [255, 3], labels: { 255: 'Open', 3: '3 · FOH AP' } });
+  // remembered: a roster that hears nothing still offers it, marked
+  const later = new AccessPointRoster({ browse: () => [], dataDir: dir, session, log: () => {} });
+  await later.refresh();
+  assert.deepEqual(later.value().labels, { 255: 'Open', 3: '3 · FOH AP (remembered)' });
 });
 
 test('the simulated ADX2 opens through the adapter factory', async (t) => {

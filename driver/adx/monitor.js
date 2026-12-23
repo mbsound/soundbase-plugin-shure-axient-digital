@@ -38,7 +38,7 @@ const SPECIAL = new Set(['flash', 'stopFlash', 'deviceId', 'channelName', 'netwo
  * the dialog is one tab: the host's own name, frequency and mute commands still arrive by
  * property id, whatever the scope.
  */
-export function adxProperties(model, { bandLow = null, bandHigh = null, lacking = new Set() } = {}) {
+export function adxProperties(model, { bandLow = null, bandHigh = null, lacking = new Set(), preferredIds = null } = {}) {
   const unit = (id, extra = {}) => {
     const prop = ADX_BY_ID.get(id);
     return {
@@ -63,7 +63,7 @@ export function adxProperties(model, { bandLow = null, bandHigh = null, lacking 
     group: 'rf',
   });
   // the transmitter leaves ShowLink briefly to apply a preferred access point, so a change is confirmed; 255 reads as Open
-  const settings = propsFor(model).filter((p) => p.write && !SPECIAL.has(p.id) && !lacking.has(p.id)).map((p) => unit(p.id, p.newer ? { effects: ['communicationRestart'], ...(p.id === 'preferredId' ? { value: preferredIdValue() } : {}) } : {}));
+  const settings = propsFor(model).filter((p) => p.write && !SPECIAL.has(p.id) && !lacking.has(p.id)).map((p) => unit(p.id, p.newer ? { effects: ['communicationRestart'], ...(p.id === 'preferredId' ? { value: preferredIds ?? preferredIdValue() } : {}) } : {}));
   const rows = [
     { id: 'channelName', scope: 'device', access: 'readWrite', stateBinding: { key: ADX_UNIT_KEY, path: ['channelName'] }, value: { type: 'string', maxLength: 8 }, label: 'Name' },
     unit('deviceId', { stateBinding: { key: 'deviceName' } }),
@@ -106,8 +106,9 @@ export class AdxMonitoringAdapter {
    * @param {string|null} options.cid its component id
    * @param {(cid: string) => Promise<{ip: string, port: number}|null>} [options.lookup] where the browse heard it
    * @param {() => Promise<{host: string, port: number, cid: string}>} [options.simulated] the simulated transmitter's endpoint
+   * @param {object} [options.roster] the access points known, for the preferred access point id's choices
    */
-  constructor(device, { model, host = null, port = null, cid = null, hostError = null, lookup = null, simulated = null, timings, advert = true, localIp = null, preferredInterface = null, refreshMs = 10_000, alerts = {}, log = noop }) {
+  constructor(device, { model, host = null, port = null, cid = null, hostError = null, lookup = null, simulated = null, roster = null, timings, advert = true, localIp = null, preferredInterface = null, refreshMs = 10_000, alerts = {}, log = noop }) {
     this.device = device;
     this.model = model;
     this.host = host;
@@ -116,6 +117,7 @@ export class AdxMonitoringAdapter {
     this.hostError = hostError;
     this.lookup = lookup;
     this.simulated = simulated;
+    this.roster = roster;
     this.timings = timings;
     this.advert = advert;
     this.localIp = localIp;
@@ -187,6 +189,8 @@ export class AdxMonitoringAdapter {
     if (this.openError) throw this.openError;
     if (this.closed || !unit.connected) throw new Error('the transmitter disconnected during the first read');
     await unit.subscribe(ADX_LIVE_IDS).catch((err) => this.log('warn', `subscribe: ${err.message}`));
+    // the access points known, read now so the preferred access point id is chosen by name
+    if (this.roster && !unit.lacking.has('preferredId')) await this.roster.refresh().catch((err) => this.log('info', `access points: ${err.message}`));
     this.ready = true;
     this.refreshTimer = setInterval(() => this.refresh().catch(noop), this.refreshMs);
     this.refreshTimer.unref?.();
@@ -194,7 +198,7 @@ export class AdxMonitoringAdapter {
     this.liveTimer.unref?.();
     return {
       channelCount: 1,
-      properties: adxProperties(this.model, { bandLow: this.state.bandLow, bandHigh: this.state.bandHigh, lacking: this.unit?.lacking }),
+      properties: adxProperties(this.model, { bandLow: this.state.bandLow, bandHigh: this.state.bandHigh, lacking: this.unit?.lacking, preferredIds: this.roster?.value(this.state.preferredId) ?? null }),
       propertyGroups: ADX_GROUPS.map((g) => ({ ...g })),
       identity: { model: this.identity.model ?? this.model, serial: this.identity.serial ?? undefined, firmware: null },
     };

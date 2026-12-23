@@ -248,8 +248,10 @@ export function fakeAdx(model = 'ADX2', { uacn = `${model} G57`, overrides = {},
  * the multicast group) and in answer to any request.
  */
 export class FakeAd610 extends FakeProxiedDevice {
-  constructor({ slpPort = 0, name = 'AD610', advertMs = 400, ...options } = {}) {
-    const props = options.props ?? new Map([[0x01000000, Buffer.from([0, 7, ...Buffer.from('AD610')])], [0x01021000, Buffer.of(0)]]);
+  /** `hostId` is the preferred host id the access point holds (255 none), read by the roster */
+  constructor({ slpPort = 0, name = 'AD610', advertMs = 400, hostId = 255, ...options } = {}) {
+    const text = (s) => Buffer.from([0, s.length + 2, ...Buffer.from(s)]);
+    const props = options.props ?? new Map([[0x01000000, text('AD610')], [0x01000012, text(name.slice(0, 8))], [0x01021000, Buffer.of(0)], [0x01021040, Buffer.of(hostId)]]);
     super({ fctn: 'AD610', uacn: name, ...options, props });
     this.slpTarget = slpPort || null;
     this.advertMs = advertMs;

@@ -21,7 +21,8 @@ import { HttpError } from '@soundbase/plugin-shell';
 import { Ad4qDevice, ScanAborted, WriteRefused } from './driver/ad4q/device.js';
 import { alertSettings, buildAlerts } from './driver/ad4q/alerts.js';
 import { AdxMonitoringAdapter } from './driver/adx/monitor.js';
-import { ADX_MODELS, adxModelOf, isAdxAdvert } from './driver/adx/properties.js';
+import { ADX_MODELS, adxModelOf, isAccessPointAdvert, isAdxAdvert } from './driver/adx/properties.js';
+import { AccessPointRoster } from './driver/adx/access-points.js';
 import { FakeAd610, fakeAdx } from './driver/fake/fake-ad610.js';
 import {
   CHANNEL_NAME_MAX,
@@ -406,7 +407,7 @@ async function ensureSimulator(device = null) {
       ad4q.setQuality(1, 3);
       ad4q.commands.setSlot(1, 1, { model: 'ADX2', status: 'LINKED.ACTIVE', showLink: 5 });
       // an access point with one handheld on it, so the transmitter card can be tried with no hardware
-      const gateway = new FakeAd610({ name: 'AD610 (simulated)' });
+      const gateway = new FakeAd610({ name: 'AD610 (simulated)', hostId: 3 });
       await gateway.listen();
       await gateway.addPortable(fakeAdx('ADX2', { overrides: { deviceId: 'Lead HH', channelName: 'Lead', batteryCharge: 76, batteryMinutes: 310, frequency: 500.125 } }));
       log('info', `simulated AD4Q listening on 127.0.0.1:${ad4q.controlPort}, ANX4 on 127.0.0.1:${anx4.controlPort}, AD610 on 127.0.0.1:${gateway.controlPort} with an ADX2`);
@@ -440,7 +441,32 @@ let browser = null;
 let lastDiscoverAt = 0;
 
 // the browse keeps the receivers and the ADX transmitters the access points advertise
-const isAd4q = (unit) => isReceiverAdvert(unit) || isAdxAdvert(unit);
+const isAd4q = (unit) => isReceiverAdvert(unit) || isAdxAdvert(unit) || isAccessPointAdvert(unit);
+
+// the access points heard, read for their names and host ids so a preferred access point id is chosen by name
+let roster = null;
+let simRoster = null;
+function accessPointRoster(pluginConfig) {
+  const preferred = selectedInterface(pluginConfig);
+  if (!roster) {
+    roster = new AccessPointRoster({
+      browse: () => (browser?.devices() ?? []).filter(isAccessPointAdvert),
+      dataDir: process.env.SB_PLUGIN_DATA_DIR || null,
+      session: { preferredInterface: preferred?.address ? preferred : null },
+      log,
+    });
+  } else roster.session = { preferredInterface: preferred?.address ? preferred : null };
+  return roster;
+}
+/** The simulated access point alone, remembered nowhere. */
+function simulatedRoster() {
+  simRoster ??= new AccessPointRoster({
+    browse: () => (simulators?.gateway ? [{ cid: simulators.gateway.id, ip: '127.0.0.1', port: simulators.gateway.controlPort, uacn: simulators.gateway.uacn }] : []),
+    session: { localIp: '127.0.0.1', advert: false, timings: SIMULATED_TIMINGS },
+    log,
+  });
+  return simRoster;
+}
 
 // The adapter the plugin is set to use ("Network adapter"): discovery's multicast goes out on it alone,
 // and a unit no adapter's subnet holds is reached through it. Blank means every adapter, as a plugin
@@ -592,6 +618,7 @@ export async function discoverDevices(pluginConfig = {}) {
   const b = ensureBrowser(pluginConfig);
   setTimeout(idleCheck, BROWSE_IDLE_MS + 1000).unref?.();
   for (const unit of b.devices()) {
+    if (isAccessPointAdvert(unit)) continue; // heard for the roster, not a device of this plugin
     if (isAdxAdvert(unit)) found.push(discoveredTransmitter(unit));
     else if (modelOf(unit.fctn) === 'ANX4') {
       const probe = anx4ProbeFor(unit);
@@ -698,7 +725,7 @@ const talkLabel = (outputId) => {
  */
 /** the link browse as its control words it: a resting position, start, and stop */
 export const LINK_BROWSE = Object.freeze({ ready: 'Ready', go: 'Browse for link candidates', stop: 'Stop the browse' });
-export const propertyDescriptors = ({ model, anx4 = isAnx4(model), quickToggles = true, stringKeys = true, channels = channelsFor(model), showLinkPreference = false, features = {} } = {}) => {
+export const propertyDescriptors = ({ model, anx4 = isAnx4(model), quickToggles = true, stringKeys = true, channels = channelsFor(model), showLinkPreference = false, features = {}, accessPoints = null } = {}) => {
   const bands = BANDS_BY_RANGE[rangeOf(model)];
   const tuningStart = { type: 'number', min: ANX4_TUNE_MIN_KHZ / 1000, max: ANX4_TUNE_MAX_KHZ / 1000, step: FREQ_RASTER_KHZ / 1000, unit: 'MHz' };
   const frequencyValue = {
@@ -789,7 +816,7 @@ export const propertyDescriptors = ({ model, anx4 = isAnx4(model), quickToggles 
     ...(showLinkPreference ? [
       // which access points the channel's linked transmitters use: any (Open) or those with this ID, first
       // (Priority) or only (Strict). They leave ShowLink briefly to apply a change, so it is confirmed.
-      channel('remotePreferredId', 'Preferred access point ID', preferredIdValue(), KEYS.showLinkPreference, { ...transmitters, stateBinding: { key: KEYS.showLinkPreference, path: ['preferredId'] }, effects: ['communicationRestart'] }),
+      channel('remotePreferredId', 'Preferred access point ID', accessPoints ?? preferredIdValue(), KEYS.showLinkPreference, { ...transmitters, stateBinding: { key: KEYS.showLinkPreference, path: ['preferredId'] }, effects: ['communicationRestart'] }),
       channel('remoteAccessMode', 'Preferred access point mode', { type: 'enum', options: [...ACCESS_MODES] }, KEYS.showLinkPreference, { ...transmitters, stateBinding: { key: KEYS.showLinkPreference, path: ['accessMode'] }, effects: ['communicationRestart'] }),
     ] : []),
     // newer firmware only: the link browse, per channel, with its state in a read-only row beside it
@@ -1031,7 +1058,7 @@ class Ad4qMonitoringAdapter {
     const stringKeys = !this.anx4 || unit.stringKeys;
     return {
       channelCount: this.channels,
-      properties: propertyDescriptors({ model: this.state.device.model, anx4: this.anx4, quickToggles: this.quickToggles, stringKeys, channels: this.channels, showLinkPreference: unit.showLinkPreference, features: unit.features }),
+      properties: propertyDescriptors({ model: this.state.device.model, anx4: this.anx4, quickToggles: this.quickToggles, stringKeys, channels: this.channels, showLinkPreference: unit.showLinkPreference, features: unit.features, accessPoints: await this.#accessPointChoices() }),
       propertyGroups: [...PROPERTY_GROUPS],
       layout: layoutFor(this.device?.product, { quickToggles: this.quickToggles, stringKeys }),
       identity: {
@@ -1494,6 +1521,14 @@ class Ad4qMonitoringAdapter {
       name: slot.name ?? null,
     };
     this.#emitAll();
+  }
+
+  /** The preferred access point id's choices, by name, from the access points the browse has heard; null when the unit has no such setting. */
+  async #accessPointChoices() {
+    if (!this.unit?.showLinkPreference) return null;
+    const points = isSimulatedDevice(this.device) ? simulatedRoster() : accessPointRoster(this.pluginConfig);
+    await points.refresh().catch((err) => this.log('info', `access points: ${err.message}`));
+    return points.value(Object.values(this.state.channels ?? {}).map((c) => c.remotePreferredId));
   }
 
   #channelMap(pick) {
@@ -2575,6 +2610,7 @@ function createTransmitterAdapter(device, pluginConfig = {}) {
     cid: transmitterCid(device),
     hostError,
     simulated: simulated ? simulatedAdx : null,
+    roster: simulated ? simulatedRoster() : accessPointRoster(pluginConfig),
     timings: simulated ? SIMULATED_TIMINGS : undefined,
     advert: !simulated,
     localIp: simulated ? '127.0.0.1' : null,
