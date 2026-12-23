@@ -54,8 +54,9 @@ export const ADX_PROPS = Object.freeze([
   // written through its own two-step control: the transmitter may leave this access point
   { id: 'networkId', label: 'ShowLink Network ID', addr: 0x01021026, type: 'hex16', write: true, group: 'showlink' },
   // newer firmware only: a transmitter is asked once per connection whether it holds them
-  { id: 'preferredId', label: 'Preferred ID', addr: 0x01021041, ...num('u8', 0, 255), write: true, group: 'showlink', newer: true },
-  { id: 'preferredAccessMode', label: 'Preferred Access Mode', addr: 0x01021042, ...enumOf({ 0: 'Priority', 1: 'Strict' }), write: true, group: 'showlink', newer: true },
+  // which access points the transmitter uses: any (255, Open) or those with this ID, first (Priority) or only (Strict)
+  { id: 'preferredId', label: 'Preferred Access Point ID', addr: 0x01021041, ...num('u8', 0, 255), write: true, group: 'showlink', newer: true },
+  { id: 'preferredAccessMode', label: 'Preferred Access Point Mode', addr: 0x01021042, ...enumOf({ 0: 'Priority', 1: 'Strict' }), write: true, group: 'showlink', newer: true },
   // newer firmware: the transmitter leaves its access point and chooses again; an empty SET, nothing to read back
   { id: 'leaveAndReevaluate', label: 'Leave and Re-evaluate', addr: 0x01021050, type: 'action', payload: 'none', newer: true },
   { id: 'gateway', label: 'Access Point', addr: 0x01030301, type: 'cid' },

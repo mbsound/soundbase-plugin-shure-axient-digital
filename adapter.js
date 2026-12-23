@@ -35,6 +35,7 @@ import {
   INTERFERENCE_SENSITIVITIES,
   ACCESS_MODES,
   PREFERRED_ID_MAX,
+  preferredIdValue,
   BRIGHTNESS_MODES,
   RF_POWER_MODES,
   DEV,
@@ -786,8 +787,10 @@ export const propertyDescriptors = ({ model, anx4 = isAnx4(model), quickToggles 
     })),
     // newer firmware only: the ShowLink preference set remotely, per channel; left out for a unit that does not hold it
     ...(showLinkPreference ? [
-      channel('remotePreferredId', 'Remote preferred ID', { type: 'number', min: 0, max: PREFERRED_ID_MAX, step: 1 }, KEYS.showLinkPreference, { ...transmitters, stateBinding: { key: KEYS.showLinkPreference, path: ['preferredId'] } }),
-      channel('remoteAccessMode', 'Remote access mode', { type: 'enum', options: [...ACCESS_MODES] }, KEYS.showLinkPreference, { ...transmitters, stateBinding: { key: KEYS.showLinkPreference, path: ['accessMode'] } }),
+      // which access points the channel's linked transmitters use: any (Open) or those with this ID, first
+      // (Priority) or only (Strict). They leave ShowLink briefly to apply a change, so it is confirmed.
+      channel('remotePreferredId', 'Preferred access point ID', preferredIdValue(), KEYS.showLinkPreference, { ...transmitters, stateBinding: { key: KEYS.showLinkPreference, path: ['preferredId'] }, effects: ['communicationRestart'] }),
+      channel('remoteAccessMode', 'Preferred access point mode', { type: 'enum', options: [...ACCESS_MODES] }, KEYS.showLinkPreference, { ...transmitters, stateBinding: { key: KEYS.showLinkPreference, path: ['accessMode'] }, effects: ['communicationRestart'] }),
     ] : []),
     // newer firmware only: the link browse, per channel, with its state in a read-only row beside it
     ...(features.linkBrowse ? [

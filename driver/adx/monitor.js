@@ -16,6 +16,7 @@ import {
   valueDescriptor,
   valueError,
 } from './properties.js';
+import { preferredIdValue } from '../ad4q/properties.js';
 
 /** Per card (channel 1): what the transmitter shows about itself. */
 export const ADX_KEY = 'x.shure-ad4q.adx';
@@ -61,8 +62,9 @@ export function adxProperties(model, { bandLow = null, bandHigh = null, lacking 
     label,
     group: 'rf',
   });
-  const settings = propsFor(model).filter((p) => p.write && !SPECIAL.has(p.id) && !lacking.has(p.id)).map((p) => unit(p.id));
-  return [
+  // the transmitter leaves ShowLink briefly to apply a preferred access point, so a change is confirmed; 255 reads as Open
+  const settings = propsFor(model).filter((p) => p.write && !SPECIAL.has(p.id) && !lacking.has(p.id)).map((p) => unit(p.id, p.newer ? { effects: ['communicationRestart'], ...(p.id === 'preferredId' ? { value: preferredIdValue() } : {}) } : {}));
+  const rows = [
     { id: 'channelName', scope: 'device', access: 'readWrite', stateBinding: { key: ADX_UNIT_KEY, path: ['channelName'] }, value: { type: 'string', maxLength: 8 }, label: 'Name' },
     unit('deviceId', { stateBinding: { key: 'deviceName' } }),
     frequency('frequency', 'Frequency'),
@@ -77,7 +79,15 @@ export function adxProperties(model, { bandLow = null, bandHigh = null, lacking 
     { id: 'applyNetworkId', scope: 'device', access: 'readWrite', stateBinding: { key: ADX_UNIT_KEY, path: ['applyNetworkId'] }, value: { type: 'enum', options: Object.values(APPLY_ID) }, label: 'Apply Network ID', group: 'showlink' },
     { id: 'identify', scope: 'device', access: 'readWrite', stateBinding: { key: ADX_UNIT_KEY, path: ['identify'] }, value: { type: 'boolean' }, label: 'Identify', role: 'identify' },
   ];
+  // the RF section in pairs, as the dialog's two columns draw them: band and frequency, the second
+  // frequency and its switch, RF power and RF mute, encryption and the transmission mode
+  const rank = (p) => (RF_ORDER.includes(p.id) ? RF_ORDER.indexOf(p.id) : RF_ORDER.length);
+  const rf = rows.filter((p) => p.group === 'rf').sort((a, b) => rank(a) - rank(b));
+  const out = rows.filter((p) => p.group !== 'rf');
+  out.splice(rows.findIndex((p) => p.group === 'rf'), 0, ...rf);
+  return out;
 }
+const RF_ORDER = Object.freeze(['band', 'frequency', 'secondaryFrequency', 'secondaryActive', 'txPowerMode', 'rfMute', 'encryption', 'hdMode']);
 
 /** The battery as the host's `battery` key wants it: a charge when the unit knows one, else its five bars. */
 export function adxBattery(s) {

@@ -158,8 +158,8 @@ export const CH = Object.freeze({
   BROWSE_COMPLETE: 0x1f08,
   STOP_BROWSE: 0x1f09,
   BROWSE_STATUS: 0x1f0a,
-  REMOTE_PREFERRED_ID: 0x4500, // byte 0..255, 255 by default
-  REMOTE_ACCESS_MODE: 0x4501, // byte: 0 Priority, 1 Strict
+  REMOTE_PREFERRED_ID: 0x4500, // byte: the access point ID the channel's linked transmitters prefer, 0..254; 255 (the default) is Open, any access point
+  REMOTE_ACCESS_MODE: 0x4501, // byte: 0 Priority (the matching access points first), 1 Strict (only them)
   // the channel's Dante output: its name on the network and its mute (AD4Q/AD4D; an ANX4 numbers its outputs differently)
   DANTE_NAME: 0x4001,
   DANTE_MUTE: 0x4004,
@@ -361,6 +361,12 @@ export const ACCESS_MODES = Object.freeze(['Priority', 'Strict']);
 export const BROWSE_STATES = Object.freeze(['Ready', 'Busy']);
 export const BROWSE_RESULTS = Object.freeze(['Success', 'Aborted']);
 export const PREFERRED_ID_MAX = 255;
+/**
+ * The preferred access point ID as the dialog offers it: Open (any access point; 255 on the wire)
+ * first, then the IDs 0 to 254. A command still carries the number.
+ */
+export const PREFERRED_ID_OPEN = 255;
+export const preferredIdValue = () => ({ type: 'enum', options: [PREFERRED_ID_OPEN, ...Array.from({ length: PREFERRED_ID_OPEN }, (_, i) => i)], labels: { [PREFERRED_ID_OPEN]: 'Open' } });
 export const INTERFERENCE_SENSITIVITIES = Object.freeze(['Conservative', 'Aggressive']);
 /** What the unit reports about interference on a channel. */
 export const INTERFERENCE_STATES = Object.freeze({ 0: 'None', 1: 'Moderate', 2: 'Critical', 3: 'Inactive', 4: 'IEM' });

@@ -149,6 +149,8 @@ test('the adapter: one card with battery, frequency, gain, mute and ShowLink, an
   assert.ok(!ids.includes('polarity') && !ids.includes('sensitivity') && !ids.includes('highPass'));
   assert.deepEqual(opened.properties.find((p) => p.id === 'frequency').value, { type: 'number', min: 470, max: 616, step: 0.025, unit: 'MHz' });
   assert.deepEqual(opened.properties.find((p) => p.id === 'gain').stateBinding, { key: ADX_UNIT_KEY, path: ['gain'] });
+  // the RF section in the pairs the two columns draw
+  assert.deepEqual(opened.properties.filter((p) => p.group === 'rf').map((p) => p.id), ['band', 'frequency', 'secondaryFrequency', 'secondaryActive', 'txPowerMode', 'rfMute', 'encryption', 'hdMode']);
   // one transmitter, one tab: nothing is channel-scoped
   assert.ok(opened.properties.every((p) => p.scope === 'device'), 'every property is device-scoped');
   assert.deepEqual(state[ADX_UNIT_KEY].channelName, 'Lead');

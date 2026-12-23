@@ -74,12 +74,14 @@ test('the receiver dialog offers the preference only where the unit holds it', (
     assert.equal(older.includes('remotePreferredId') || older.includes('remoteAccessMode'), false, `${model}: not offered by default`);
     const newer = propertyDescriptors({ model, showLinkPreference: true });
     const byId = new Map(newer.map((p) => [p.id, p]));
-    assert.deepEqual(byId.get('remotePreferredId').value, { type: 'number', min: 0, max: 255, step: 1 });
+    assert.deepEqual(byId.get('remotePreferredId').value, { type: 'enum', options: [255, ...Array.from({ length: 255 }, (_, i) => i)], labels: { 255: 'Open' } });
     assert.equal(byId.get('remotePreferredId').scope, 'channel');
     assert.deepEqual(byId.get('remotePreferredId').stateBinding, { key: KEYS.showLinkPreference, path: ['preferredId'] });
     assert.deepEqual(byId.get('remoteAccessMode').value, { type: 'enum', options: ['Priority', 'Strict'] });
     assert.deepEqual(byId.get('remoteAccessMode').stateBinding, { key: KEYS.showLinkPreference, path: ['accessMode'] });
     assert.equal(byId.get('remoteAccessMode').group, 'transmitters');
+    assert.deepEqual([byId.get('remotePreferredId').label, byId.get('remoteAccessMode').label], ['Preferred access point ID', 'Preferred access point mode']);
+    for (const id of ['remotePreferredId', 'remoteAccessMode']) assert.deepEqual(byId.get(id).effects, ['communicationRestart']);
     // nothing else moves
     assert.deepEqual(newer.map((p) => p.id).filter((id) => !['remotePreferredId', 'remoteAccessMode'].includes(id)), older);
   }
@@ -112,8 +114,10 @@ async function transmitter(t, overrides = {}) {
 test('an ADX on newer firmware: the preferred ID and access mode are settings', async (t) => {
   const { tx, adapter, state, opened } = await transmitter(t);
   const byId = new Map(opened.properties.map((p) => [p.id, p]));
-  assert.deepEqual(byId.get('preferredId').value, { type: 'number', min: 0, max: 255, step: 1 });
+  assert.deepEqual(byId.get('preferredId').value, { type: 'enum', options: [255, ...Array.from({ length: 255 }, (_, i) => i)], labels: { 255: 'Open' } });
   assert.equal(byId.get('preferredId').group, 'showlink');
+  assert.deepEqual([byId.get('preferredId').label, byId.get('preferredAccessMode').label], ['Preferred Access Point ID', 'Preferred Access Point Mode']);
+  for (const id of ['preferredId', 'preferredAccessMode']) assert.deepEqual(byId.get(id).effects, ['communicationRestart']);
   assert.deepEqual(byId.get('preferredAccessMode').value, { type: 'enum', options: ['Priority', 'Strict'] });
   assert.equal(state[ADX_UNIT_KEY].preferredId, 255);
   assert.equal(state[ADX_UNIT_KEY].preferredAccessMode, 'Priority');
