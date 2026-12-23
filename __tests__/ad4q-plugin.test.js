@@ -33,6 +33,7 @@ import {
   getSimulator,
   resolveHost,
   shutdownDiscovery,
+  LINK_BROWSE,
 } from '../adapter.js';
 import { CH, DEV, SYNC_PRESETS, chanAddr } from '../driver/ad4q/properties.js';
 
@@ -235,6 +236,15 @@ test('the descriptors follow the product the device was added as, not the model 
   assert.equal(toneLevel.labels.Off, 'Off');
   assert.equal(toneLevel.labels['-24'], '\u221224 dB');
   assert.equal(toneLevel.unit, undefined);
+  // the newer settings are offered only when the unit's firmware was found to hold them
+  const older = ids(propertyDescriptors({ model: 'AD4Q-A' }));
+  assert.ok(!older.includes('measurementMode') && !older.includes('linkBrowse') && !older.includes('remotePreferredId'));
+  const newer = propertyDescriptors({ model: 'AD4Q-A', showLinkPreference: true, features: { showLinkPreference: true, measurementMode: true, linkBrowse: true } });
+  assert.deepEqual(['remotePreferredId', 'remoteAccessMode', 'linkBrowse', 'linkBrowseStatus', 'measurementMode'].map((id) => newer.find((p) => p.id === id)?.group), ['transmitters', 'transmitters', 'transmitters', 'transmitters', 'audio']);
+  assert.equal(newer.find((p) => p.id === 'linkBrowseStatus').access, 'readOnly');
+  // an ANX4 has the browse but not the measurement mode
+  assert.ok(!ids(propertyDescriptors({ model: 'ANX4', anx4: true, features: { measurementMode: true, linkBrowse: true } })).includes('measurementMode'));
+  assert.ok(ids(propertyDescriptors({ model: 'ANX4', anx4: true, features: { measurementMode: true, linkBrowse: true } })).includes('linkBrowse'));
   // the eight ShowLink slots are read-only rows under Transmitters; on an ANX4 they go with the mode
   const slotRows = propertyDescriptors({ model: 'AD4Q-A' }).filter((p) => /^linkedTransmitter\d$/.test(p.id));
   assert.equal(slotRows.length, 8);
@@ -1358,6 +1368,13 @@ test('the headphones, the TV format, the display and the Dante names are written
   await waitFor(() => latest(stream, KEYS.danteMute)?.channels?.[2] === true, 3000, 'the Dante mute');
   assert.equal((await command('fdAudioLevelEvaluation', true, 1)).status, 202);
   await waitFor(() => latest(stream, KEYS.fdAudioEval)?.channels?.[1] === true, 3000, 'the FD-S evaluation');
+  // newer firmware: the measurement mode, and a link browse whose state the unit pushes
+  assert.equal((await command('measurementMode', true, 1)).status, 202);
+  await waitFor(() => latest(stream, KEYS.measurementMode)?.channels?.[1] === true, 3000, 'the measurement mode');
+  assert.equal((await command('linkBrowse', LINK_BROWSE.go, 1)).status, 202);
+  await waitFor(() => latest(stream, KEYS.linkBrowse)?.channels?.[1]?.status === 'Browsing…', 3000, 'the browse to start');
+  await waitFor(() => latest(stream, KEYS.linkBrowse)?.channels?.[1]?.status === 'Success (54 bytes of candidates received)', 3000, 'the browse to complete');
+  assert.equal((await command('linkBrowse', LINK_BROWSE.ready, 1)).status, 202);
   // settings the ANX4 has and this unit lacks are refused before they reach it
   assert.equal((await command('screenTheme', 'Dark')).status, 400);
   assert.equal((await command('antennaBandAB', 'G57')).status, 400);

@@ -17190,6 +17190,11 @@
       "op": "merge"
     },
     {
+      "key": "x.shure-ad4q.showLinkPreference",
+      "scope": "channel",
+      "op": "merge"
+    },
+    {
       "key": "x.shure-ad4q.fdAudioEval",
       "scope": "channel",
       "op": "merge"
@@ -17213,6 +17218,16 @@
       "key": "x.shure-ad4q.adxUnit",
       "scope": "device",
       "op": "replace"
+    },
+    {
+      "key": "x.shure-ad4q.measurementMode",
+      "scope": "channel",
+      "op": "merge"
+    },
+    {
+      "key": "x.shure-ad4q.linkBrowse",
+      "scope": "channel",
+      "op": "merge"
     }
   ]
 }

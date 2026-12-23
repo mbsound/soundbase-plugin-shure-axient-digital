@@ -149,6 +149,17 @@ export const CH = Object.freeze({
   BAND: 0x08f3,
   ENCRYPTION: 0x2000,
   ENCRYPTION_ERROR: 0x2002,
+  // newer firmware only: the ShowLink preference set remotely, per channel
+  /** newer firmware (AD4Q/AD4D): the audio measurement mode, a flag the unit names and nothing more */
+  MEASUREMENT_MODE: 0x01a0,
+  /** newer firmware: browsing for transmitters that could be linked; the browse and its stop are empty SETs */
+  BROWSE_LINKS: 0x1f06,
+  LINK_CANDIDATES: 0x1f07,
+  BROWSE_COMPLETE: 0x1f08,
+  STOP_BROWSE: 0x1f09,
+  BROWSE_STATUS: 0x1f0a,
+  REMOTE_PREFERRED_ID: 0x4500, // byte 0..255, 255 by default
+  REMOTE_ACCESS_MODE: 0x4501, // byte: 0 Priority, 1 Strict
   // the channel's Dante output: its name on the network and its mute (AD4Q/AD4D; an ANX4 numbers its outputs differently)
   DANTE_NAME: 0x4001,
   DANTE_MUTE: 0x4004,
@@ -345,6 +356,11 @@ const DIVERSITY_RAW = Object.freeze({ off: 0, selection: 2, combining: 4 });
 
 export const IA_MODES = Object.freeze(['Off', 'Manual', 'Automatic']);
 /** How hard the unit looks for interference. */
+/** The two ShowLink access modes, by their byte. */
+export const ACCESS_MODES = Object.freeze(['Priority', 'Strict']);
+export const BROWSE_STATES = Object.freeze(['Ready', 'Busy']);
+export const BROWSE_RESULTS = Object.freeze(['Success', 'Aborted']);
+export const PREFERRED_ID_MAX = 255;
 export const INTERFERENCE_SENSITIVITIES = Object.freeze(['Conservative', 'Aggressive']);
 /** What the unit reports about interference on a channel. */
 export const INTERFERENCE_STATES = Object.freeze({ 0: 'None', 1: 'Moderate', 2: 'Critical', 3: 'Inactive', 4: 'IEM' });
@@ -677,6 +693,15 @@ export const CHANNEL_PROPS = Object.freeze([
   { key: 'unregisteredTx', obj: CH.UNREGISTERED_TX, decode: (v) => unregisteredLabel(decodeUint(v)) },
   { key: 'encryption', obj: CH.ENCRYPTION, decode: (v) => (decodeUint(v) ? 'On' : 'Off') },
   { key: 'encryptionError', obj: CH.ENCRYPTION_ERROR, decode: decodeBool },
+  // `newer`: only newer firmware holds these; a unit is asked once per connection (see `Ad4qDevice.connect`)
+  { key: 'remotePreferredId', obj: CH.REMOTE_PREFERRED_ID, decode: (v) => (v.length === 1 ? v[0] : null), newer: true },
+  // newer firmware, each probed once at connect (`feature`): the measurement mode, and the link browse
+  { key: 'measurementMode', obj: CH.MEASUREMENT_MODE, decode: decodeBool, only: 'ad4q', feature: 'measurementMode' },
+  { key: 'browseStatus', obj: CH.BROWSE_STATUS, decode: (v) => (v.length === 1 ? BROWSE_STATES[v[0]] ?? null : null), feature: 'linkBrowse' },
+  // pushed only: how the last browse ended, and the candidates it found (the unit's own list, kept as its bytes)
+  { key: 'browseResult', obj: CH.BROWSE_COMPLETE, decode: (v) => (v.length === 1 ? BROWSE_RESULTS[v[0]] ?? null : null), feature: 'linkBrowse', nullable: true },
+  { key: 'linkCandidates', obj: CH.LINK_CANDIDATES, decode: (v) => v.toString('hex'), feature: 'linkBrowse', nullable: true },
+  { key: 'remoteAccessMode', obj: CH.REMOTE_ACCESS_MODE, decode: (v) => (v.length === 1 ? ACCESS_MODES[v[0]] ?? null : null), newer: true },
   // the channel's Dante output; an ANX4 numbers its outputs differently, so only an AD4Q/AD4D's are modelled
   { key: 'danteName', obj: CH.DANTE_NAME, decode: decodeString, only: 'ad4q', subscribe: false },
   { key: 'danteMuted', obj: CH.DANTE_MUTE, decode: decodeBool, only: 'ad4q' },
@@ -777,7 +802,15 @@ export const DEVICE_PROPS = Object.freeze([
 ]);
 
 /** The properties of `list` a model has: those marked for it, and those marked for neither. */
-export const propsFor = (list, anx4) => list.filter((p) => !p.only || p.only === (anx4 ? 'anx4' : 'ad4q'));
+/**
+ * The properties a unit has: not those marked for another model, and of the newer ones only those
+ * its firmware answered for. `features` is `{ showLinkPreference, measurementMode, linkBrowse }`;
+ * a bare boolean is the ShowLink preference alone, as older callers pass it.
+ */
+export const propsFor = (list, anx4, features = false) => {
+  const held = typeof features === 'object' && features !== null ? features : { showLinkPreference: features === true };
+  return list.filter((p) => (!p.only || p.only === (anx4 ? 'anx4' : 'ad4q')) && (!p.newer || held.showLinkPreference) && (!p.feature || held[p.feature]));
+};
 
 const CHANNEL_PROP_BY_OBJ = new Map(
   [...CHANNEL_PROPS, ...METER_PROPS].map((prop) => [prop.obj, prop])

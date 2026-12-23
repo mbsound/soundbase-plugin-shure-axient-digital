@@ -10,6 +10,8 @@ import { DEFAULT_DEVICE_PORT } from '../acn/slp.js';
 import {
   CHANNEL_COUNT,
   CHANNEL_PROPS,
+  ACCESS_MODES,
+  BROWSE_STATES,
   CH,
   DEV,
   DEVICE_PROPS,
@@ -121,6 +123,11 @@ const WRITES = Object.freeze({
   unregisteredTx: { obj: CH.UNREGISTERED_TX, encode: (v) => encodeU8(unregisteredIndex(v)) },
   // 0x03 is on, 0x00 off; the transmitters need an IR sync afterwards for the new key
   encryption: { obj: CH.ENCRYPTION, encode: (v) => encodeU8(v ? 0x03 : 0x00) },
+  // newer firmware only; the adapter offers them where the unit holds them
+  remotePreferredId: { obj: CH.REMOTE_PREFERRED_ID, encode: (v) => encodeU8(v) },
+  remoteAccessMode: { obj: CH.REMOTE_ACCESS_MODE, encode: (v) => enumByte('remoteAccessMode', ACCESS_MODES.indexOf(v) < 0 ? null : ACCESS_MODES.indexOf(v), ACCESS_MODES) },
+  // newer firmware (AD4Q/AD4D only): the audio measurement mode
+  measurementMode: { obj: CH.MEASUREMENT_MODE, encode: (v) => encodeBool(v), only: 'ad4q' },
 });
 
 /** The write for a channel setting on a model: the fixed table, or a sync preset at the model's base. */
@@ -255,6 +262,10 @@ export class Ad4qDevice extends EventEmitter {
     /** an ANX4's firmware string, and whether it takes string-keyed requests (see STRING_KEYS_FROM) */
     this.firmware = null;
     this.stringKeys = false;
+    // whether this firmware holds the per-channel ShowLink preference; asked once, in connect
+    this.showLinkPreference = false;
+    /** the newer settings this firmware holds, each probed once at connect: showLinkPreference, measurementMode, linkBrowse */
+    this.features = { showLinkPreference: false, measurementMode: false, linkBrowse: false };
     this.timeouts = 0;
     this.closed = false;
     /** set once the unit is gone (it said goodbye, or stopped answering): nothing more is sent to it */
@@ -339,6 +350,21 @@ export class Ad4qDevice extends EventEmitter {
         this.log('warn', `${this.host}: the ANX4 is licensed for ${this.licensedChannels} channels but was added with ${this.channels}; remove and add it again to pick up the new licence`);
       }
     }
+    // Newer firmware holds a ShowLink preference on every channel. One read of channel 1's says
+    // whether this unit does: only a value in reply counts, and a unit without it is never asked
+    // for it again this session.
+    const preference = await this.get(chanAddr(1, CH.REMOTE_PREFERRED_ID)).catch(() => null);
+    this.showLinkPreference = Buffer.isBuffer(preference) && preference.length === 1;
+    // the same for the other newer settings: the measurement mode (an AD4Q/AD4D flag) and the link browse
+    const held = async (obj) => {
+      const v = await this.get(chanAddr(1, obj)).catch(() => null);
+      return Buffer.isBuffer(v) && v.length === 1;
+    };
+    this.features = {
+      showLinkPreference: this.showLinkPreference,
+      measurementMode: !this.licensed && (await held(CH.MEASUREMENT_MODE)),
+      linkBrowse: await held(CH.BROWSE_STATUS),
+    };
   }
 
   /**
@@ -643,7 +669,19 @@ export class Ad4qDevice extends EventEmitter {
 
   /** The properties this unit has: what is marked for another model is not asked of it. */
   #props(list) {
-    return propsFor(list, this.licensed);
+    return propsFor(list, this.licensed, this.features);
+  }
+
+  /** Newer firmware: start browsing a channel for transmitters that could be linked; the unit pushes the result. */
+  async browseLinks(channel) {
+    if (!this.features.linkBrowse) throw new RangeError('this firmware has no link browse');
+    return this.pulse(chanAddr(channel, CH.BROWSE_LINKS), Buffer.alloc(0));
+  }
+
+  /** Newer firmware: stop a channel's browse. */
+  async stopBrowse(channel) {
+    if (!this.features.linkBrowse) throw new RangeError('this firmware has no link browse');
+    return this.pulse(chanAddr(channel, CH.STOP_BROWSE), Buffer.alloc(0));
   }
 
   /** Everything the plugin models, as `{ device, channels: { 1: {...}, … } }`. */

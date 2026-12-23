@@ -47,6 +47,9 @@ choose.
 | Talk-switch routing, for each switch position | channel settings | yes (one switch per output: XLR, TRS, AES3 and Dante on an AD4Q/AD4D; Dante and Dante alt on an ANX4) |
 | Unlink a registered transmitter | channel settings | yes (pick a slot; it returns to None) |
 | Linked transmitters, the eight ShowLink slots | channel settings | read-only: the transmitter in each slot (model and name) and whether it is online; an ANX4 shows them in its Axient Digital modes |
+| ShowLink preference, per channel (newer firmware) | channel settings | yes: the remote preferred ID (0 to 255) and the remote access mode (Priority, Strict). The unit is asked once, when it is opened, whether it holds them; one that does not shows no such rows and is not asked again |
+| Link browse, per channel (newer firmware) | channel settings | yes: Browse for link candidates and Stop the browse, with the browse's state in a read-only row beside them; the unit answers with its own list of candidates. Offered only when the unit's firmware answers for it |
+| Measurement mode, per channel (newer AD4Q/AD4D firmware) | channel settings | yes: a flag the unit names; offered only when the unit's firmware answers for it |
 | Identify | device and channel | yes: the unit's or the channel's display flashes |
 | Unit name | device settings | yes (8 characters on an AD4Q/AD4D, 31 on an ANX4) |
 | Encryption | device settings | yes (Off/On), one setting for the whole unit; the transmitters need an IR sync afterwards |
@@ -355,7 +358,7 @@ setting of the model in sections that start folded:
 |---|---|
 | RF | frequency (25 kHz raster, inside the band and one of the ranges the transmitter reports it can tune; a frequency outside them is refused, not moved), RF mute, RF power (Normal, High, Low), transmission mode (Standard or High density), encryption; on the ADX2FD the second frequency and its switch |
 | Audio | gain (−12 to +21 dB), tone generator frequency and level, mute button mode; the ADX1's pad and polarity, the ADX1M's polarity, the ADX3's pad or boost, high-pass filter and phantom power |
-| ShowLink | ShowLink power, and the network ID in two steps: enter the new ID, then apply it, since the transmitter may leave this access point for another network |
+| ShowLink | ShowLink power, and the network ID in two steps: enter the new ID, then apply it, since the transmitter may leave this access point for another network. On newer firmware also the preferred ID (0 to 255) and the access mode (Priority, Strict); a transmitter without them shows neither; on newer firmware the preferred ID and access mode, and Leave and Re-evaluate, which makes the transmitter leave its access point and choose again |
 | Power | battery type; the ADX3 also shows whether it runs on its battery or the USB cable, and its charging state |
 | Unit | Device ID, Identify (the flash), locks (none, all, power or menu); the ADX1M's button help |
 

@@ -33,6 +33,8 @@ import {
   GAIN_MIN_DB,
   IA_MODES,
   INTERFERENCE_SENSITIVITIES,
+  ACCESS_MODES,
+  PREFERRED_ID_MAX,
   BRIGHTNESS_MODES,
   RF_POWER_MODES,
   DEV,
@@ -199,6 +201,12 @@ export const KEYS = Object.freeze({
   quality: ns('quality'),
   // the ShowLink link quality (1 to 5) as the card's cell words it ("SL 4"); blank while nothing is linked
   showLinkStatus: ns('showLinkStatus'),
+  // { channels: { n: { preferredId, accessMode } } }: only from a unit whose firmware holds them
+  showLinkPreference: ns('showLinkPreference'),
+  // { channels: { n: boolean } }: the audio measurement mode, only from an AD4Q/AD4D whose firmware holds it
+  measurementMode: ns('measurementMode'),
+  // { channels: { n: { command, status } } }: the link browse, only from a unit whose firmware holds it
+  linkBrowse: ns('linkBrowse'),
   overloadHold: ns('overloadHold'),
   interferenceAvoidance: ns('interferenceAvoidance'),
   interferenceSensitivity: ns('interferenceSensitivity'),
@@ -229,6 +237,13 @@ export const KEYS = Object.freeze({
   quadversity: ns('quadversity'),
 });
 const SYNC_IDS = Object.keys(SYNC_PRESETS);
+/** The link browse's state as its read-only row words it. */
+const browseText = (c) => {
+  if (c.browseStatus === 'Busy') return 'Browsing…';
+  if (c.browseResult == null) return 'Ready';
+  const found = typeof c.linkCandidates === 'string' && c.linkCandidates.length ? ` (${c.linkCandidates.length / 2} bytes of candidates received)` : '';
+  return `${c.browseResult}${found}`;
+};
 /** Properties only an ANX4 has, and the AD4Q/AD4D ones an ANX4 lacks (its HD mode is one of four transmission modes, it has no Quadversity, and its antenna power lives elsewhere). */
 const ANX4_ONLY = new Set(['antenna', 'transmissionMode', 'antennaBandAB', 'antennaBandCD', 'tuningStartAB', 'tuningStartCD', 'headphoneChannel', 'screenTheme']);
 const ANX4_LACKS = new Set(['highDensityMode', 'quadversity', 'displayInvert', 'danteChannelName', 'danteMute']);
@@ -623,7 +638,8 @@ const AXIENT_MODES = Object.freeze(TRANSMISSION_MODES.filter((m) => /^Axient/.te
 export const axientModeOf = ({ anx4, transmissionMode }) => (!anx4 ? true : transmissionMode == null ? null : /^Axient/i.test(String(transmissionMode)));
 const FAN_MODES = Object.freeze(['Automatic', 'Always on']);
 /** `A`, `B` or `C` from a model such as `AD4D-A`, or null. */
-const rangeOf = (model) => /-([ABC])$/i.exec(String(model ?? '').trim())?.[1]?.toUpperCase() ?? null;
+/** The range letter of a model string: "AD4Q-A", or the newer "AD4Q A REV4" form, with or without a NONSEC suffix. */
+const rangeOf = (model) => /^AD4[QD][- ]([ABC])(?:\s+REV\d+)?(?:\s+NONSEC)?$/i.exec(String(model ?? '').trim())?.[1]?.toUpperCase() ?? null;
 const isAd4d = (model) => /^AD4D/i.test(String(model ?? ''));
 const isAnx4 = (model) => /^ANX4/i.test(String(model ?? ''));
 const fanModeOf = (alwaysOn) => (alwaysOn == null ? undefined : alwaysOn ? FAN_MODES[1] : FAN_MODES[0]);
@@ -679,7 +695,9 @@ const talkLabel = (outputId) => {
  * The order is the dialog's: on each channel's tab the four settings people reach for most, then
  * the sections; on the Device tab the unit's name and identity, then its sections.
  */
-export const propertyDescriptors = ({ model, anx4 = isAnx4(model), quickToggles = true, stringKeys = true, channels = channelsFor(model) } = {}) => {
+/** the link browse as its control words it: a resting position, start, and stop */
+export const LINK_BROWSE = Object.freeze({ ready: 'Ready', go: 'Browse for link candidates', stop: 'Stop the browse' });
+export const propertyDescriptors = ({ model, anx4 = isAnx4(model), quickToggles = true, stringKeys = true, channels = channelsFor(model), showLinkPreference = false, features = {} } = {}) => {
   const bands = BANDS_BY_RANGE[rangeOf(model)];
   const tuningStart = { type: 'number', min: ANX4_TUNE_MIN_KHZ / 1000, max: ANX4_TUNE_MAX_KHZ / 1000, step: FREQ_RASTER_KHZ / 1000, unit: 'MHz' };
   const frequencyValue = {
@@ -766,6 +784,18 @@ export const propertyDescriptors = ({ model, anx4 = isAnx4(model), quickToggles 
       stateBinding: { key: KEYS.showLink, path: ['slots', String(i + 1)] },
       ...(anx4 && stringKeys ? { visibleWhen: { property: 'transmissionMode', in: AXIENT_MODES } } : {}),
     })),
+    // newer firmware only: the ShowLink preference set remotely, per channel; left out for a unit that does not hold it
+    ...(showLinkPreference ? [
+      channel('remotePreferredId', 'Remote preferred ID', { type: 'number', min: 0, max: PREFERRED_ID_MAX, step: 1 }, KEYS.showLinkPreference, { ...transmitters, stateBinding: { key: KEYS.showLinkPreference, path: ['preferredId'] } }),
+      channel('remoteAccessMode', 'Remote access mode', { type: 'enum', options: [...ACCESS_MODES] }, KEYS.showLinkPreference, { ...transmitters, stateBinding: { key: KEYS.showLinkPreference, path: ['accessMode'] } }),
+    ] : []),
+    // newer firmware only: the link browse, per channel, with its state in a read-only row beside it
+    ...(features.linkBrowse ? [
+      channel('linkBrowse', 'Link candidates', { type: 'enum', options: Object.values(LINK_BROWSE) }, KEYS.linkBrowse, { ...transmitters, stateBinding: { key: KEYS.linkBrowse, path: ['command'] } }),
+      channel('linkBrowseStatus', 'Link browse status', { type: 'string', maxLength: 64 }, KEYS.linkBrowse, { ...transmitters, access: 'readOnly', stateBinding: { key: KEYS.linkBrowse, path: ['status'] } }),
+    ] : []),
+    // newer AD4Q/AD4D firmware only: the audio measurement mode, as the unit names it
+    ...(features.measurementMode && !anx4 ? [channel('measurementMode', 'Measurement mode', { type: 'boolean' }, KEYS.measurementMode, audio)] : []),
     // the sync presets: what the next IR sync sends to the transmitter
     ...Object.entries(SYNC_LABELS).map(([id, label]) => ({
       id,
@@ -998,7 +1028,7 @@ class Ad4qMonitoringAdapter {
     const stringKeys = !this.anx4 || unit.stringKeys;
     return {
       channelCount: this.channels,
-      properties: propertyDescriptors({ model: this.state.device.model, anx4: this.anx4, quickToggles: this.quickToggles, stringKeys, channels: this.channels }),
+      properties: propertyDescriptors({ model: this.state.device.model, anx4: this.anx4, quickToggles: this.quickToggles, stringKeys, channels: this.channels, showLinkPreference: unit.showLinkPreference, features: unit.features }),
       propertyGroups: [...PROPERTY_GROUPS],
       layout: layoutFor(this.device?.product, { quickToggles: this.quickToggles, stringKeys }),
       identity: {
@@ -1506,6 +1536,9 @@ class Ad4qMonitoringAdapter {
     emit(KEYS.quality, this.#channelMap((c) => (c.quality === undefined ? undefined : c.quality == null ? '' : `Q ${c.quality}`)));
     // the ShowLink link quality of the linked transmitter, from the control port's slots; blank while none is linked
     emit(KEYS.showLinkStatus, this.#channelMap((c) => (c.showLinkDetail?.quality == null ? '' : `SL ${c.showLinkDetail.quality}`)));
+    if (this.unit?.showLinkPreference) emit(KEYS.showLinkPreference, this.#channelMap((c) => (c.remotePreferredId == null && c.remoteAccessMode == null ? undefined : { preferredId: c.remotePreferredId ?? undefined, accessMode: c.remoteAccessMode ?? undefined })));
+    if (this.unit?.features?.measurementMode && !this.anx4) emit(KEYS.measurementMode, this.#channelMap((c) => c.measurementMode));
+    if (this.unit?.features?.linkBrowse) emit(KEYS.linkBrowse, this.#channelMap((c) => (c.browseStatus == null ? undefined : { command: LINK_BROWSE.ready, status: browseText(c) })));
     emit(KEYS.overloadHold, this.#channelMap((c) => c.overloadHold));
     emit(KEYS.interferenceAvoidance, this.#channelMap((c) => c.interferenceAvoidance));
     emit(KEYS.interferenceSensitivity, this.#channelMap((c) => c.interferenceSensitivity));
@@ -1752,7 +1785,7 @@ class Ad4qMonitoringAdapter {
     const channelScoped = new Set([
       'mute', 'gain', 'frequency', 'secondaryFrequency', 'channelName', 'toneLevel', 'toneFrequency',
       'frequencyDiversity', 'overloadHold', 'peakHold', 'interferenceAvoidance', 'interferenceSensitivity', 'unregisteredTransmitter', 'toneGenerator',
-      'transmitterPower', 'unlinkTransmitter', 'antenna', 'fdAudioLevelEvaluation', 'danteChannelName', 'danteMute',
+      'transmitterPower', 'unlinkTransmitter', 'remotePreferredId', 'remoteAccessMode', 'linkBrowse', 'measurementMode', 'antenna', 'fdAudioLevelEvaluation', 'danteChannelName', 'danteMute',
       ...(this.anx4 ? ['band'] : []), ...SYNC_IDS, ...TALK_BY_PROPERTY.keys(),
     ]);
     if (channelScoped.has(propertyId) && (!Number.isInteger(channelIndex) || channelIndex < 1 || channelIndex > this.channels)) {
@@ -1863,6 +1896,19 @@ class Ad4qMonitoringAdapter {
         target = ['channel', 'unregisteredTx', action];
         break;
       }
+      case 'remotePreferredId':
+      case 'remoteAccessMode': {
+        if (!unit.showLinkPreference) throw new HttpError(400, 'unknown_property', `this unit's firmware has no ${propertyId}`);
+        if (propertyId === 'remotePreferredId') {
+          if (!Number.isInteger(value) || value < 0 || value > PREFERRED_ID_MAX) throw badValue(propertyId, `a whole number 0..${PREFERRED_ID_MAX}`);
+          target = ['channel', 'remotePreferredId', value];
+        } else {
+          const mode = oneOf(value, ACCESS_MODES);
+          if (!mode) throw badValue(propertyId, `one of ${ACCESS_MODES.join(', ')}`);
+          target = ['channel', 'remoteAccessMode', mode];
+        }
+        break;
+      }
       case 'deviceName': {
         if (typeof value !== 'string') throw badValue(propertyId, 'text');
         const name = asciiName(value, deviceNameMax(this.anx4));
@@ -1963,6 +2009,19 @@ class Ad4qMonitoringAdapter {
         if (typeof value !== 'boolean') throw badValue(propertyId, 'true or false');
         target = ['channel', 'fdAudioEval', value];
         break;
+      case 'measurementMode':
+        if (!unit.features?.measurementMode || this.anx4) throw new HttpError(400, 'unknown_property', `this unit's firmware has no ${propertyId}`);
+        if (typeof value !== 'boolean') throw badValue(propertyId, 'true or false');
+        target = ['channel', 'measurementMode', value];
+        break;
+      case 'linkBrowse': {
+        if (!unit.features?.linkBrowse) throw new HttpError(400, 'unknown_property', `this unit's firmware has no ${propertyId}`);
+        const command = oneOf(value, Object.values(LINK_BROWSE));
+        if (!command) throw badValue(propertyId, `one of ${Object.values(LINK_BROWSE).join(', ')}`);
+        if (command === LINK_BROWSE.ready) return; // resting position: nothing to do
+        target = ['browse', command === LINK_BROWSE.go ? 'start' : 'stop', null];
+        break;
+      }
       case 'danteMute':
         if (typeof value !== 'boolean') throw badValue(propertyId, 'true or false');
         target = ['channel', 'danteMuted', value];
@@ -2061,6 +2120,13 @@ class Ad4qMonitoringAdapter {
         // the frame restarts into the new mode; what it answers before going is the read-back, else the request stands
         held = (await unit.setTransmissionMode(encoded)) ?? encoded;
         this.#expectRestart('Transmission mode changed: the frame is restarting itself into the new mode and its transmitters are unpaired. It is back in about half a minute; IR-sync the transmitters again afterwards.');
+      }
+      else if (scope === 'browse') {
+        // an empty SET either way; the unit pushes the browse's state, its result and its candidates
+        if (key === 'start') await unit.browseLinks(channelIndex);
+        else await unit.stopBrowse(channelIndex);
+        this.log('info', `channel ${channelIndex}: link browse ${key === 'start' ? 'started' : 'stopped'}`);
+        return;
       }
       else {
         // unlink: the slot is cleared on the unit, and what it reported last is no longer true

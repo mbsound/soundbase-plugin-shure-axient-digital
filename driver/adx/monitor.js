@@ -21,6 +21,8 @@ import {
 export const ADX_KEY = 'x.shure-ad4q.adx';
 /** The transmitter as a whole, where its settings are read: every property by id. */
 export const ADX_UNIT_KEY = 'x.shure-ad4q.adxUnit';
+/** newer firmware: the transmitter leaves its access point and chooses again */
+export const LEAVE = Object.freeze({ ready: 'Ready', go: 'Leave and re-evaluate' });
 export const APPLY_ID = Object.freeze({ ready: 'Ready', go: 'Apply ID (the transmitter may disconnect)', cancel: 'Cancel' });
 const BATTERY_BARS = 5;
 const LIVE_MS = 2000;
@@ -35,7 +37,7 @@ const SPECIAL = new Set(['flash', 'stopFlash', 'deviceId', 'channelName', 'netwo
  * the dialog is one tab: the host's own name, frequency and mute commands still arrive by
  * property id, whatever the scope.
  */
-export function adxProperties(model, { bandLow = null, bandHigh = null } = {}) {
+export function adxProperties(model, { bandLow = null, bandHigh = null, lacking = new Set() } = {}) {
   const unit = (id, extra = {}) => {
     const prop = ADX_BY_ID.get(id);
     return {
@@ -59,7 +61,7 @@ export function adxProperties(model, { bandLow = null, bandHigh = null } = {}) {
     label,
     group: 'rf',
   });
-  const settings = propsFor(model).filter((p) => p.write && !SPECIAL.has(p.id)).map((p) => unit(p.id));
+  const settings = propsFor(model).filter((p) => p.write && !SPECIAL.has(p.id) && !lacking.has(p.id)).map((p) => unit(p.id));
   return [
     { id: 'channelName', scope: 'device', access: 'readWrite', stateBinding: { key: ADX_UNIT_KEY, path: ['channelName'] }, value: { type: 'string', maxLength: 8 }, label: 'Name' },
     unit('deviceId', { stateBinding: { key: 'deviceName' } }),
@@ -67,6 +69,8 @@ export function adxProperties(model, { bandLow = null, bandHigh = null } = {}) {
     ...(hasProp(ADX_BY_ID.get('secondaryFrequency'), model) ? [frequency('secondaryFrequency', 'Second frequency')] : []),
     { id: 'gain', scope: 'device', access: 'readWrite', stateBinding: { key: ADX_UNIT_KEY, path: ['gain'] }, value: valueDescriptor(ADX_BY_ID.get('gain')), label: 'Gain', group: 'audio' },
     ...settings,
+    // the command came with the preferred id: a firmware without that has no such command
+    ...(lacking.has('preferredId') ? [] : [{ id: 'leaveAndReevaluate', scope: 'device', access: 'readWrite', stateBinding: { key: ADX_UNIT_KEY, path: ['leaveAndReevaluate'] }, value: { type: 'enum', options: Object.values(LEAVE) }, label: 'Leave and Re-evaluate', group: 'showlink' }]),
     unit('band', { group: 'rf' }),
     unit('networkId', { access: 'readOnly', label: 'ShowLink Network ID (Current)' }),
     { id: 'newNetworkId', scope: 'device', access: 'readWrite', stateBinding: { key: ADX_UNIT_KEY, path: ['newNetworkId'] }, value: { type: 'string', maxLength: 7 }, label: 'New ShowLink Network ID', group: 'showlink' },
@@ -180,7 +184,7 @@ export class AdxMonitoringAdapter {
     this.liveTimer.unref?.();
     return {
       channelCount: 1,
-      properties: adxProperties(this.model, { bandLow: this.state.bandLow, bandHigh: this.state.bandHigh }),
+      properties: adxProperties(this.model, { bandLow: this.state.bandLow, bandHigh: this.state.bandHigh, lacking: this.unit?.lacking }),
       propertyGroups: ADX_GROUPS.map((g) => ({ ...g })),
       identity: { model: this.identity.model ?? this.model, serial: this.identity.serial ?? undefined, firmware: null },
     };
@@ -291,7 +295,7 @@ export class AdxMonitoringAdapter {
     };
     for (const k of Object.keys(card)) if (card[k] === null || card[k] === undefined) delete card[k];
     emit(ADX_KEY, { channels: { 1: card } });
-    const unit = { ...s, channelName: s.channelName || name, model: this.identity?.model ?? s.model, newNetworkId: this.pendingNetworkId ?? '', applyNetworkId: APPLY_ID.ready, identify: this.flashing };
+    const unit = { ...s, channelName: s.channelName || name, model: this.identity?.model ?? s.model, newNetworkId: this.pendingNetworkId ?? '', applyNetworkId: APPLY_ID.ready, leaveAndReevaluate: LEAVE.ready, identify: this.flashing };
     for (const k of Object.keys(unit)) if (unit[k] === null || unit[k] === undefined) delete unit[k];
     emit(ADX_UNIT_KEY, unit);
   }
@@ -324,6 +328,15 @@ export class AdxMonitoringAdapter {
       this.emitAll();
       return;
     }
+    if (propertyId === 'leaveAndReevaluate') {
+      if (value === LEAVE.ready) return;
+      if (value !== LEAVE.go) throw bad(Object.values(LEAVE).join(', '));
+      if (unit.lacking?.has('preferredId')) throw new HttpError(400, 'unknown_property', `No setting ${propertyId} on this ${this.model}`);
+      this.log('warn', `${this.host}: the transmitter is told to leave its access point and choose again; this session may drop`);
+      await unit.pulse('leaveAndReevaluate');
+      this.emitAll();
+      return;
+    }
     if (propertyId === 'newNetworkId') {
       const reason = value === '' ? null : valueError(ADX_BY_ID.get('networkId'), value);
       if (reason) throw bad(reason);
@@ -345,7 +358,7 @@ export class AdxMonitoringAdapter {
       this.log('warn', `${this.host}: ShowLink network ID written; the transmitter may now move to another access point and this session drop`);
     } else {
       const prop = ADX_BY_ID.get(propertyId);
-      if (!prop?.write || propertyId === 'networkId' || !hasProp(prop, this.model)) throw new HttpError(400, 'unknown_property', `No setting ${propertyId} on an ${this.model}`);
+      if (!prop?.write || propertyId === 'networkId' || !hasProp(prop, this.model) || unit.lacking?.has(propertyId)) throw new HttpError(400, 'unknown_property', `No setting ${propertyId} on an ${this.model}`);
       let wanted = value;
       if (prop.type === 'khz') wanted = this.#tunable(Number(value));
       const reason = valueError(prop, wanted, this.model);

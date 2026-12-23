@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { FakeAd610, fakeAdx } from '../driver/fake/fake-ad610.js';
 import { AdxDevice } from '../driver/adx/device.js';
 import { ADX_BY_ID, adxModelOf, decodeValue, encodeValue, propsFor, valueError } from '../driver/adx/properties.js';
-import { ADX_KEY, ADX_UNIT_KEY, APPLY_ID, AdxMonitoringAdapter, adxProperties } from '../driver/adx/monitor.js';
+import { ADX_KEY, ADX_UNIT_KEY, APPLY_ID, AdxMonitoringAdapter, LEAVE, adxProperties } from '../driver/adx/monitor.js';
 import { parseAttrRplies } from '../driver/acn/slp.js';
 import { ADX_ID_PREFIX, PRODUCT_ADX, SIM_ADX_DEVICE_ID, adxModelOfProduct, createMonitoringAdapter, discoveredTransmitter, shutdownDiscovery, transmitterCid } from '../adapter.js';
 
@@ -23,10 +23,10 @@ const waitFor = async (fn, ms, what) => {
   }
 };
 
-async function gateway(t, model = 'ADX2', overrides = {}) {
+async function gateway(t, model = 'ADX2', overrides = {}, { newer = true } = {}) {
   const ap = new FakeAd610({ name: 'FOH AP' });
   await ap.listen();
-  const tx = await ap.addPortable(fakeAdx(model, { overrides: { deviceId: 'Lead HH', channelName: 'Lead', ...overrides } }));
+  const tx = await ap.addPortable(fakeAdx(model, { overrides: { deviceId: 'Lead HH', channelName: 'Lead', ...overrides }, newer }));
   t.after(() => ap.stop());
   return { ap, tx };
 }
@@ -195,6 +195,46 @@ test('the adapter: one card with battery, frequency, gain, mute and ShowLink, an
   await waitFor(() => warnings.at(-1)?.some((w) => w.id === 'battery'), 3000, 'a battery warning');
   assert.match(warnings.at(-1).find((w) => w.id === 'battery').message, /1 bar of 5, 9%/);
   assert.deepEqual(state.battery.channels[1], { percent: 9, lifetimeInMinutes: 420 });
+});
+
+test('newer firmware: the preferred id and access mode, and leave-and-re-evaluate; older firmware shows none of them', async (t) => {
+  const { tx } = await gateway(t, 'ADX1');
+  const adapter = new AdxMonitoringAdapter(
+    { id: `adx:${tx.id}`, product: PRODUCT_ADX('ADX1') },
+    { model: 'ADX1', host: '127.0.0.1', port: tx.controlPort, cid: tx.id, localIp: '127.0.0.1', advert: false, timings: FAST, refreshMs: 5000, alerts: { txBattery: true, txBatteryBars: 1 }, log: () => {} }
+  );
+  const state = {};
+  adapter.onState = (k, v) => {
+    state[k] = v;
+  };
+  adapter.onWarnings = () => {};
+  adapter.onFatal = () => {};
+  t.after(() => adapter.close());
+  const opened = await adapter.open();
+  const ids = opened.properties.map((p) => p.id);
+  assert.ok(ids.includes('preferredId') && ids.includes('preferredAccessMode') && ids.includes('leaveAndReevaluate'));
+  assert.equal(opened.properties.find((p) => p.id === 'leaveAndReevaluate').group, 'showlink');
+  assert.equal(state[ADX_UNIT_KEY].leaveAndReevaluate, LEAVE.ready);
+  await adapter.setProperty({ propertyId: 'preferredId', value: 7 });
+  assert.equal(state[ADX_UNIT_KEY].preferredId, 7);
+  await adapter.setProperty({ propertyId: 'leaveAndReevaluate', value: LEAVE.go });
+  assert.equal(tx.pulsed.at(-1), 0x01021050);
+  assert.deepEqual(tx.writes.at(-1), { addr: 0x01021050, value: Buffer.alloc(0), committed: true });
+
+  const { tx: old } = await gateway(t, 'ADX1', {}, { newer: false });
+  const older = new AdxMonitoringAdapter(
+    { id: `adx:${old.id}`, product: PRODUCT_ADX('ADX1') },
+    { model: 'ADX1', host: '127.0.0.1', port: old.controlPort, cid: old.id, localIp: '127.0.0.1', advert: false, timings: FAST, refreshMs: 5000, alerts: { txBattery: true, txBatteryBars: 1 }, log: () => {} }
+  );
+  older.onState = () => {};
+  older.onWarnings = () => {};
+  older.onFatal = () => {};
+  t.after(() => older.close());
+  const oldIds = (await older.open()).properties.map((p) => p.id);
+  assert.ok(!oldIds.includes('preferredId') && !oldIds.includes('preferredAccessMode') && !oldIds.includes('leaveAndReevaluate'));
+  assert.ok(oldIds.includes('showLinkPower'));
+  await assert.rejects(older.setProperty({ propertyId: 'preferredId', value: 1 }), /No setting preferredId/);
+  await assert.rejects(older.setProperty({ propertyId: 'leaveAndReevaluate', value: LEAVE.go }), /No setting leaveAndReevaluate/);
 });
 
 test('the simulated ADX2 opens through the adapter factory', async (t) => {

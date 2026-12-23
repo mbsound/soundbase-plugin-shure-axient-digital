@@ -26,7 +26,7 @@ import {
   sdtMessages,
 } from '../acn/pdu.js';
 import { SLP_PORT, buildGatewayAttrRply } from '../acn/slp.js';
-import { ADX_BY_ID, adxDefaults } from '../adx/properties.js';
+import { ADX_BY_ID, ADX_NEWER_IDS, adxDefaults } from '../adx/properties.js';
 
 const noop = () => {};
 const PLAIN = 2;
@@ -229,10 +229,17 @@ export class FakeProxiedDevice extends EventEmitter {
   }
 }
 
-/** A transmitter of `model`, seeded with plausible values; `flash` and `stopFlash` are its actions. */
-export function fakeAdx(model = 'ADX2', { uacn = `${model} G57`, overrides = {}, host } = {}) {
+/**
+ * A transmitter of `model`, seeded with plausible values; `flash`, `stopFlash` and, on newer
+ * firmware, `leaveAndReevaluate` are its actions. `newer: false` is older firmware, which refuses
+ * the newer addresses as not a property.
+ */
+export function fakeAdx(model = 'ADX2', { uacn = `${model} G57`, overrides = {}, host, newer = true } = {}) {
   const actions = new Set([ADX_BY_ID.get('flash').addr, ADX_BY_ID.get('stopFlash').addr]);
-  return new FakeProxiedDevice({ fctn: model, uacn, host, props: adxDefaults(model, overrides), actions });
+  const props = adxDefaults(model, overrides);
+  if (newer) actions.add(ADX_BY_ID.get('leaveAndReevaluate').addr);
+  else for (const id of ADX_NEWER_IDS) props.delete(ADX_BY_ID.get(id).addr);
+  return new FakeProxiedDevice({ fctn: model, uacn, host, props, actions });
 }
 
 /**

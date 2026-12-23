@@ -103,7 +103,15 @@ export class FakeAd4q {
     channels = null,
     firmware = '1.2.18.0',
     devChan = 0x4200,
+    showLinkPreference = true,
+    measurementMode = showLinkPreference,
+    linkBrowse = showLinkPreference,
   } = {}) {
+    /** newer firmware holds a ShowLink preference per channel; false is older firmware, which refuses those addresses */
+    this.showLinkPreference = showLinkPreference;
+    /** likewise the audio measurement mode (AD4Q/AD4D) and the link browse */
+    this.measurementMode = measurementMode;
+    this.linkBrowse = linkBrowse;
     this.model = model;
     this.firmware = firmware;
     /** an ANX4 fake advertises its Axient Digital module and has the channels it is "licensed" for (16 by default) */
@@ -299,6 +307,19 @@ export class FakeAd4q {
       put(at(CH.INTERFERENCE_AVOIDANCE), u8(1), inSet(0, 1, 2));
       put(at(CH.INTERFERENCE_SENSITIVITY), u8(0), inSet(0, 1));
       put(at(CH.UNREGISTERED_TX), u8(1), inSet(0, 1, 2));
+      if (this.measurementMode && !this.anx4) put(at(CH.MEASUREMENT_MODE), u8(0), inSet(0, 1));
+      if (this.linkBrowse) {
+        // the browse and its stop are empty SETs; the state, the result and the candidates are pushed
+        put(at(CH.BROWSE_LINKS), u8(0), (v) => v.length === 0);
+        put(at(CH.STOP_BROWSE), u8(0), (v) => v.length === 0);
+        put(at(CH.BROWSE_STATUS), u8(0));
+        put(at(CH.BROWSE_COMPLETE), u8(0));
+        put(at(CH.LINK_CANDIDATES), Buffer.alloc(54));
+      }
+      if (this.showLinkPreference) {
+        put(at(CH.REMOTE_PREFERRED_ID), u8(255), (v) => v.length === 1);
+        put(at(CH.REMOTE_ACCESS_MODE), u8(0), inSet(0, 1));
+      }
       // the ANX4's routing byte covers its two Dante outputs with set bits on; the AD4Q's four outputs with set bits off
       put(at(CH.TALK_ROUTING), u8(this.anx4 ? 0x33 : 0));
       // no transmitter on the channel: the sentinel values the unit reports until one arrives
@@ -628,6 +649,20 @@ export class FakeAd4q {
 
   #afterWrite(addr) {
     for (let c = 1; c <= this.channels; c += 1) {
+      if (this.linkBrowse && addr === chanAddr(c, CH.BROWSE_LINKS)) {
+        // a browse: busy at once, then a moment later the candidates, the result and ready again
+        this.setLocal(chanAddr(c, CH.BROWSE_STATUS), u8(1));
+        const timer = setTimeout(() => {
+          this.setLocal(chanAddr(c, CH.LINK_CANDIDATES), Buffer.alloc(54, 0xab));
+          this.setLocal(chanAddr(c, CH.BROWSE_COMPLETE), u8(0));
+          this.setLocal(chanAddr(c, CH.BROWSE_STATUS), u8(0));
+        }, 150);
+        timer.unref?.();
+      }
+      if (this.linkBrowse && addr === chanAddr(c, CH.STOP_BROWSE)) {
+        this.setLocal(chanAddr(c, CH.BROWSE_COMPLETE), u8(1));
+        this.setLocal(chanAddr(c, CH.BROWSE_STATUS), u8(0));
+      }
       if (this.anx4 && addr === chanAddr(c, CH.BAND)) {
         // the channel's tunable range follows its band, and is pushed
         const span = BAND_RANGES_KHZ[this.store.get(addr).value.subarray(2).toString('ascii')];

@@ -53,6 +53,11 @@ export const ADX_PROPS = Object.freeze([
   { id: 'linkBars', label: 'ShowLink Bars', addr: 0x01020111, ...num('u8', 0, 5) },
   // written through its own two-step control: the transmitter may leave this access point
   { id: 'networkId', label: 'ShowLink Network ID', addr: 0x01021026, type: 'hex16', write: true, group: 'showlink' },
+  // newer firmware only: a transmitter is asked once per connection whether it holds them
+  { id: 'preferredId', label: 'Preferred ID', addr: 0x01021041, ...num('u8', 0, 255), write: true, group: 'showlink', newer: true },
+  { id: 'preferredAccessMode', label: 'Preferred Access Mode', addr: 0x01021042, ...enumOf({ 0: 'Priority', 1: 'Strict' }), write: true, group: 'showlink', newer: true },
+  // newer firmware: the transmitter leaves its access point and chooses again; an empty SET, nothing to read back
+  { id: 'leaveAndReevaluate', label: 'Leave and Re-evaluate', addr: 0x01021050, type: 'action', payload: 'none', newer: true },
   { id: 'gateway', label: 'Access Point', addr: 0x01030301, type: 'cid' },
   { id: 'proxied', label: 'Through an Access Point', addr: 0x01030302, ...bool },
   // --- RF, device-wide
@@ -108,6 +113,8 @@ export const ADX_PROPS = Object.freeze([
   { id: 'encryption', label: 'Encryption', addr: 0x02002000, ...enumOf({ 0: 'Off', 3: 'On' }), write: true, group: 'rf' },
 ]);
 
+/** The settings only newer firmware holds. */
+export const ADX_NEWER_IDS = Object.freeze(ADX_PROPS.filter((p) => p.newer && p.type !== 'action').map((p) => p.id));
 export const ADX_BY_ID = new Map(ADX_PROPS.map((p) => [p.id, p]));
 export const ADX_BY_ADDR = new Map(ADX_PROPS.map((p) => [p.addr, p]));
 /** Whether a model carries a property. */
@@ -263,7 +270,7 @@ export function valueDescriptor(prop, model = null) {
 /** A plausible transmitter of `model`, as a property store for the fake: `{ id: value }` overrides take the ids above. */
 export function adxDefaults(model = 'ADX2', overrides = {}) {
   const values = {
-    model, serial: `${model}000001`, deviceId: model, showLinkChannel: 25, showLinkPower: 0, linkQuality: 200, linkBars: 5, networkId: 'FFFF', gateway: '0'.repeat(32), proxied: true,
+    model, serial: `${model}000001`, deviceId: model, showLinkChannel: 25, showLinkPower: 0, linkQuality: 200, linkBars: 5, networkId: 'FFFF', preferredId: 255, preferredAccessMode: 0, gateway: '0'.repeat(32), proxied: true,
     bandLow: 470, bandHigh: 616, band: 'G57', hdMode: 0, allowedTxPower: 'Low, Normal, High', locks: 0, buttonHelp: false,
     powerStatus: 1, batteryType: 4, batteryBars: 4, batteryMinutes: 420, batteryVoltage: 3900, batteryCycles: 8, timeToFull: 0, batteryHealth: 98, batteryCharge: 76, batteryTempK: 300, chargingStatus: 0,
     channelName: 'Vocal', gain: 0, sensitivity: 0, mute: false, highPass: 0, talkSwitch: false, toneFrequency: 1000, toneLevel: 128, muteButtonMode: false, talkSwitchBattery: 1, polarity: 0, phantom: 0,
@@ -273,7 +280,8 @@ export function adxDefaults(model = 'ADX2', overrides = {}) {
   };
   const store = new Map();
   for (const prop of ADX_PROPS) {
-    if (!(prop.id in values) || !hasProp(prop, model) || prop.type === 'action') continue;
+    // an override of `undefined` leaves the property out: older firmware, which refuses the address
+    if (values[prop.id] === undefined || !hasProp(prop, model) || prop.type === 'action') continue;
     store.set(prop.addr, encodeRaw(prop, values[prop.id]));
   }
   return store;

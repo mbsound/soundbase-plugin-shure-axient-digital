@@ -7,7 +7,7 @@ import { EventEmitter } from 'node:events';
 import { DMP, dmpBatch, dmpPdu } from '../acn/pdu.js';
 import { AcnSession } from '../acn/session.js';
 import { localInterfaceFor } from '../netutil.js';
-import { ADX_BY_ADDR, ADX_BY_ID, decodeValue, encodeValue, propsFor } from './properties.js';
+import { ADX_BY_ADDR, ADX_BY_ID, ADX_NEWER_IDS, decodeValue, encodeValue, propsFor } from './properties.js';
 
 const REQUEST_TIMEOUT_MS = 3000;
 const BATCH = 8;
@@ -56,6 +56,8 @@ export class AdxDevice extends EventEmitter {
     this.timeouts = 0;
     this.closed = false;
     this.lost = false;
+    // the newer settings this transmitter's firmware lacks: never read, shown or written
+    this.lacking = new Set();
   }
 
   get connected() {
@@ -91,6 +93,10 @@ export class AdxDevice extends EventEmitter {
       this.session = null;
       throw err;
     }
+    // one read of each newer setting: only a value in reply means the transmitter holds it
+    this.lacking = new Set();
+    const newer = await this.readIds(ADX_NEWER_IDS);
+    this.lacking = new Set(ADX_NEWER_IDS.filter((id) => newer.values[id] == null));
     const got = await this.readIds(['model', 'deviceId', 'serial', 'band']);
     // the model the unit reports settles which properties it has, when the advert did not say
     const reported = /^(ADX1M|ADX1|ADX2FD|ADX2|ADX3)/i.exec(got.values.model ?? '')?.[1]?.toUpperCase();
@@ -191,7 +197,7 @@ export class AdxDevice extends EventEmitter {
 
   /** Reads properties by id, a few in flight at once (the access point relays over radio). */
   async readIds(ids, { concurrency = 3 } = {}) {
-    const props = ids.map((id) => ADX_BY_ID.get(id)).filter((p) => p && p.type !== 'action');
+    const props = ids.filter((id) => !this.lacking.has(id)).map((id) => ADX_BY_ID.get(id)).filter((p) => p && p.type !== 'action');
     const values = {};
     let unanswered = 0;
     const queue = [...props];
@@ -224,7 +230,7 @@ export class AdxDevice extends EventEmitter {
   /** SETs one setting and reads it back: `{ ok, value, id, refused? }`. */
   async write(id, value) {
     const prop = ADX_BY_ID.get(id);
-    if (!prop?.write) throw new RangeError(`${id} is not a setting of the transmitter`);
+    if (!prop?.write || this.lacking.has(id)) throw new RangeError(`${id} is not a setting of the transmitter`);
     const bytes = encodeValue(prop, value, this.model);
     let refused;
     try {
@@ -248,7 +254,9 @@ export class AdxDevice extends EventEmitter {
   async pulse(id) {
     const prop = ADX_BY_ID.get(id);
     if (prop?.type !== 'action') throw new RangeError(`${id} is not an action of the transmitter`);
-    await this.#ask(prop.addr, 'set', dmpPdu(DMP.SET, prop.addr, Buffer.of(1)), { commit: true });
+    // the newer actions came with the preferred id: a firmware without that has none of them
+    if (prop.newer && this.lacking.has('preferredId')) throw new RangeError(`${id} is not an action of this transmitter`);
+    await this.#ask(prop.addr, 'set', dmpPdu(DMP.SET, prop.addr, prop.payload === 'none' ? Buffer.alloc(0) : Buffer.of(1)), { commit: true });
   }
 
   async close() {
